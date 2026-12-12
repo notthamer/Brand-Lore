@@ -9,7 +9,7 @@ const open = async (published) => { const p = await b.newPage({ viewport: { widt
   await p.addInitScript(() => { window.__drawn = new Set(); const f = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { window.__drawn.add(String(t)); return f.call(this, t, ...a); }; });
   if (published) await p.route(U, async (r) => { const x = await r.fetch(); await r.fulfill({ response: x, body: (await x.text()).replace('<meta name="theme-color"', '<meta name="bl-share" content="books"><meta name="theme-color"') }); });
   await p.goto(`${U}#vol/${host}`); await p.waitForSelector("#v-share"); await p.waitForTimeout(800); await p.click("#v-share"); await p.waitForFunction(() => document.getElementById("share").open); await p.waitForTimeout(600);
-  return { p, side: await p.locator("#share .sh-side").innerText(), main: await p.evaluate(() => [...document.querySelectorAll("#share .sh-acts .main")].map((x) => x.id)) }; };
+  return { p, side: await p.locator("#share .sh-side").innerText(), main: await p.evaluate(() => [...document.querySelectorAll("#share .sh-acts .main")].filter((x) => x.offsetParent).map((x) => x.id)) }; };
 { const { p, side, main } = await open(false);
   ok("here: no local address is shown", !/127\.0\.0\.1|localhost/.test(side), side); if (/update it/i.test(side)) console.log("note: this book is already online; its own link shows"); else { ok("here: it says how to get a link", /put the book online/.test(side), side); ok("here: Publish leads", main.join() === "sh-pub", main.join()); }
   const dl = p.waitForEvent("download", { timeout: 90000 }); await p.click("#sh-reel"); await dl; const drawn = await p.evaluate(() => [...window.__drawn]);
