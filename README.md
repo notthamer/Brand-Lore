@@ -46,7 +46,8 @@ git clone https://github.com/notthamer/Brand-Lore.git brand-lore
 cd brand-lore
 npm install
 npx dembrandt install-browser   # once: the browser that opens each archived page
-cp .env.example .env            # then add your ANTHROPIC_API_KEY
+cp .env.example .env            # your settings file
+open -e .env                    # paste your key after ANTHROPIC_API_KEY= and save
 npm run proto                   # prints the address to open, usually http://127.0.0.1:4173
 ```
 
