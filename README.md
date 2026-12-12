@@ -1,73 +1,149 @@
+<div align="center">
+
 # Brand Lore
 
-**A time machine for brands.** Give it a website and it reads every homepage the Internet Archive kept, finds each era the
-brand went through, and binds the story into a book.
+**A time machine for brands.**
 
-![A Brand Lore book: the brand's homepage woven into its cover](docs/readme/book.png)
+Give it a website. It reads the homepages the Internet Archive kept, finds each era the brand went through,
+and binds the story into a book.
 
-Free and open source. It runs on your own computer, with your own key, and shows the cost before it spends anything.
+[![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
+![Node 22](https://img.shields.io/badge/node-22-black.svg)
+![Platform: macOS](https://img.shields.io/badge/platform-macOS-black.svg)
+[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-black.svg)](CONTRIBUTING.md)
 
-## Start
+[Quick start](#quick-start) · [What it costs](#what-it-costs) · [How it works](#how-it-works) · [Command line](#command-line) · [Contributing](#contributing)
+
+![A Brand Lore book, with the brand's homepage woven into its cover](docs/readme/book.png)
+
+</div>
+
+## Why
+
+A brand's history is hard to see. Old homepages sit in the archive one at a time, and nobody writes down when the colour
+changed, when the typeface went, or what the page used to promise. Brand Lore puts them side by side, works out where one
+look ended and the next began, and tells you what changed, when, and who made it when that is known.
+
+## What you get
+
+- **A book for every brand.** A cover woven from the brand's own homepage, then a chapter for each era.
+- **Each era's design kit.** Colours, typefaces, sizes, corners, motion and icons, measured from the archived page.
+- **A written story.** Claude writes it, and each sentence's names, dates, numbers and quotes are checked against the facts
+  it cites. What does not check out is cut.
+- **Sources throughout.** Every homepage links to its archived copy, and every company event links to where it was reported.
+- **A shelf of your own.** It runs on your computer. You can publish it as a static site, with a share card for each book.
+
+## Quick start
+
+You need:
+
+- **A Mac.** Laying out a book uses macOS's own image tool, `sips`.
+- **Node 22**, and **Python 3** with [Pillow](https://pypi.org/project/pillow/) (`python3 -m pip install pillow`).
+- **An Anthropic API key**, from the [Claude Console](https://console.anthropic.com).
 
 ```sh
-git clone https://github.com/notthamer/Brand-Lore.git brand-lore && cd brand-lore && npm install
-cp .env.example .env   # add ANTHROPIC_API_KEY
-npm run proto          # your shelf, at http://127.0.0.1:4173; paste a website to make its book
+git clone https://github.com/notthamer/Brand-Lore.git brand-lore
+cd brand-lore
+npm install
+npx dembrandt install-browser   # once: the browser that opens each archived page
+cp .env.example .env            # then add your ANTHROPIC_API_KEY
+npm run proto                   # open http://127.0.0.1:4173
 ```
 
-Once, before the first book: `npx dembrandt install-browser` (the browser that captures each archived page).
+Paste a website into the page. Brand Lore checks what the archive holds, shows the time and the cost, and waits for you to
+say go. The book lands on your shelf when it is bound.
 
-Paste a brand's address into the page. Brand Lore checks what the archive holds, shows the time and the cost, and waits for
-you to say go. The book lands on your shelf when it is bound.
-
-![Brand Lore reading Linear's archived homepages: the cover fills as each one is read](docs/readme/run.png)
-
-## What you need
-
-- A Mac, for now: the step that lays a book out uses macOS's own image tool (`sips`)
-- Node 22, and Python 3 with the Pillow library
-- An Anthropic API key (required)
+![Brand Lore reading Linear's archived homepages while the cover fills in](docs/readme/run.png)
 
 ## What it costs
+
+Brand Lore is free. You pay Anthropic for the Claude calls, on your own key, and you see the estimate before anything runs.
 
 | | A typical book |
 | --- | --- |
 | Without the company's story | about $0.40 to $0.70 |
-| With the company's story | about $0.80 to $1.90 |
+| With the company's story (funding, founders, launches) | about $0.80 to $1.90 |
 | Time | about 30 to 50 minutes for 30 homepages |
 
-The archive is read politely, one request a second, which is where the time goes. A stopped run carries on from where it
-stopped with the same command, and nothing already read is paid for twice.
+Most of the time is spent being polite to the archive, at one request a second. If a run stops, start it again: it carries
+on where it left off, and finished work is not paid for twice.
 
 ## How it works
 
-1. **Read.** The Internet Archive's Wayback Machine has kept copies of websites since 1996. Brand Lore asks it for the
-   brand's homepage, a month at a time.
-2. **Find the eras.** It measures each page's colours, type and layout, and marks the months where the design changed for
-   good. Small tweaks are ignored.
-3. **Bind the book.** Claude writes each era's story. Every sentence must point to an archived page or a sourced event, or
-   it is cut.
+1. **Read.** It asks the [Wayback Machine](https://web.archive.org/) for the brand's homepage, four times a year by
+   default, and opens each copy in a real browser. Blank, broken and parked pages are set aside.
+2. **Measure.** Colours, type, layout, motion and icons are read from each page with
+   [Dembrandt](https://www.npmjs.com/package/dembrandt) and Brand Lore's own rules. A short Claude pass names the style.
+3. **Find the eras.** It compares the looks over time and marks where the design changed for good. Claude compares the pages
+   on each side of a change to confirm it.
+4. **Gather the facts.** Headlines, links and, if you ask for it, company events from the web, each checked against its source.
+5. **Write and bind.** Claude writes each era's story from those facts, and the book is laid out.
 
-## What is in here
+### What leaves your computer
 
-| Part | What it is |
+There is no account and no tracking. Brand Lore talks to the Internet Archive, to the brand's site and the pages it cites,
+and to Anthropic, which receives homepage screenshots, measurements and text. Your key stays in `.env`, and every book's
+data stays in `data/`. Git ignores both.
+
+## Command line
+
+The page runs these commands for you. You can also run them yourself:
+
+```sh
+npx brandlore plan https://example.com      # what the archive holds, and how long a run would take
+npx brandlore ingest https://example.com    # read the archived homepages
+npx brandlore extract https://example.com   # measure each look (paid)
+npx brandlore detect https://example.com    # find the eras (paid)
+npx brandlore history https://example.com   # put the history together
+npx brandlore events https://example.com    # find what the homepages announced
+npx brandlore lore https://example.com      # write the story (paid)
+npm run proto:build                         # bind the books on your shelf
+```
+
+For the company's story, run `npx brandlore timeline https://example.com` (paid), then `history` again, before `lore`.
+`plan` and `ingest` also make one small Claude call to learn who owns the site and when the brand began; `--no-identity`
+skips it. `npx brandlore ledger https://example.com` shows what a brand has cost so far, and `--help` after any command lists its
+options.
+
+## Project layout
+
+| Path | What it is |
 | --- | --- |
-| `packages/core` | The `brandlore` command and the pipeline: reads the archive, extracts each look, finds the eras, gathers the facts, writes the lore |
-| `packages/web/proto` | The shelf, the book pages and the reader, plus the local runner that makes a book from a pasted address |
-| `data/` | Each book's cached work, made on your machine (not in git) |
+| `packages/core` | The `brandlore` command and the pipeline behind it (TypeScript) |
+| `packages/web/proto` | The shelf, the books and the reader, plus the local server that runs the pipeline |
+| `docs` | [Publishing a shelf](docs/deploy.md), [the design system](docs/DESIGN.md) and [how it paces the archive](docs/archive-pacing.md) |
+| `data` | Your books' saved work, made on your computer and never committed |
 
-`npx brandlore --help` lists the pipeline's own commands. `docs/deploy.md` covers publishing a shelf, or one book on its
-own, as static files.
+## Good to know
 
-## Credit and rights
+- **The archive has gaps.** A book can only show what was kept, and some pages were saved half-loaded.
+- **Eras are a judgement.** The rules look for lasting changes, so they can miss a quiet one or split a busy period.
+- **Read a book before you share it.** The checks catch many mistakes, not all of them.
+- **It is early.** This is version 0.1.0, and it only runs on macOS for now. Help with Linux and Windows is welcome.
 
-Homepages come from the [Internet Archive's Wayback Machine](https://web.archive.org/); every image a book shows carries
-its capture date and a link to that capture. Brand names, logos and homepages belong to their owners. Brand Lore is not
-affiliated with, or endorsed by, any brand it reads. The lore is written by Claude and checked against its sources.
+## Contributing
 
-Found a wrong fact in a book, or made a book you want to show? Open an issue: there is a template for each.
-[CONTRIBUTING.md](CONTRIBUTING.md) says how a book reaches the public shelf.
+Bug reports, fixes and new books are all welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Licence
+- **Found a mistake in a book?** [Open a correction](https://github.com/notthamer/Brand-Lore/issues/new?template=book-is-wrong.md).
+- **Made a book worth sharing?** [Send it in](https://github.com/notthamer/Brand-Lore/issues/new?template=send-us-your-book.md).
+- **Changing code?** Run these first:
 
-MIT. See [LICENSE](LICENSE).
+```sh
+npm test
+npm run typecheck
+```
+
+## Credits
+
+Homepages come from the [Internet Archive](https://archive.org/), which makes all of this possible. Please consider
+[donating to them](https://archive.org/donate). Brand Lore is built with [Claude](https://www.anthropic.com/claude),
+[Dembrandt](https://www.npmjs.com/package/dembrandt), [Playwright](https://playwright.dev/) and
+[three.js](https://threejs.org/). The bundled typefaces are under the SIL Open Font License.
+
+Brand names, logos and homepages belong to their owners. Brand Lore is not affiliated with, or endorsed by, any brand it
+reads. A brand can ask for its book to be corrected or removed from the public shelf at any time.
+
+## License
+
+[MIT](LICENSE)
