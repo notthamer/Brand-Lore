@@ -1,0 +1,1189 @@
+{
+  "host": "linear.app",
+  "month": "2026-07",
+  "snapshotHash": "89f43642f0b56e9579ac078739342a8af615affb",
+  "rubricVersion": 2,
+  "cells": {
+    "icon-family-count": {
+      "status": "decided",
+      "answer": "6",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "6",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg (rendered <=48 px, 1440x900)",
+              "probe": {
+                "script": "/tmp/j1-linear-2026-07/families.mts: loads page.html with its styles/<n>.css inlined in place of the <link>s (archive _static sheets dropped, all network aborted) at 1440x900; collects every top-level visible <svg> <=48 px, resolves <use> sprites to their <symbol>, drops the Linear logo mark and tree-connector strokes, and groups by viewBox grid and paint style using svgGeometryHash",
+                "output": "visible svg <=48px: 126; excluded as logo/connector: 8 (896719537d9941f5,c8f6a28dfdf27e83,e3f051f23b8a754c); icon instances: 118\nsvg grid=16 style=filled: 90 instances, 38 glyphs, role=img 77, sprite <use> 11, rendered widths {\"10\":16,\"12\":4,\"14\":27,\"15\":1,\"16\":42}\nsvg grid=14 style=stroke+fill one colour: 4 instances, 2 glyphs, role=img 4\nsvg grid=16 style=duotone: 5 instances, 3 glyphs, role=img 0\nsvg grid=14 style=filled: 2 instances, 2 glyphs, role=img 2\nsvg grid=20 style=filled: 8 instances, 8 glyphs, role=img 0, sprite <use> 0, rendered widths {\"20\":8}\nsvg grid=14 style=duotone: 3 instances, 2 glyphs, role=img 0\nsvg grid=16 style=outline: 6 instances, 1 glyphs, role=img 0, sprite <use> 0, rendered widths {\"10\":6}"
+              },
+              "quote": "svg grid=16 style=filled: 90 instances, 38 glyphs"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg[role=img][viewBox='0 0 14 14']",
+              "quote": "<rect x=\"1\" y=\"1\" width=\"12\" height=\"12\" rx=\"6\" stroke=\"var(--color-yellow)\" stroke-width=\"1.5\" fill=\"none\"></rect>"
+            }
+          ],
+          "note": "Six families: 16-grid filled UI set (inline and <use> sprite), 20-grid filled composer toolbar, 14-grid role=img workflow-status set (ring-stroke plus filled glyphs, so one mixed family), 14-grid duotone project badges, 16-grid duotone health badges, and 16-grid outline milestone diamonds. Small <img>s are round avatars, not icons. Splitting the status set by per-glyph style would give 7."
+        },
+        {
+          "judge": "j2",
+          "answer": "6",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg (all, rendered at 1440x900)",
+              "probe": {
+                "script": "/tmp/j2-linear-2026-07/icons2.mts: loads page.html with its saved styles/<n>.css inlined (archive _static sheets dropped, all network aborted) at 1440x900; for every <svg> reads the rendered box, viewBox, and the computed fill/stroke/opacity of each shape (resolving <use> to its sprite <symbol>), hashes with svgGeometryHash, and groups glyphs of 48 px or less by grid and paint style",
+                "output": "icon-sized svg groups (excluding the 100-grid Linear logo mark, lane/delegate connector lines, the 0x0 sprite sheets, logos and lines > 48 px):\n  svg 16x16-grid filled: 91 instances, 39 glyphs, 11 via <use> sprite, rendered widths {\"10\":16,\"12\":4,\"14\":27,\"15\":1,\"16\":42}, e.g. button.TZTsQG_mobileMenuTrigger, button.M1bpsa_switchWorkspaceButton, button.M1bpsa_searchButton[Search workspace]\n  svg 16x16-grid duotone: 8 instances, 3 glyphs, 0 via <use> sprite, rendered widths {\"16\":2,\"19\":1,\"20\":2}, e.g. div._3fVNxW_agentsWrapper, div.ImRUSq_root\n  svg 20x20-grid filled: 8 instances, 8 glyphs, 0 via <use> sprite, rendered widths {\"20\":8}, e.g. button.qM9FAa_attachmentButton[Attach file], button.qM9FAa_iconButton[Hide formatting], button.qM9FAa_iconButton[Emoji]\n  svg 16x16-grid outline: 6 instances, 1 glyphs, 0 via <use> sprite, rendered widths {\"10\":6}, e.g. div.\n  svg 14x14-grid stroke+fill: 4 instances, 2 glyphs, 0 via <use> sprite, rendered widths {\"14\":4}, e.g. button.M1bpsa_navItem, div.w9ZFkq_activityRow, div.ImRUSq_root\n  svg 14x14-grid duotone: 3 instances, 2 glyphs, 0 via <use> sprite, rendered widths {\"14\":3}, e.g. div._9Zs8oG_projectTitle\n  svg 14x14-grid filled: 2 instances, 2 glyphs, 0 via <use> sprite, rendered widths {\"14\":2}, e.g. div.qM9FAa_colHeader\n  svg 100x24-grid outline: 1 instances, 1 glyphs, 0 via <use> sprite, rendered widths {}, e.g. div._9Zs8oG_dashed"
+              },
+              "quote": "svg 14x14-grid stroke+fill: 4 instances, 2 glyphs"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg[viewBox='0 0 14 14'] rect (In Progress status ring)",
+              "quote": "<rect x=\"1\" y=\"1\" width=\"12\" height=\"12\" rx=\"6\" stroke=\"var(--color-yellow)\" stroke-width=\"1.5\" fill=\"none\"></rect>"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg[viewBox='0 0 14 14'] (Done status, filled)",
+              "quote": "style=\"--x---icon-default-color:var(--color-indigo)\" fill=\"var(--color-indigo)\""
+            },
+            {
+              "file": "page.html",
+              "selector": "svg[viewBox='0 0 16 16'] g > rect (health badge disc at 0.25 opacity)",
+              "quote": "<rect width=\"16\" height=\"16\" opacity=\"0.25\" rx=\"8\"></rect>"
+            }
+          ],
+          "note": "All icons are inline SVG and group into six format/style/grid families: 16-grid filled UI glyphs (inline and sprite <use>), 20-grid filled Slack-composer glyphs, 16-grid duotone (health badges and grid loader), 14-grid duotone project-health glyphs, the 10 px 16-grid outline milestone diamond, and the 14-grid issue-status set (stroked rings with pie fills plus filled glyphs, one mixed family); the 100x24 dashed bar, lane connectors and the Linear mark are lines/logos, not icons."
+        }
+      ]
+    },
+    "icon-format": {
+      "status": "decided",
+      "answer": "svg",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "svg",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "button[aria-label='New issue'] svg",
+              "quote": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 16 16\" role=\"img\" focusable=\"false\" aria-hidden=\"true\""
+            },
+            {
+              "file": "page.html",
+              "selector": "svg > use",
+              "quote": "<use href=\"#DesignTools\"></use>"
+            },
+            {
+              "file": "page.html",
+              "selector": "img[alt='Avatar of Karri']",
+              "quote": "alt=\"Avatar of Karri\""
+            },
+            {
+              "file": "styles/53.css",
+              "selector": "@font-face",
+              "quote": "@font-face{font-family:Inter Variable"
+            }
+          ],
+          "note": "Every icon is an inline <svg> or <svg><use> sprite. Each small <img> (14 to 36 px) is a round user or agent avatar, styled border-radius:50%. The only @font-face rules are the text fonts Inter Variable and Berkeley Mono, and no ::before/::after content draws icon glyphs, so neither raster nor icon-font applies."
+        },
+        {
+          "judge": "j2",
+          "answer": "svg",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "button.M1bpsa_newIssueButton > svg",
+              "quote": "<button class=\"M1bpsa_newIssueButton\" aria-label=\"New issue\" tabindex=\"-1\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 16 16\""
+            },
+            {
+              "file": "page.html",
+              "selector": "svg > use",
+              "quote": "<use href=\"#DesignTools\"></use>"
+            },
+            {
+              "file": "page.html",
+              "selector": "img[width=14]",
+              "quote": "alt=\"Avatar of Karri\""
+            },
+            {
+              "file": "styles/53.css",
+              "selector": "@font-face",
+              "quote": "@font-face{font-family:Inter Variable"
+            }
+          ],
+          "note": "Icons are inline <svg> and an SVG sprite via <use>; every small <img> is a round person or agent avatar (excluded), there is no <video> poster, and the only fonts declared are Inter Variable and Berkeley Mono text faces with no icon-font usage."
+        }
+      ]
+    },
+    "icon-size:040e3520f5380690": {
+      "status": "decided",
+      "answer": "16",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "16",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg (rendered, 1440x900)",
+              "probe": {
+                "script": "/tmp/j1-linear-2026-07/families.mts: loads page.html with styles/<n>.css inlined, network aborted, 1440x900; reads getBoundingClientRect of every visible <svg> <=48 px and groups by viewBox grid and paint style; svgGeometryHash locates the glyph",
+                "output": "svg grid=16 style=filled: 90 instances, 38 glyphs, role=img 77, sprite <use> 11, rendered widths {\"10\":16,\"12\":4,\"14\":27,\"15\":1,\"16\":42}\nglyph 040e3520f5380690: rendered 15x15, viewBox 0 0 16 16, role=img, filled shapes 2, stroked shapes 0, paints rgb(226, 228, 231)@1, parent M1bpsa_newIssueButton"
+              },
+              "quote": "rendered widths {\"10\":16,\"12\":4,\"14\":27,\"15\":1,\"16\":42}"
+            },
+            {
+              "file": "page.html",
+              "selector": "button[aria-label='New issue'] svg",
+              "quote": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 16 16\" role=\"img\" focusable=\"false\" aria-hidden=\"true\""
+            }
+          ],
+          "note": "The glyph (New issue, 15 px) belongs to the 16-grid filled UI family. Its most common rendered size is 16 px (42 of 90 instances); 14 px comes next with 27."
+        },
+        {
+          "judge": "j2",
+          "answer": "16",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg (16-grid filled family)",
+              "probe": {
+                "script": "/tmp/j2-linear-2026-07/icons2.mts: loads page.html with saved styles inlined (network aborted) at 1440x900, finds glyphs by svgGeometryHash, reads rendered boxes and groups icon-sized glyphs by grid and paint style",
+                "output": "glyph 040e3520f5380690: button.M1bpsa_newIssueButton[New issue] rendered 15x15 viewBox 0 0 16 16 filled 2 stroked 0 paints rgb(226, 228, 231) style filled\n  svg 16x16-grid filled: 91 instances, 39 glyphs, 11 via <use> sprite, rendered widths {\"10\":16,\"12\":4,\"14\":27,\"15\":1,\"16\":42}, e.g. button.TZTsQG_mobileMenuTrigger, button.M1bpsa_switchWorkspaceButton, button.M1bpsa_searchButton[Search workspace]"
+              },
+              "quote": "rendered widths {\"10\":16,\"12\":4,\"14\":27,\"15\":1,\"16\":42}"
+            },
+            {
+              "file": "page.html",
+              "selector": "button.M1bpsa_newIssueButton > svg",
+              "quote": "<button class=\"M1bpsa_newIssueButton\" aria-label=\"New issue\" tabindex=\"-1\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 16 16\""
+            }
+          ],
+          "note": "The glyph itself renders at 15x15, and its family (16-grid filled UI glyphs) renders most often at 16 px (42 of 90 visible instances), then 14 px."
+        }
+      ]
+    },
+    "icon-style:040e3520f5380690": {
+      "status": "decided",
+      "answer": "filled",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "filled",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "button[aria-label='New issue'] svg",
+              "quote": "fill=\"currentColor\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M7.25 1C7.66414"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg[role=img][viewBox='0 0 16 16']",
+              "probe": {
+                "script": "/tmp/j1-linear-2026-07/families.mts: loads page.html with styles/<n>.css inlined, network aborted; reads computed fill/stroke of each painted shape per svg (sprite <use> resolved to its symbol) and groups by grid and style",
+                "output": "svg grid=16 style=filled: 90 instances, 38 glyphs, role=img 77, sprite <use> 11\nglyph 040e3520f5380690: rendered 15x15, viewBox 0 0 16 16, role=img, filled shapes 2, stroked shapes 0, paints rgb(226, 228, 231)@1, parent M1bpsa_newIssueButton"
+              },
+              "quote": "glyph 040e3520f5380690: rendered 15x15, viewBox 0 0 16 16, role=img, filled shapes 2, stroked shapes 0"
+            }
+          ],
+          "note": "The glyph and its 16-grid role=img family are drawn with filled paths in one colour each (fill=currentColor or a single colour) and no strokes, which makes the family filled."
+        },
+        {
+          "judge": "j2",
+          "answer": "filled",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "button.M1bpsa_newIssueButton > svg",
+              "quote": "style=\"--x---icon-default-color:currentColor\" fill=\"currentColor\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M7.25 1C7.66414 1"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg (16-grid filled family)",
+              "probe": {
+                "script": "/tmp/j2-linear-2026-07/icons2.mts: loads page.html with saved styles inlined (network aborted) at 1440x900; computed fill/stroke/opacity per shape, glyphs found by svgGeometryHash",
+                "output": "glyph 040e3520f5380690: button.M1bpsa_newIssueButton[New issue] rendered 15x15 viewBox 0 0 16 16 filled 2 stroked 0 paints rgb(226, 228, 231) style filled\n16-grid filled: stroked shapes total 0; 20-grid filled: stroked shapes total 0"
+              },
+              "quote": "16-grid filled: stroked shapes total 0"
+            }
+          ],
+          "note": "The glyph and its 16-grid UI-icon family are painted with a single fill (currentColor or one token colour) and no strokes, so the family is filled."
+        }
+      ]
+    },
+    "icon-style:3a8eb6be3a947d70": {
+      "status": "decided",
+      "answer": "filled",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "filled",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "button[aria-label='Schedule for later'] svg",
+              "quote": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" fill=\"none\" viewBox=\"0 0 20 20\"><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M5.72 7.47a.75.75 0 0 1 1.06 0L10 10.69l3.22-3.22"
+            },
+            {
+              "file": "page.html",
+              "selector": "button.qM9FAa_attachmentButton svg",
+              "quote": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" fill=\"none\" viewBox=\"0 0 20 20\"><path fill=\"#62666D\" fill-rule=\"evenodd\""
+            },
+            {
+              "file": "page.html",
+              "selector": "svg[viewBox='0 0 20 20']",
+              "probe": {
+                "script": "/tmp/j1-linear-2026-07/families.mts: loads page.html with styles/<n>.css inlined, network aborted; computed paints per svg grouped by grid and style",
+                "output": "svg grid=20 style=filled: 8 instances, 8 glyphs, role=img 0, sprite <use> 0, rendered widths {\"20\":8}, paints e.g. rgb(98, 102, 109)@1 rgb(247, 248, 248)@1\nglyph 3a8eb6be3a947d70: rendered 20x20, viewBox 0 0 20 20, role=null, filled shapes 1, stroked shapes 0, paints rgb(247, 248, 248)@1, parent qM9FAa_dropdownButton"
+              },
+              "quote": "svg grid=20 style=filled: 8 instances, 8 glyphs"
+            }
+          ],
+          "note": "The glyph is the dropdown chevron in the composer's 20-grid toolbar family (attach, formatting, emoji, mention, video, audio, shortcut, schedule). Every member is one filled evenodd path in one colour with no stroke."
+        },
+        {
+          "judge": "j2",
+          "answer": "filled",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "button.qM9FAa_dropdownButton > svg",
+              "quote": "<button aria-label=\"Schedule for later\" class=\"qM9FAa_dropdownButton\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" fill=\"none\" viewBox=\"0 0 20 20\"><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M5.72 7.47a.75.75 0 0 1 1.06 0L10 10.69"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg[viewBox='0 0 20 20'] (Slack composer family)",
+              "probe": {
+                "script": "/tmp/j2-linear-2026-07/icons2.mts: loads page.html with saved styles inlined (network aborted) at 1440x900; computed fill/stroke per shape, glyphs found by svgGeometryHash",
+                "output": "glyph 3a8eb6be3a947d70: button.qM9FAa_dropdownButton[Schedule for later] rendered 20x20 viewBox 0 0 20 20 filled 1 stroked 0 paints rgb(247, 248, 248) style filled\n  svg 20x20-grid filled: 8 instances, 8 glyphs, 0 via <use> sprite, rendered widths {\"20\":8}, e.g. button.qM9FAa_attachmentButton[Attach file], button.qM9FAa_iconButton[Hide formatting], button.qM9FAa_iconButton[Emoji]\n16-grid filled: stroked shapes total 0; 20-grid filled: stroked shapes total 0"
+              },
+              "quote": "svg 20x20-grid filled: 8 instances, 8 glyphs"
+            }
+          ],
+          "note": "The chevron and the seven other 20-grid Slack-composer glyphs are each a single filled path in one colour with no strokes, so the family is filled."
+        }
+      ]
+    },
+    "keyframe:PPSGPG_blink": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/30.css",
+              "selector": "@keyframes PPSGPG_blink",
+              "quote": "@keyframes PPSGPG_blink{50%{visibility:hidden}}"
+            }
+          ],
+          "note": "Declared in the saved Blink stylesheet."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/30.css",
+              "selector": "@keyframes PPSGPG_blink",
+              "quote": "@keyframes PPSGPG_blink{50%{visibility:hidden"
+            }
+          ],
+          "note": "Declared in the page's Blink stylesheet (static.linear.app, not archive furniture)."
+        }
+      ]
+    },
+    "keyframe:grid-dot-0-0-pong": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-0-0-pong {"
+            }
+          ],
+          "note": "Declared in the inline styled-components <style> block of page.html."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-0-0-pong {"
+            }
+          ],
+          "note": "Declared in the page's inline styled-components <style>."
+        }
+      ]
+    },
+    "keyframe:grid-dot-0-0-upDown": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-0-0-upDown {"
+            }
+          ],
+          "note": "Declared in the inline <style> block of page.html, with exact case."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-0-0-upDown {"
+            }
+          ],
+          "note": "Declared in the page's inline styled-components <style>."
+        }
+      ]
+    },
+    "keyframe:grid-dot-0-1-upDown": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-0-1-upDown {"
+            }
+          ],
+          "note": "Declared in the inline <style> block of page.html."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-0-1-upDown {"
+            }
+          ],
+          "note": "Declared in the page's inline styled-components <style>."
+        }
+      ]
+    },
+    "keyframe:grid-dot-0-3-upDown": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-0-3-upDown {"
+            }
+          ],
+          "note": "Declared in the inline <style> block of page.html."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-0-3-upDown {"
+            }
+          ],
+          "note": "Declared in the page's inline styled-components <style>."
+        }
+      ]
+    },
+    "keyframe:grid-dot-0-4-upDown": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-0-4-upDown {"
+            }
+          ],
+          "note": "Declared in the inline <style> block of page.html."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-0-4-upDown {"
+            }
+          ],
+          "note": "Declared in the page's inline styled-components <style>."
+        }
+      ]
+    },
+    "keyframe:grid-dot-1-0-upDown": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-1-0-upDown {"
+            }
+          ],
+          "note": "Declared in the inline <style> block of page.html."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-1-0-upDown {"
+            }
+          ],
+          "note": "Declared in the page's inline styled-components <style>."
+        }
+      ]
+    },
+    "keyframe:grid-dot-1-1-upDown": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-1-1-upDown {"
+            }
+          ],
+          "note": "Declared in the inline <style> block of page.html."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-1-1-upDown {"
+            }
+          ],
+          "note": "Declared in the page's inline styled-components <style>."
+        }
+      ]
+    },
+    "keyframe:grid-dot-1-2-upDown": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-1-2-upDown {"
+            }
+          ],
+          "note": "Declared in the inline <style> block of page.html."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-1-2-upDown {"
+            }
+          ],
+          "note": "Declared in the page's inline styled-components <style>."
+        }
+      ]
+    },
+    "keyframe:grid-dot-1-3-upDown": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-1-3-upDown {"
+            }
+          ],
+          "note": "Declared in the inline <style> block of page.html."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-1-3-upDown {"
+            }
+          ],
+          "note": "Declared in the page's inline styled-components <style>."
+        }
+      ]
+    },
+    "keyframe:grid-dot-1-4-upDown": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-1-4-upDown {"
+            }
+          ],
+          "note": "Declared in the inline <style> block of page.html."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-1-4-upDown {"
+            }
+          ],
+          "note": "Declared in the page's inline styled-components <style>."
+        }
+      ]
+    },
+    "keyframe:grid-dot-2-0-upDown": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-2-0-upDown {"
+            }
+          ],
+          "note": "Declared in the inline <style> block of page.html."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-2-0-upDown {"
+            }
+          ],
+          "note": "Declared in the page's inline styled-components <style>."
+        }
+      ]
+    },
+    "keyframe:grid-dot-2-1-upDown": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-2-1-upDown {"
+            }
+          ],
+          "note": "Declared in the inline <style> block of page.html."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-2-1-upDown {"
+            }
+          ],
+          "note": "Declared in the page's inline styled-components <style>."
+        }
+      ]
+    },
+    "keyframe:grid-dot-2-2-upDown": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-2-2-upDown {"
+            }
+          ],
+          "note": "Declared in the inline <style> block of page.html."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-2-2-upDown {"
+            }
+          ],
+          "note": "Declared in the page's inline styled-components <style>."
+        }
+      ]
+    },
+    "keyframe:grid-dot-2-3-upDown": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-2-3-upDown {"
+            }
+          ],
+          "note": "Declared in the inline <style> block of page.html."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-2-3-upDown {"
+            }
+          ],
+          "note": "Declared in the page's inline styled-components <style>."
+        }
+      ]
+    },
+    "keyframe:grid-dot-2-4-upDown": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-2-4-upDown {"
+            }
+          ],
+          "note": "Declared in the inline <style> block of page.html."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-2-4-upDown {"
+            }
+          ],
+          "note": "Declared in the page's inline styled-components <style>."
+        }
+      ]
+    },
+    "keyframe:grid-dot-3-0-upDown": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-3-0-upDown {"
+            }
+          ],
+          "note": "Declared in the inline <style> block of page.html."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-3-0-upDown {"
+            }
+          ],
+          "note": "Declared in the page's inline styled-components <style>."
+        }
+      ]
+    },
+    "keyframe:grid-dot-3-1-upDown": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-3-1-upDown {"
+            }
+          ],
+          "note": "Declared in the inline <style> block of page.html."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-3-1-upDown {"
+            }
+          ],
+          "note": "Declared in the page's inline styled-components <style>."
+        }
+      ]
+    },
+    "keyframe:grid-dot-3-2-upDown": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-3-2-upDown {"
+            }
+          ],
+          "note": "Declared in the inline <style> block of page.html."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-3-2-upDown {"
+            }
+          ],
+          "note": "Declared in the page's inline styled-components <style>."
+        }
+      ]
+    },
+    "keyframe:grid-dot-3-3-upDown": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-3-3-upDown {"
+            }
+          ],
+          "note": "Declared in the inline <style> block of page.html."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes grid-dot-3-3-upDown {"
+            }
+          ],
+          "note": "Declared in the page's inline styled-components <style>."
+        }
+      ]
+    },
+    "keyframe:qM9FAa_cursorBlink": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/17.css",
+              "selector": "@keyframes qM9FAa_cursorBlink",
+              "quote": "@keyframes qM9FAa_cursorBlink{0%{opacity:1}49%{opacity:1}50%{opacity:0}"
+            }
+          ],
+          "note": "Declared in the saved SlackIssue stylesheet."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/17.css",
+              "selector": "@keyframes qM9FAa_cursorBlink",
+              "quote": "@keyframes qM9FAa_cursorBlink{0%{opacity:1"
+            }
+          ],
+          "note": "Declared in the page's SlackIssue stylesheet."
+        }
+      ]
+    },
+    "keyframe:w9ZFkq_shine": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/65.css",
+              "selector": "@keyframes w9ZFkq_shine",
+              "quote": "@keyframes w9ZFkq_shine{0%{background-position:0%}"
+            }
+          ],
+          "note": "Declared in the saved NewHeroIllustration stylesheet."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/65.css",
+              "selector": "@keyframes w9ZFkq_shine",
+              "quote": "@keyframes w9ZFkq_shine{0%{background-position:0%"
+            }
+          ],
+          "note": "Declared in the page's NewHeroIllustration stylesheet."
+        }
+      ]
+    },
+    "keyframe:xt7VyG_scroll": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/20.css",
+              "selector": "@keyframes xt7VyG_scroll",
+              "quote": "@keyframes xt7VyG_scroll{0%{transform:translate(0)}to{transform:translateX(calc(-100% - var(--Marquee-gap)))}}"
+            }
+          ],
+          "note": "Declared in the saved Marquee stylesheet."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/20.css",
+              "selector": "@keyframes xt7VyG_scroll",
+              "quote": "@keyframes xt7VyG_scroll{0%{transform:translate(0)}to{transform:translateX(calc(-100% - var(--Marquee-gap)))}}"
+            }
+          ],
+          "note": "Declared in the page's Marquee stylesheet."
+        }
+      ]
+    },
+    "keyframe:xt7VyG_scroll-abs": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/20.css",
+              "selector": "@keyframes xt7VyG_scroll-abs",
+              "quote": "@keyframes xt7VyG_scroll-abs{0%{transform:translateX(calc(100% + var(--Marquee-gap)))}to{transform:translate(0)}}"
+            }
+          ],
+          "note": "Declared in the saved Marquee stylesheet."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/20.css",
+              "selector": "@keyframes xt7VyG_scroll-abs",
+              "quote": "@keyframes xt7VyG_scroll-abs{0%{transform:translateX(calc(100% + var(--Marquee-gap)))}"
+            }
+          ],
+          "note": "Declared in the page's Marquee stylesheet."
+        }
+      ]
+    },
+    "pattern:carousel": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": ".NAY0wa_root .NAY0wa_content",
+              "probe": {
+                "script": "/tmp/j1-linear-2026-07/patterns.mts: loads page.html with styles/<n>.css inlined, network aborted, at widths 1440/1024/768/390; for each .NAY0wa_root reads display, .NAY0wa_item count, track clientWidth/scrollWidth, overflow-x, scroll-snap-type and item positions",
+                "output": "CAROUSEL @1440: carousel0 display=none items=3 clientWidth=0 scrollWidth=0 overflowX=scroll snap=x mandatory itemLefts=0,0,0 itemTops=0,0,0 | carousel1 display=none items=3 clientWidth=0 scrollWidth=0 overflowX=scroll snap=x mandatory itemLefts=0,0,0 itemTops=0,0,0\nCAROUSEL @768: carousel0 display=block items=3 clientWidth=768 scrollWidth=1016 overflowX=scroll snap=x mandatory itemLefts=8,344,680 itemTops=1558,1558,1558 | carousel1 display=block items=3 clientWidth=768 scrollWidth=992 overflowX=scroll snap=x mandatory itemLefts=8,336,664 itemTops=8193,8193,8193"
+              },
+              "quote": "carousel0 display=block items=3 clientWidth=768 scrollWidth=1016 overflowX=scroll snap=x mandatory itemLefts=8,344,680 itemTops=1558,1558,1558"
+            },
+            {
+              "file": "page.html",
+              "selector": ".NAY0wa_root",
+              "quote": "class=\"show-laptop NAY0wa_root NAY0wa_variant-inset NAY0wa_align-start\""
+            },
+            {
+              "file": "styles/4.css",
+              "selector": ".NAY0wa_content",
+              "quote": ".NAY0wa_content:not(.NAY0wa_disableSnap){scroll-snap-type:x mandatory}"
+            }
+          ],
+          "note": "Two scroll-snap carousels each hold three cards side by side, and at 768 px the track overflows horizontally (scrollWidth 1016 against clientWidth 768). They only show at laptop width and below and are hidden at 1440."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": ".NAY0wa_content (two tracks)",
+              "probe": {
+                "script": "/tmp/j2-linear-2026-07/carousel.mts: loads page.html with saved styles inlined (network aborted) at 768x900 and 390x900; for each .NAY0wa_content track reads clientWidth, scrollWidth, item count and item offsets",
+                "output": "carousel@768:\n  track 0: display=block clientWidth=768 scrollWidth=1016 items=3 itemLeft=[8,344,680] itemWidth=[328,328,328] snap=x mandatory overflowX=scroll\n  track 1: display=block clientWidth=768 scrollWidth=992 items=3 itemLeft=[8,336,664] itemWidth=[320,320,320] snap=x mandatory overflowX=scroll"
+              },
+              "quote": "track 0: display=block clientWidth=768 scrollWidth=1016 items=3 itemLeft=[8,344,680] itemWidth=[328,328,328] snap=x mandatory overflowX=scroll"
+            },
+            {
+              "file": "page.html",
+              "selector": ".NAY0wa_root",
+              "quote": "class=\"show-laptop NAY0wa_root NAY0wa_variant-inset NAY0wa_align-start\""
+            },
+            {
+              "file": "styles/4.css",
+              "selector": ".NAY0wa_content",
+              "quote": ".NAY0wa_content:not(.NAY0wa_disableSnap){scroll-snap-type:x mandatory}"
+            },
+            {
+              "file": "styles/53.css",
+              "selector": ".show-laptop",
+              "quote": "@media (min-width:1025px){[data-show=laptop],.show-laptop{display:none!important}}"
+            }
+          ],
+          "note": "Two scroll-snap tracks, each with three cards laid out sideways, overflow horizontally (scrollWidth 1016 vs 768); they are display:none above 1024 px, so the 1440 px capture does not show them."
+        }
+      ]
+    },
+    "pattern:hover_transform": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": ".M31rWW_ingredientLink .M31rWW_ingredientPlus",
+              "probe": {
+                "script": "/tmp/j1-linear-2026-07/patterns.mts: loads page.html with styles/<n>.css inlined, network aborted, 1440x900; reads the computed transform of the first .M31rWW_ingredientPlus and its .M31rWW_ingredientLink, then hovers the link for 500 ms and reads them again",
+                "output": "HOVER .M31rWW_ingredientLink (1.1Linear Agent +) @1440: before plus transform=matrix(0, 0, 0, 0, 0, 0) opacity=0 link transform=none; after hover plus transform=matrix(1, 0, 0, 1, 0, 0) opacity=1 link transform=none link filter=brightness(1.4)"
+              },
+              "quote": "before plus transform=matrix(0, 0, 0, 0, 0, 0) opacity=0 link transform=none; after hover plus transform=matrix(1, 0, 0, 1, 0, 0)"
+            },
+            {
+              "file": "styles/25.css",
+              "selector": ".M31rWW_ingredientLink:hover .M31rWW_ingredientPlus",
+              "quote": ".M31rWW_ingredientLink:hover .M31rWW_ingredientPlus{opacity:1;transform:scale(1)}"
+            },
+            {
+              "file": "page.html",
+              "selector": "button.M31rWW_ingredientButton",
+              "quote": "<span class=\"M31rWW_ingredientPlus\">+</span>"
+            }
+          ],
+          "note": "Hovering an ingredient link-button scales its '+' from scale(0) to scale(1), so the probe hover changes a computed transform. The link box itself does not transform; it only brightens."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "button.M31rWW_ingredientButton",
+              "probe": {
+                "script": "/tmp/j2-linear-2026-07/probe.mts: loads page.html with saved styles inlined (network aborted) at 1440x900; moves the mouse onto each visible a/button and diffs the computed transform of it and its descendants before and 400 ms after hover",
+                "output": "hover@1440: tested 152 visible links/buttons; transform changes: \n  #82 descendant 5: matrix(0, 0, 0, 0, 0, 0) -> matrix(1, 0, 0, 1, 0, 0)\n     (#82 = button.M31rWW_ingredientButton 1.1Linear Agent +)"
+              },
+              "quote": "#82 descendant 5: matrix(0, 0, 0, 0, 0, 0) -> matrix(1, 0, 0, 1, 0, 0)"
+            },
+            {
+              "file": "styles/25.css",
+              "selector": ".M31rWW_ingredientLink:hover .M31rWW_ingredientPlus",
+              "quote": ".M31rWW_ingredientLink:hover .M31rWW_ingredientPlus{opacity:1;transform:scale(1)}"
+            },
+            {
+              "file": "styles/25.css",
+              "selector": ".M31rWW_ingredientPlus",
+              "quote": "font-size:18px;transform:scale(0)}"
+            },
+            {
+              "file": "page.html",
+              "selector": "span.M31rWW_ingredientPlus",
+              "quote": "<span class=\"M31rWW_ingredientPlus\">+</span>"
+            }
+          ],
+          "note": "Hovering any of the 16 feature-index buttons scales their '+' from scale(0) to scale(1); the probe saw the computed transform change. It is the only hover transform found, and it is on a child of the button, not the button itself."
+        }
+      ]
+    },
+    "pattern:marquee": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": ".xt7VyG_root .xt7VyG_content",
+              "probe": {
+                "script": "/tmp/j1-linear-2026-07/patterns.mts: loads page.html with styles/<n>.css inlined, network aborted, reducedMotion no-preference, at widths 1440/768/390; samples the first .xt7VyG_content left edge and transform twice, 250 ms apart",
+                "output": "MARQUEE @1440: wrapper display=none rootW=0 anim=xt7VyG_scroll 30s linear infinite; t0 content left=0 transform=none; t0+250ms content left=0 transform=none; shift=0px\nMARQUEE @768: wrapper display=block rootW=836 anim=xt7VyG_scroll 30s linear infinite; t0 content left=-18.7 transform=matrix(1, 0, 0, 1, -10.7056, 0); t0+250ms content left=-26 transform=matrix(1, 0, 0, 1, -18.0006, 0); shift=-7.3px"
+              },
+              "quote": "MARQUEE @768: wrapper display=block rootW=836 anim=xt7VyG_scroll 30s linear infinite; t0 content left=-18.7 transform=matrix(1, 0, 0, 1, -10.7056, 0); t0+250ms content left=-26 transform=matrix(1, 0, 0, 1, -18.0006, 0); shift=-7.3px"
+            },
+            {
+              "file": "styles/20.css",
+              "selector": ".xt7VyG_content",
+              "quote": ".xt7VyG_content{animation:xt7VyG_scroll var(--Marquee-duration) linear infinite}"
+            },
+            {
+              "file": "page.html",
+              "selector": ".MR81zG_mobileMarqueeWrapper",
+              "quote": "class=\"MR81zG_mobileMarqueeWrapper show-tablet\""
+            }
+          ],
+          "note": "The customer-logo row runs xt7VyG_scroll (translateX by -100% minus the gap, linear, infinite), and two samples 250 ms apart shift 7.3 px sideways. It only plays at tablet width (768 px and below); at 1440 the logos sit in a static row."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": ".xt7VyG_root > .xt7VyG_content",
+              "probe": {
+                "script": "/tmp/j2-linear-2026-07/probe.mts: loads page.html with saved styles inlined (network aborted) at 768x900 (prefers-reduced-motion no-preference); samples each .xt7VyG_content box 250 ms apart",
+                "output": "marquee@768: wrapper display=block\n  t0:    xt7VyG_scroll left=-17.2 w=836 | xt7VyG_scroll-abs left=858.5 w=836\n  t250:  xt7VyG_scroll left=-24.5 w=836 | xt7VyG_scroll-abs left=851.2 w=836"
+              },
+              "quote": "t250:  xt7VyG_scroll left=-24.5 w=836"
+            },
+            {
+              "file": "styles/20.css",
+              "selector": ".xt7VyG_content",
+              "quote": ".xt7VyG_content{animation:xt7VyG_scroll var(--Marquee-duration) linear infinite}"
+            },
+            {
+              "file": "styles/20.css",
+              "selector": "@keyframes xt7VyG_scroll",
+              "quote": "@keyframes xt7VyG_scroll{0%{transform:translate(0)}to{transform:translateX(calc(-100% - var(--Marquee-gap)))}}"
+            },
+            {
+              "file": "page.html",
+              "selector": ".xt7VyG_root",
+              "quote": "<div class=\"xt7VyG_root xt7VyG_noFade ImRUSq_root\" style=\"--Marquee-duration:30s;--Marquee-gap:40px;--flex-direction:row\"><div class=\"xt7VyG_content\">"
+            },
+            {
+              "file": "styles/53.css",
+              "selector": ".show-tablet",
+              "quote": "@media (min-width:769px){[data-show=tablet],.show-tablet{display:none!important}}"
+            }
+          ],
+          "note": "The customer-logo row is a used linear, infinite keyframe that translates X by -100% minus the gap, and the probe saw it drift 7.3 px in 250 ms; it lives in a show-tablet wrapper that is hidden above 768 px, so the 1440 px capture does not show it."
+        }
+      ]
+    }
+  }
+}

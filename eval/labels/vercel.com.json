@@ -1,0 +1,85 @@
+{
+  "host": "vercel.com",
+  "labelledAt": "2026-10-29",
+  "method": "Eyeballed quarterly hero screenshots from Stage 1. Quarterly only, so rebrand months are known to the quarter.",
+  "coverage": {
+    "from": "2020-04",
+    "to": "2026-10",
+    "step": "quarterly"
+  },
+  "domainNote": "vercel.com belonged to another owner until April 2020 (ZEIT renamed to Vercel). 2017..2019 captures are a firewall challenge page or absent; the brand starts 2020-04.",
+  "eras": [
+    {
+      "start": "2020-04",
+      "end": "2020-07",
+      "label": "Light grey page, small 'Develop. Preview. Ship.' with product screenshot, ZEIT-era layout",
+      "style": "Minimalism",
+      "styleAlt": "Swiss / International"
+    },
+    {
+      "start": "2020-10",
+      "end": "2023-07",
+      "label": "Giant black 'Develop. Preview. Ship.' with one word in a rotating gradient colour, white page",
+      "style": "Swiss / International",
+      "styleAlt": "Minimalism"
+    },
+    {
+      "start": "2023-10",
+      "end": "2026-04",
+      "label": "Prism triangle over a rainbow line-field, headline rotates ('What will you ship?', 'Frontend Cloud', 'complete platform', 'AI Cloud')",
+      "style": "Minimalism",
+      "styleAlt": "Swiss / International"
+    },
+    {
+      "start": "2026-07",
+      "end": "2026-10",
+      "label": "'Agentic Infrastructure', black triangle, monospace labels, three-column hero",
+      "style": "Minimalism",
+      "styleAlt": "Swiss / International"
+    }
+  ],
+  "rebrands": [
+    {
+      "month": "2020-10",
+      "confidence": "quarter",
+      "note": "2020-07 still the ZEIT-era layout."
+    },
+    {
+      "month": "2023-10",
+      "confidence": "quarter",
+      "note": "2023-07 still the giant headline."
+    },
+    {
+      "month": "2026-07",
+      "confidence": "quarter",
+      "note": "2026-04 still the prism triangle."
+    }
+  ],
+  "notRebrands": [
+    {
+      "months": "2020-10..2023-07",
+      "note": "The coloured word changes each quarter (teal, magenta, orange gradient). Palette noise inside one era."
+    },
+    {
+      "months": "2023-10..2026-04",
+      "note": "Headline copy changes four times over the same visual. Copy is not the signal."
+    },
+    {
+      "month": "2024-10",
+      "note": "Next.js Conf takeover hero. Event promo, not a rebrand. Textbook false positive for the detector."
+    },
+    {
+      "month": "2025-07",
+      "note": "Video hero frame instead of the triangle. Render noise."
+    },
+    {
+      "month": "2021-07",
+      "note": "First candidate capture rendered unstyled (CSS missing in the archive); the second candidate renders fine. Render noise, not a design change."
+    },
+    {
+      "month": "2022-10",
+      "note": "Next.js Conf 2022 countdown takeover (looked like an empty gradient under the old renderer). Event promo, not a rebrand."
+    }
+  ],
+  "styleMethod": "Hand label per era from the hero screenshots, in Taste's style vocabulary; styleAlt is the second reading a designer could defend."
+}

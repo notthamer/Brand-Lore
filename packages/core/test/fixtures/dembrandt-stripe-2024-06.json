@@ -1,0 +1,338 @@
+{
+ "meta": {
+  "dembrandtVersion": "0.39.2",
+  "schemaVersion": "1.19.0"
+ },
+ "siteName": "Stripe",
+ "logo": {
+  "source": "svg",
+  "inline": true,
+  "markup": "<svg viewBox=\"0 0 60 25\" xmlns=\"http://www.w3.org/2000/svg\" width=\"60\" height=\"25\" class=\"UserLogo variant-- \" style=\"color: rgb(0, 0, 238);\"><title>Stripe logo</title><path fill=\"#ffffff\" d=\"M59.64 14.28h-8.06c.19 1.93 1.6 2.55 3.2 2.55 1.64 0 2.96-.37 4.05-.95v3.32a8.33 8.33 0 0 1-4.56 1.1c-4.01 0-6.83-2.5-6.83-7.48 0-4.19 2.39-7.52 6.3-7.52 3.92 0 5.96 3.28 5.96 7.5 0 .4-.04 1.26-.06 1.48zm-5.9"
+ },
+ "favicons": [
+  {
+   "url": "https://web.archive.org/web/20240615000314im_/https://assets.ctfassets.net/fzn2n1nzq965/01hMKr6nEEGVfOuhsaMIXQ/c424849423b5f036a8892afa09ac38c7/favicon.ico"
+  }
+ ],
+ "colors": {
+  "semantic": {
+   "background": "rgb(246, 249, 252)",
+   "text": "rgb(66, 84, 102)",
+   "primary": "rgb(10, 37, 64)",
+   "accent": "rgb(99, 91, 255)"
+  },
+  "semanticEvidence": {
+   "primary": {
+    "decision": "elected",
+    "rule": "cta",
+    "reason": "recurring call-to-action background"
+   }
+  },
+  "palette": [
+   {
+    "color": "rgb(66, 84, 102)",
+    "normalized": "#425466",
+    "count": 381,
+    "confidence": "high",
+    "role": "accent"
+   },
+   {
+    "color": "rgb(10, 37, 64)",
+    "normalized": "#0a2540",
+    "count": 280,
+    "confidence": "high",
+    "role": "accent"
+   },
+   {
+    "color": "rgb(99, 91, 255)",
+    "normalized": "#635bff",
+    "count": 110,
+    "confidence": "high",
+    "role": "accent"
+   },
+   {
+    "color": "rgb(255, 255, 255)",
+    "normalized": "#ffffff",
+    "count": 74,
+    "confidence": "high",
+    "role": "surface"
+   },
+   {
+    "color": "rgb(114, 127, 150)",
+    "normalized": "#727f96",
+    "count": 19,
+    "confidence": "high",
+    "role": "accent"
+   },
+   {
+    "color": "rgb(203, 214, 224)",
+    "normalized": "#cbd6e0",
+    "count": 2,
+    "confidence": "medium",
+    "role": "neutral"
+   },
+   {
+    "color": "rgb(0, 212, 255)",
+    "normalized": "#00d4ff",
+    "count": 8,
+    "confidence": "high",
+    "role": "accent"
+   },
+   {
+    "color": "rgb(0, 0, 238)",
+    "normalized": "#0000ee",
+    "count": 8,
+    "confidence": "high",
+    "role": "accent"
+   },
+   {
+    "color": "rgb(0, 0, 0)",
+    "normalized": "#000000",
+    "count": 6,
+    "confidence": "high",
+    "role": "surface"
+   },
+   {
+    "color": "rgba(66, 71, 112, 0.3)",
+    "normalized": "#424770",
+    "count": 4,
+    "confidence": "high",
+    "role": "accent"
+   },
+   {
+    "color": "rgb(58, 58, 58)",
+    "normalized": "#3a3a3a",
+    "count": 2,
+    "confidence": "medium",
+    "role": "neutral"
+   },
+   {
+    "color": "rgb(0, 115, 230)",
+    "normalized": "#0073e6",
+    "count": 2,
+    "confidence": "high",
+    "role": "accent"
+   },
+   {
+    "color": "rgb(42, 105, 254)",
+    "normalized": "#2a69fe",
+    "count": 1,
+    "confidence": "low",
+    "role": "supporting"
+   },
+   {
+    "color": "#9966ff",
+    "normalized": "#9966ff",
+    "count": 10,
+    "confidence": "high"
+   }
+  ]
+ },
+ "typography": {
+  "styles": [
+   {
+    "context": "display",
+    "count": 3,
+    "family": "sohne-var",
+    "fallbacks": "Helvetica Neue, Arial",
+    "weight": 500
+   },
+   {
+    "context": "display",
+    "count": 1,
+    "family": "sohne-var",
+    "fallbacks": "Helvetica Neue, Arial",
+    "weight": 500
+   },
+   {
+    "context": "heading-1",
+    "count": 9,
+    "family": "sohne-var",
+    "fallbacks": "Helvetica Neue, Arial",
+    "weight": 500
+   },
+   {
+    "context": "heading-1",
+    "count": 12,
+    "family": "sohne-var",
+    "fallbacks": "Helvetica Neue, Arial",
+    "weight": 700
+   },
+   {
+    "context": "link",
+    "count": 1,
+    "family": "sohne-var",
+    "fallbacks": "Helvetica Neue, Arial",
+    "weight": 700
+   },
+   {
+    "context": "heading-1",
+    "count": 4,
+    "family": "sohne-var",
+    "fallbacks": "Helvetica Neue, Arial",
+    "weight": 700
+   },
+   {
+    "context": "heading-1",
+    "count": 7,
+    "family": "sohne-var",
+    "fallbacks": "Helvetica Neue, Arial",
+    "weight": 500
+   },
+   {
+    "context": "heading-1",
+    "count": 5,
+    "family": "sohne-var",
+    "fallbacks": "Helvetica Neue, Arial",
+    "weight": 500
+   },
+   {
+    "context": "heading-2",
+    "count": 10,
+    "family": "sohne-var",
+    "fallbacks": "Helvetica Neue, Arial",
+    "weight": 500
+   },
+   {
+    "context": "body",
+    "count": 7,
+    "family": "sohne-var",
+    "fallbacks": "Helvetica Neue, Arial",
+    "weight": 300
+   },
+   {
+    "context": "body",
+    "count": 4,
+    "family": "sohne-var",
+    "fallbacks": "Helvetica Neue, Arial",
+    "weight": 500
+   },
+   {
+    "context": "link",
+    "count": 7,
+    "family": "sohne-var",
+    "fallbacks": "Helvetica Neue, Arial",
+    "weight": 425
+   }
+  ]
+ },
+ "borderRadius": {
+  "values": [
+   {
+    "value": "2.54px",
+    "count": 3,
+    "confidence": "low",
+    "numericValue": 2.54
+   },
+   {
+    "value": "3px 0px 0px",
+    "count": 1,
+    "confidence": "low",
+    "numericValue": 3
+   },
+   {
+    "value": "3.38px",
+    "count": 1,
+    "confidence": "low",
+    "numericValue": 3.38
+   },
+   {
+    "value": "4px",
+    "count": 19,
+    "confidence": "high",
+    "numericValue": 4
+   },
+   {
+    "value": "8px",
+    "count": 33,
+    "confidence": "high",
+    "numericValue": 8
+   },
+   {
+    "value": "8px 8px 30px 30px",
+    "count": 1,
+    "confidence": "low",
+    "numericValue": 8
+   },
+   {
+    "value": "12.5px",
+    "count": 1,
+    "confidence": "low",
+    "numericValue": 12.5
+   },
+   {
+    "value": "14px",
+    "count": 2,
+    "confidence": "low",
+    "numericValue": 14
+   }
+  ]
+ },
+ "shadows": [
+  {
+   "shadow": "rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px",
+   "count": 8
+  },
+  {
+   "shadow": "rgba(50, 50, 93, 0.25) 0px 50px 100px -20px, rgba(0, 0, 0, 0.3) 0px 30px 60px -30px",
+   "count": 4
+  },
+  {
+   "shadow": "rgba(50, 50, 93, 0.07) 0px 0px 0px 1px, rgba(50, 50, 93, 0.12) 0px 2px 3px -1px, rgba(0, 0, 0, 0.12) 0px 1px 3px -1px",
+   "count": 3
+  },
+  {
+   "shadow": "rgba(50, 50, 93, 0.25) 0px 2px 4px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px",
+   "count": 2
+  }
+ ],
+ "gradients": [
+  {
+   "gradient": "linear-gradient(90deg, rgb(225, 134, 56), rgb(225, 122, 56))",
+   "type": "linear",
+   "stopColors": [
+    "rgb(225, 134, 56)",
+    "rgb(225, 122, 56)"
+   ],
+   "count": 1
+  }
+ ],
+ "components": {
+  "buttons": [
+   {
+    "states": {
+     "default": {
+      "backgroundColor": "rgb(239, 239, 239)",
+      "color": "rgb(0, 0, 0)",
+      "padding": "1px 6px",
+      "borderRadius": "0px",
+      "border": "2px outset rgb(0, 0, 0)",
+      "fontSize": "13.3333px",
+      "fontWeight": "400"
+     }
+    },
+    "fontWeight": "400",
+    "fontSize": "13.3333px",
+    "text": "BMW logo",
+    "confidence": "high"
+   },
+   {
+    "states": {
+     "default": {
+      "backgroundColor": "rgb(10, 37, 64)",
+      "color": "rgb(255, 255, 255)",
+      "padding": "3px 12px 6px 16px",
+      "borderRadius": "16.5px",
+      "border": "0px none rgb(255, 255, 255)",
+      "fontSize": "15px",
+      "fontWeight": "425"
+     }
+    },
+    "fontWeight": "425",
+    "fontSize": "15px",
+    "text": "Start now",
+    "confidence": "medium"
+   }
+  ]
+ }
+}

@@ -1,0 +1,164 @@
+{
+  "host": "airbnb.com",
+  "labelledAt": "2026-10-30",
+  "method": "Eyeballed quarterly hero screenshots from Stage 1. Quarterly only, so rebrand months are known to the quarter.",
+  "dataNote": "2022-07 to 2024-01 archived pages are client-side loading skeletons (grey placeholder cards, no content); the design is visible again from 2024-04. Several heroes are campaign takeovers.",
+  "eras": [
+    {
+      "start": "2011-11",
+      "end": "2012-06",
+      "label": "Bubbly script logo, light page, 'Find a place to stay' with photo card and glossy pink/green buttons",
+      "style": "Skeuomorphism",
+      "styleAlt": "Flat Design"
+    },
+    {
+      "start": "2012-07",
+      "end": "2013-09",
+      "label": "Full-bleed photo hero behind the same headline, Wish Lists launch, glossy UI kept",
+      "style": "Skeuomorphism",
+      "styleAlt": "Corporate"
+    },
+    {
+      "start": "2013-10",
+      "end": "2014-09",
+      "label": "White nav with search field, slab-serif headline over photography, neighborhood guides",
+      "style": "Editorial",
+      "styleAlt": "Corporate"
+    },
+    {
+      "start": "2014-10",
+      "end": "2016-12",
+      "label": "Bélo rebrand: new mark, Rausch and teal, uppercase 'WELCOME HOME' over photography, dark search band",
+      "style": "Flat Design",
+      "styleAlt": "Corporate"
+    },
+    {
+      "start": "2017-01",
+      "end": "2017-01",
+      "label": "'Airbnb Places' peach hero with photography and experience tiles, Circular",
+      "style": "Flat Design",
+      "styleAlt": "Corporate"
+    },
+    {
+      "start": "2017-04",
+      "end": "2018-01",
+      "label": "White page, Rausch wordmark, one-line headline and a search bar, no imagery",
+      "style": "Minimalism",
+      "styleAlt": "Flat Design"
+    },
+    {
+      "start": "2018-04",
+      "end": "2018-07",
+      "label": "Full-bleed photo hero behind a centred headline and one-line search bar",
+      "style": "Flat Design",
+      "styleAlt": "Corporate"
+    },
+    {
+      "start": "2018-10",
+      "end": "2020-01",
+      "label": "Floating white booking card with labelled fields (where, check in, check out, guests) over a vivid photo",
+      "style": "Flat Design",
+      "styleAlt": "Corporate"
+    },
+    {
+      "start": "2020-04",
+      "end": "2022-04",
+      "label": "New header with pill search, Rausch #FF385C, rotating campaign heroes (Go Near, Made possible by Hosts, Ukraine)",
+      "style": "Minimalism",
+      "styleAlt": "Flat Design"
+    },
+    {
+      "start": "2022-07",
+      "end": "2025-04",
+      "label": "Categories bar and listing-card grid homepage (archived as skeletons until 2024-04)",
+      "style": "Minimalism",
+      "styleAlt": "Corporate"
+    },
+    {
+      "start": "2025-07",
+      "end": "2026-10",
+      "label": "2025 relaunch: 3D tab icons for Homes, Experiences, Services, denser card grid",
+      "style": "Playful",
+      "styleAlt": "Minimalism"
+    }
+  ],
+  "rebrands": [
+    {
+      "month": "2012-07",
+      "confidence": "approx",
+      "note": "Homepage becomes a full-bleed photo hero; 2012-04 is still the light page with a photo card. Same logo and colours, so a redesign-scale era change."
+    },
+    {
+      "month": "2013-10",
+      "confidence": "approx",
+      "note": "New white nav, slab-serif headline, blue search button; 2013-07 is still the 2012 design."
+    },
+    {
+      "month": "2014-10",
+      "confidence": "approx",
+      "note": "The Bélo rebrand (announced July 2014). The 2014-07 capture still shows the old logo; 2014-10 shows the Bélo, teal CTA and 'WELCOME HOME'."
+    },
+    {
+      "month": "2017-04",
+      "confidence": "quarter",
+      "note": "Peach photographic hero to a plain white search page."
+    },
+    {
+      "month": "2018-04",
+      "confidence": "quarter",
+      "note": "Full-bleed photography hero with floating search card."
+    },
+    {
+      "month": "2018-10",
+      "confidence": "exact",
+      "note": "Added 2026-10-31 after comparing the 2018-07 and 2018-10 screenshots during the overfitting audit: the centred search bar over a faded photo becomes a left-side booking card with labelled fields. The original 2018-04 label described this card design under the wrong month. A post-hoc correction found because the detector flagged the month; recorded as such."
+    },
+    {
+      "month": "2020-04",
+      "confidence": "quarter",
+      "note": "New header and pill search; Rausch moves to #FF385C around 2020-10."
+    },
+    {
+      "month": "2022-07",
+      "confidence": "quarter",
+      "note": "Categories and listing grid replace the hero. Archived months are skeletons but the layout change is unmistakable."
+    },
+    {
+      "month": "2025-07",
+      "confidence": "quarter",
+      "note": "2025 relaunch with 3D tab icons and new nav."
+    }
+  ],
+  "notRebrands": [
+    {
+      "month": "2016-07",
+      "note": "'Welcome to Airbnb' modal covers the page in the capture; the design underneath is the 2014 era. A capture-quality issue, not a change."
+    },
+    {
+      "month": "2018-07",
+      "note": "Same photo-hero design with a different photo; the extraction lost the palette that month."
+    },
+    {
+      "month": "2020-10",
+      "note": "'Go Near' illustrated campaign hero inside the 2020 design."
+    },
+    {
+      "month": "2021-04",
+      "note": "Black 'Made possible by Hosts' campaign hero."
+    },
+    {
+      "month": "2022-04",
+      "note": "Ukraine refugees campaign banner."
+    },
+    {
+      "month": "2024-07",
+      "note": "CSS font name changes from Circular to Airbnb Cereal VF; the face Airbnb uses has been Cereal since 2018."
+    }
+  ],
+  "styleMethod": "Hand label per era from the hero screenshots, in Taste's style vocabulary; styleAlt is the second reading a designer could defend.",
+  "coverage": {
+    "from": "2011-11",
+    "to": "2026-10",
+    "step": "quarterly"
+  }
+}

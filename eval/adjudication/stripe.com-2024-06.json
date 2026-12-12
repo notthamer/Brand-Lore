@@ -1,0 +1,1036 @@
+{
+  "host": "stripe.com",
+  "month": "2024-06",
+  "snapshotHash": "8639cfce0d9d5440a5de84b4eb7893e8118a7dbf",
+  "rubricVersion": 2,
+  "cells": {
+    "easing:curve": {
+      "status": "decided",
+      "answer": "0,0,0.58,1",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "0,0,0.58,1",
+          "evidence": [
+            {
+              "file": "page.html",
+              "probe": {
+                "script": "/tmp/j1-stripe-2024-06/easingcount.ts: for every transition / transition-timing-function declaration in the inline <style> blocks of page.html and styles/<n>.css (web-static.archive.org/_static sheets excluded), extract the written timing functions (var() references and declarations with no timing function not counted), classify each with parseEasing from packages/core/src/extract/motionparse.ts, count per declaration and per occurrence",
+                "output": "transition declarations=54 with a written timing function=19\nper declaration by function: ease-out [0,0,0.58,1]=7; cubic-bezier(.7,0,0,1) [0.7,0,0,1]=6; linear [0,0,1,1]=2; step-end=1; step-start=1; cubic-bezier(0.705,0.07,1,0.17) [0.705,0.07,1,0.17]=1; cubic-bezier(0,0.81,0.36,0.87) [0,0.81,0.36,0.87]=1; ease-in [0.42,0,1,1]=1; cubic-bezier(.4,0,.2,1) [0.4,0,0.2,1]=1\nper occurrence by function: ease-out [0,0,0.58,1]=10; cubic-bezier(.7,0,0,1) [0.7,0,0,1]=6; linear [0,0,1,1]=2; step-end=1; step-start=1; cubic-bezier(0.705,0.07,1,0.17) [0.705,0.07,1,0.17]=1; cubic-bezier(0,0.81,0.36,0.87) [0,0.81,0.36,0.87]=1; ease-in [0.42,0,1,1]=1; cubic-bezier(.4,0,.2,1) [0.4,0,0.2,1]=1"
+              },
+              "quote": "per declaration by function: ease-out [0,0,0.58,1]=7; cubic-bezier(.7,0,0,1) [0.7,0,0,1]=6"
+            },
+            {
+              "file": "page.html",
+              "selector": ".SiteHeader__mobileMenu",
+              "quote": "transition: visibility step-end var(--siteMenuTransition),transform ease-out var(--siteMenuTransition),opacity ease-out var(--siteMenuTransition)"
+            },
+            {
+              "file": "styles/8.css",
+              "quote": "transition:opacity .3s ease-out,transform .3s ease-out"
+            },
+            {
+              "file": "styles/22.css",
+              "quote": "transition:transform .6s cubic-bezier(.7,0,0,1)"
+            }
+          ],
+          "note": "The ease-out keyword is the most common written timing function (7 declarations, 10 uses), ahead of cubic-bezier(.7,0,0,1) (6). Its CSS curve is 0,0,0.58,1. It stays first even if var() easings are resolved (cubic-bezier(0.33,1,0.68,1) appears 5 times, cubic-bezier(0.215,0.61,0.355,1) 4 times)."
+        },
+        {
+          "judge": "j2",
+          "answer": "0,0,0.58,1",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "transition declarations in styles/ (archive sheets 0.css,1.css excluded) and inline <style>",
+              "probe": {
+                "script": "/tmp/j2-stripe-2024-06/easing.ts: parse every transition / transition-timing-function declaration with parseTransition/parseEasing from packages/core/src/extract/motionparse.ts, count each distinct written timing function once per declaration, var() and empty values not counted",
+                "output": "mode=decl vars=false transition declarations=66 without timing function=47\nfamilies: [[\"ease-out\",8],[\"ease-in-out\",7],[\"steps\",2],[\"linear\",2],[\"ease-in\",2]]\ncurves: [[\"0,0,0.58,1\",7],[\"0.7,0,0,1\",6],[\"null\",2],[\"0,0,1,1\",2],[\"0.4,0,0.2,1\",1],[\"0.705,0.07,1,0.17\",1],[\"0,0.81,0.36,0.87\",1],[\"0.42,0,1,1\",1]]\n7 ease-out | ease-out | e.g. styles/8.css: transition: opacity .3s ease-out,transform .3s ease-out\n6 cubic-bezier(.7, 0, 0, 1) | ease-in-out | e.g. styles/22.css: transition: transform .6s cubic-bezier(.7,0,0,1)"
+              },
+              "quote": "curves: [[\"0,0,0.58,1\",7],[\"0.7,0,0,1\",6]"
+            },
+            {
+              "file": "styles/8.css",
+              "selector": "transition",
+              "quote": "transition:opacity .3s ease-out,transform .3s ease-out"
+            },
+            {
+              "file": "page.html",
+              "selector": ".Face.is-phone .Face__phoneIcon",
+              "quote": ".Face.is-phone .Face__phoneClip, .Face.is-phone .Face__phoneGlare, .Face.is-phone .Face__phoneIcon { transform: translateY(-76px); transition: 0.3s ease-out; }"
+            }
+          ],
+          "note": "The keyword ease-out (its CSS curve is 0,0,0.58,1) is written in 7 transition declarations and the runner-up cubic-bezier(.7,0,0,1) in 6. Counting parts instead of declarations gives 10 to 6, so the order holds either way."
+        }
+      ]
+    },
+    "easing:family": {
+      "status": "decided",
+      "answer": "ease-out",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "ease-out",
+          "evidence": [
+            {
+              "file": "page.html",
+              "probe": {
+                "script": "/tmp/j1-stripe-2024-06/easingcount.ts: written timing functions in transition / transition-timing-function declarations across page.html inline <style> and styles/<n>.css (archive _static excluded), classified with parseEasing (packages/core/src/extract/motionparse.ts); var() and unwritten timing functions not counted",
+                "output": "transition declarations=54 with a written timing function=19\nper declaration by parseEasing family: ease-out=8; ease-in-out=7; steps=2; linear=2; ease-in=2\nper occurrence by parseEasing family: ease-out=11; ease-in-out=7; steps=2; linear=2; ease-in=2"
+              },
+              "quote": "per declaration by parseEasing family: ease-out=8; ease-in-out=7; steps=2; linear=2; ease-in=2"
+            },
+            {
+              "file": "page.html",
+              "selector": ".SiteHeader__mobileMenu",
+              "quote": "transition: visibility step-end var(--siteMenuTransition),transform ease-out var(--siteMenuTransition),opacity ease-out var(--siteMenuTransition)"
+            },
+            {
+              "file": "styles/8.css",
+              "quote": "transition:opacity .3s ease-out,transform .3s ease-out"
+            },
+            {
+              "file": "styles/22.css",
+              "quote": "transition:transform .6s cubic-bezier(.7,0,0,1)"
+            }
+          ],
+          "note": "I classified each curve with the shared parseEasing. ease-out leads both per declaration (8 vs 7 for ease-in-out, which is cubic-bezier(.7,0,0,1) and (.4,0,.2,1)) and per use (11 vs 7). Resolving the var() easings only adds more ease-out curves (0.33,1,0.68,1; 0.215,0.61,0.355,1; 0.61,1,0.88,1)."
+        },
+        {
+          "judge": "j2",
+          "answer": "ease-out",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "transition declarations in styles/ and inline <style>",
+              "probe": {
+                "script": "/tmp/j2-stripe-2024-06/easing.ts: classify each written timing function with parseEasing (packages/core/src/extract/motionparse.ts), counted per declaration",
+                "output": "mode=decl vars=false transition declarations=66 without timing function=47\nfamilies: [[\"ease-out\",8],[\"ease-in-out\",7],[\"steps\",2],[\"linear\",2],[\"ease-in\",2]]"
+              },
+              "quote": "families: [[\"ease-out\",8],[\"ease-in-out\",7],[\"steps\",2],[\"linear\",2],[\"ease-in\",2]]"
+            },
+            {
+              "file": "page.html",
+              "selector": ".SiteHeader menu transitions",
+              "quote": "transition: visibility step-end var(--siteMenuTransition),transform ease-out var(--siteMenuTransition),opacity ease-out var(--siteMenuTransition)"
+            },
+            {
+              "file": "styles/22.css",
+              "selector": "transition",
+              "quote": "transition:transform .6s cubic-bezier(.7,0,0,1)"
+            }
+          ],
+          "note": "I classified the curves with parseEasing. ease-out wins with 8 declarations (7 keyword plus cubic-bezier(0,0.81,0.36,0.87)) against 8 for ease-in-out... correction: against 7 for ease-in-out (cubic-bezier(.7,0,0,1) six times and (.4,0,.2,1) once). The lead grows if var()-held easings are resolved."
+        }
+      ]
+    },
+    "icon-family-count": {
+      "status": "undecidable",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "undecidable",
+          "evidence": [
+            {
+              "file": "page.html",
+              "probe": {
+                "script": "/tmp/j1-stripe-2024-06/probe.mts families: page.html with styles/<n>.css inlined (archive _static dropped), JavaScript off, all network aborted, 1440x900; every top-level <svg> and <img> 48 px or smaller (rendered box, else width/height attributes) grouped by class, viewBox and computed paint (fill vs stroke, colour count, gradient); ILLU marks glyphs inside the homepage's illustration graphics",
+                "output": "157 HoverArrow vb=0 0 10 10 style=outline ncol=2\n30 BasicIcon vb=0 0 16 16 style=filled ncol=1\n2 BasicIcon vb=0 0 16 16 style=outline ncol=1\n24 ProductIcon vb=0 0 16 16 style=filled ncol=1\n2 ProductIcon vb=0 0 16 16 style=outline ncol=1\n56 ProductIcon vb=0 0 40 40 style=filled ncol=3 grad\n2 Icon vb=0 0 40 40 style=filled ncol=3\n2 SiteNavItem__externalIcon vb=0 0 10 10 style=filled ncol=1\n4 CustomersCaseStudyCard__icon vb=0 0 20 18 style=filled ncol=1\n1 (none)<MenuButton vb=0 0 16 10 style=filled ncol=1\n1 (none)<MobileMenu__backButton vb=0 0 7 10 style=outline ncol=1\n1 (none)<MobileMenu__closeButton vb=0 0 40 40 style=filled ncol=1\n44 IMG Flag.Flag--country*.GlobalizationPicker__countryFlagIcon 21pxx15px src=flagIcons.svg\n1 ILLU(CheckoutPhoneGraphic__placeholder) CheckoutPhoneGraphic__cvcIcon vb=0 0 19 14 style=filled ncol=3\n42 ILLU(HomepageFrontdoorBillingGraphicTier__listItem) ListIcon vb=0 0 16 16 style=filled ncol=2"
+              },
+              "quote": "157 HoverArrow vb=0 0 10 10 style=outline ncol=2"
+            }
+          ],
+          "note": "The clear sets are four: outline 10 px HoverArrows, single-colour 16 px nav glyphs, multicolour 40 px ProductIcons and raster 21x15 flags. The rubric's 'share format, style and grid' rule does not say whether one-glyph sets (external-link, case-study arrow, mobile-menu close/back/hamburger) or icons inside illustrations (ListIcon, frontdoor outlines, checkout mock-up) count, so the integer could be anywhere from 4 to 9."
+        },
+        {
+          "judge": "j2",
+          "answer": "10",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "icon-sized <svg> and <img> grouped by format, style and grid",
+              "probe": {
+                "script": "/tmp/j2-stripe-2024-06/families.ts plus svgcat.ts/basicicons.ts: list every top-level <svg> in page.html with class, size, viewBox and paint; group the icon candidates (48 px or less, not logos, mock-UI illustration parts or furniture) by format, style and grid",
+                "output": "F1 svg outline 10px HoverArrow (fill none, stroke currentcolor): 161\nF2 svg filled 10px SiteNavItem__externalIcon: 2\nF3 svg multicolour 40-grid ProductIcon (gradients) + Icon blend: 128\nF4 svg filled 16-grid nav/UI glyphs (BasicIcon filled, small ProductIcon, LocaleControl, country check, mobile chevrons, hamburger)\nF5 svg outline 16-grid (BasicIcon--api, BasicIcon--status, stroked small ProductIcon)\nF6 svg outline 42-grid HomepageFrontdoorIconOutline (stroke #C4CCD8): 64\nF7 svg filled 20x18 CustomersCaseStudyCard__icon: 4\nF8 svg filled 40-grid mobile close: 1\nF9 svg outline 7x10 mobile back chevron: 1\nF10 img flagIcons.svg sprite 21x15 flags: 44\nexcluded: UserLogo logos, CheckoutCardField card-brand logos, BrandModal typeform logo, graphic/mock-UI glyphs (CheckoutPhoneGraphic, ApplePaySheet, HomepageDashboardGraphic, ListIcon in HomepageFrontdoorBillingGraphicTier, FrontdoorConnectFlowDiagram), AnimatedIcon 96px, SiteSubMenu__navHoverArrow notch"
+              },
+              "quote": "F10 img flagIcons.svg sprite 21x15 flags: 44"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg.BasicIcon--api",
+              "quote": "<path d=\"M1 2.5H15M1 14.5H15H1ZM1 10.5H15H1ZM1 6.5H15H1Z\" stroke=\"var(--basicIconColor)\" stroke-width=\"2\""
+            },
+            {
+              "file": "page.html",
+              "selector": "svg.HomepageFrontdoorIconOutline",
+              "quote": "HomepageFrontdoorIconOutline"
+            }
+          ],
+          "note": "Grouping strictly by the question's own key (format, style, grid) gives 10 families. This is a judgement call: merging the 16-grid filled and outline nav glyphs gives 9, and dropping the single-glyph groups (F2, F7, F8, F9) gives about 6."
+        },
+        {
+          "judge": "j3",
+          "answer": "11",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "body svg, img.Flag",
+              "probe": {
+                "script": "cd packages/core && npx tsx /tmp/j3-stripe-2024-06/probe2.ts (same local load of page.html + non-archive styles/, JS off, 1440x900; for every top-level <svg>: viewBox, rendered or attribute size, computed fill/stroke of each shape, gradients, ancestor classes), then node /tmp/j3-stripe-2024-06/summarise.js, which groups icon-sized (<=48 px) candidates by format, style (outline = stroked no fill, filled = one colour, multicolour = gradient or 3+ paints) and viewBox grid, excluding product-mockup/illustration internals, brand/card logos and the decorative submenu caret",
+                "output": "family 1: svg outline 10x10 HoverArrow | 157 svg\nfamily 2: svg multicolour 40x40 ProductIcon+Icon(Copy__icon) | 128 svg\nfamily 3: svg outline 42x42 HomepageFrontdoorIconOutline | 64 svg\nfamily 4: svg filled 16x16 nav/menu glyphs | 66 svg\nfamily 5: svg outline 16x16 nav glyphs | 4 svg\nfamily 6: svg filled 10x10 SiteNavItem__externalIcon | 2 svg\nfamily 7: svg filled 20x18 CustomersCaseStudyCard__icon | 4 svg\nfamily 8: svg filled 16x10 MenuButton | 1 svg\nfamily 9: svg filled 40x40 MobileMenu__closeButton | 1 svg\nfamily 10: svg outline 7x10 MobileMenu__backButton | 1 svg\nfamily 11: raster multicolour 21x15 img.Flag (flagIcons.svg sprite) | 44 img\nexcluded icon-sized svg (illustration/mockup internals, logos, decorative caret): SiteSubMenu x1, HomepageDashboardGraphic x13, CheckoutPhoneGraphic x7, ApplePaySheet x5, Face x5, HomepageFrontdoorBillingGraphicLogo x8, ListIcon x42, FrontdoorConnectFlowDiagram x2, CheckoutCardField x4, GraphicFormFieldInput x2, PaymentLinksFeatureGraphic x2, InvoicingFeatureGraphic x1\nexcluded >48px svg: AnimatedIcon__icon 96x96 x4, UserLogo 200x40, graphics"
+              },
+              "quote": "family 11: raster multicolour 21x15 img.Flag (flagIcons.svg sprite) | 44 img"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg.ProductIcon",
+              "quote": "<svg class=\"ProductIcon ProductIcon--Payments \" width=\"40\" height=\"40\" viewBox=\"0 0 40 40\""
+            },
+            {
+              "file": "page.html",
+              "selector": "svg.HomepageFrontdoorIconOutline",
+              "quote": "<svg class=\"HomepageFrontdoorIconOutline \" width=\"42\" height=\"42\" viewBox=\"0 0 42 42\" fill=\"none\""
+            },
+            {
+              "file": "page.html",
+              "selector": "svg.BasicIcon--api",
+              "quote": "<svg class=\"BasicIcon BasicIcon--api SiteNavItem__basicIcon\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\""
+            },
+            {
+              "file": "page.html",
+              "selector": "svg.CustomersCaseStudyCard__icon",
+              "quote": "<svg class=\"CustomersCaseStudyCard__icon\" role=\"presentation\" width=\"20\" viewBox=\"0 0 20 18\""
+            },
+            {
+              "file": "page.html",
+              "selector": "svg.SiteNavItem__externalIcon",
+              "quote": "<svg class=\"SiteNavItem__externalIcon\" fill=\"none\" viewBox=\"0 0 10 10\" width=\"10\" height=\"10\">"
+            },
+            {
+              "file": "page.html",
+              "selector": ".MenuButton svg",
+              "quote": "<svg width=\"16\" height=\"10\" viewBox=\"0 0 16 10\">"
+            },
+            {
+              "file": "page.html",
+              "selector": ".MobileMenu__backButton svg",
+              "quote": "<svg width=\"7\" height=\"10\" viewBox=\"0 0 7 10\" fill=\"none\""
+            }
+          ],
+          "note": "I grouped the icon candidates by format, style and viewBox grid and got 11 families. Product-icon variants inside the same component (the 30x31 data-pipeline mark and the 15/14x16/16x17 nav glyphs) were folded into their set. Each lone mobile-menu or utility glyph counts as its own family, and mockup internals and logos are left out. Caveat: the rubric does not fix those grouping choices, and other reasonable groupings give roughly 5 to 15."
+        }
+      ]
+    },
+    "icon-format": {
+      "status": "decided",
+      "answer": "raster,svg",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "raster,svg",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg.HoverArrow",
+              "quote": "<svg class=\" HoverArrow \" width=\"10\" height=\"10\" viewBox=\"0 0 10 10\" aria-hidden=\"true\"> <g fill-rule=\"evenodd\"> <path class=\"HoverArrow__linePath\" d=\"M0 5h7\"></path> <path class=\"HoverArrow__tipPath\" d=\"M1 1l4 4-4 4\"></path> </g> </svg>"
+            },
+            {
+              "file": "page.html",
+              "selector": "img.GlobalizationPicker__countryFlagIcon",
+              "quote": "<img class=\" Flag Flag--countryAU GlobalizationPicker__countryFlagIcon \""
+            },
+            {
+              "file": "styles/83.css",
+              "selector": ".Flag",
+              "quote": ".Flag{width:21px;height:15px;"
+            },
+            {
+              "file": "page.html",
+              "probe": {
+                "script": "/tmp/j1-stripe-2024-06/probe.mts icons: page.html with styles/<n>.css inlined (archive _static dropped), JavaScript off, network aborted, 1440x900; rendered boxes and computed sizes of icon candidates",
+                "output": "svg.HoverArrow n=157 rendered=10x10:32 0x0:100 10x9.7:25\nimg.Flag n=44 rendered=21x15:44\nimg.Flag computed width=21px height=15px"
+              },
+              "quote": "img.Flag n=44 rendered=21x15:44"
+            }
+          ],
+          "note": "Most icons are inline <svg>. The locale picker also draws 44 country-flag icons as small <img> elements (21x15 px), and the rubric files small <img> under raster even though the source is an SVG sprite (flagIcons.svg). No icon font is drawn in the DOM, and the two @font-face families are text fonts."
+        },
+        {
+          "judge": "j2",
+          "answer": "svg",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg.HoverArrow",
+              "quote": "width=\"10\" height=\"10\" viewBox=\"0 0 10 10\" aria-hidden=\"true\">"
+            },
+            {
+              "file": "page.html",
+              "selector": "*, *::before, *::after",
+              "probe": {
+                "script": "/tmp/j2-stripe-2024-06/probe-format.mts: load page.html offline in Playwright with styles/ served locally, list <img>/video posters 48 px or less, every non-empty ::before/::after content and any icon-font font-family",
+                "output": "img total 59\nPSEUDO/FONT 1x ::before content=\"â£¾\" font=monospace\nPSEUDO/FONT 2x ::before content=\"#\" font=monospace"
+              },
+              "quote": "PSEUDO/FONT 2x ::before content=\"#\" font=monospace"
+            },
+            {
+              "file": "styles/83.css",
+              "selector": ".Flag",
+              "quote": ".Flag{width:21px;height:15px;-o-object-fit:none;object-fit:none}"
+            },
+            {
+              "file": "page.html",
+              "selector": "img.Flag",
+              "quote": "flagIcons.svg"
+            }
+          ],
+          "note": "Every icon is inline <svg>. No element is drawn with an icon font (the only pseudo-element content is a braille loader and '#' in monospace). The only small <img> icons are flags taken from an SVG sprite (flagIcons.svg, via object-position), which is svg, not raster. The other small <img> is a Typeform logo."
+        },
+        {
+          "judge": "j3",
+          "answer": "raster,svg",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg.HoverArrow",
+              "quote": "<svg class=\" HoverArrow \" width=\"10\" height=\"10\" viewBox=\"0 0 10 10\" aria-hidden=\"true\">"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg.BasicIcon.SiteNavItem__basicIcon",
+              "quote": "<svg class=\"BasicIcon BasicIcon--rocket SiteNavItem__basicIcon\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\""
+            },
+            {
+              "file": "page.html",
+              "selector": "img.Flag",
+              "quote": "<img class=\" Flag Flag--countryAU GlobalizationPicker__countryFlagIcon \" src=\"https://web.archive.org/web/20240615000314im_/https://images.ctfassets.net/fzn2n1nzq965/5hEVwGQfvUQhsMjfASiuA/db4e12749695dbf5735787879ae56e96/flagIcons.svg\" alt=\"AU\" loading=\"lazy\">"
+            },
+            {
+              "file": "styles/83.css",
+              "selector": ".Flag",
+              "quote": ".Flag{width:21px;height:15px;-o-object-fit:none;object-fit:none}"
+            },
+            {
+              "file": "page.html",
+              "selector": "body *, ::before, ::after, img",
+              "probe": {
+                "script": "cd packages/core && npx tsx /tmp/j3-stripe-2024-06/probe.ts (Playwright chromium, 1440x900, JS off; serves page.html and every non-archive styles/<n>.css by URL from styles/index.json, aborts all else; reads computed font-family of every body element, non-empty ::before/::after content, every <img> box, small background-images, <video>), then node /tmp/j3-stripe-2024-06/summarise.js",
+                "output": "computed font-family values on body *: sohne-var, \"Helvetica Neue\", Arial, sans-serif x8598 | Arial x42 | monospace x21 | SourceCodePro x37\n::before/::after content: CodeEditorAsciiLoader \"â£¾\" (monospace); BrandModal__colorHex \"#\" (monospace); BrandModal__colorHex \"#\" (monospace)\nbackground-image elements <=48px: 0; video elements: 0\nsmall img: 44 x img.Flag 21x15 src flagIcons.svg; img.BrandModal__icon 25x25 typeform-icon.svg (brand logo in BrandModal graphic)"
+              },
+              "quote": "small img: 44 x img.Flag 21x15 src flagIcons.svg"
+            }
+          ],
+          "note": "Icon-sized inline <svg> are everywhere (hover arrows, nav glyphs, product icons), and 44 flag <img> drawn at 21x15 in the country picker count as raster under the rubric's 'small <img>' rule. No element uses an icon font: the only fonts are sohne-var, Arial, monospace and SourceCodePro, and pseudo-element content is plain monospace text. Caveat: the flag file is an SVG sprite shown through <img>, so a reading by file type instead of element would give 'svg' alone."
+        }
+      ]
+    },
+    "icon-size:01155719fff5e243": {
+      "status": "decided",
+      "answer": "16",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "16",
+          "evidence": [
+            {
+              "file": "page.html",
+              "probe": {
+                "script": "/tmp/j1-stripe-2024-06/probe.mts icons: page.html with styles/<n>.css inlined (archive _static dropped), JavaScript off, network aborted, 1440x900; getBoundingClientRect and computed width/height of svg.BasicIcon / svg.SiteNavItem__basicIcon / svg.BasicIcon--blog",
+                "output": "svg.BasicIcon n=33 rendered=0x0:2 16x15.5:31\nsvg.SiteNavItem__basicIcon n=31 rendered=0x0:1 16x15.5:30\nsvg.BasicIcon--blog n=1 rendered=16x15.5:1\nBasicIcon--blog computed width=16px height=16px display=block"
+              },
+              "quote": "BasicIcon--blog computed width=16px height=16px display=block"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg.BasicIcon--blog",
+              "quote": "<svg class=\"BasicIcon BasicIcon--blog SiteNavItem__basicIcon\" width=\"16\" height=\"17\" viewBox=\"0 0 16 17\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">"
+            }
+          ],
+          "note": "The glyph (BasicIcon--blog) belongs to the 16 px nav icon set. It and its family render 16 px wide, computed 16x16; the 15.5 px rendered height comes from the closed menu's transform."
+        },
+        {
+          "judge": "j2",
+          "answer": "16",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg.BasicIcon--blog",
+              "probe": {
+                "script": "/tmp/j2-stripe-2024-06/probe-icons2.mts: load page.html offline at 1440x900 with styles/ served locally, read getBoundingClientRect of the BasicIcon nav glyphs (the glyph was located with svgGeometryHash: TARGET 01155719fff5e243 hits 1, BasicIcon--blog)",
+                "output": "BASIC BasicIcon BasicIcon--api SiteNavItem__basicIcon in [SiteNavList__list > SiteNavItem > SiteNavItem__link > SiteNavItem__iconContainer] rendered 16x15.5 at y=350 x=-220\nBASIC BasicIcon BasicIcon--status SiteNavItem__basicIcon in [SiteNavList__list > SiteNavItem > SiteNavItem__link > SiteNavItem__iconContainer] rendered 16x15.5 at y=385 x=-220\nBASIC BasicIcon BasicIcon--blog SiteNavItem__basicIcon in [SiteNavList__list > SiteNavItem > SiteNavItem__link > SiteNavItem__iconContainer] rendered 16x15.5 at y=99 x=66"
+              },
+              "quote": "BASIC BasicIcon BasicIcon--blog SiteNavItem__basicIcon in [SiteNavList__list > SiteNavItem > SiteNavItem__link > SiteNavItem__iconContainer] rendered 16x15.5 at y=99 x=66"
+            },
+            {
+              "file": "page.html",
+              "selector": ".SiteNavList--iconSizeNormal",
+              "quote": ".SiteNavList--iconSizeNormal { --siteNavIconSize: 16px; --siteNavListSpacing: 8px; }"
+            },
+            {
+              "file": "page.html",
+              "selector": ".SiteNavItem__iconContainer svg",
+              "quote": ".SiteNavItem__iconContainer svg { width: inherit; height: inherit; vertical-align: top; }"
+            }
+          ],
+          "note": "The glyph is the nav BasicIcon--blog. The probe measured that family laid out at 16 px wide (31 of them), matching --siteNavIconSize: 16px."
+        }
+      ]
+    },
+    "icon-size:54f1b7a16c9fad09": {
+      "status": "decided",
+      "answer": "19",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "19",
+          "evidence": [
+            {
+              "file": "page.html",
+              "probe": {
+                "script": "/tmp/j1-stripe-2024-06/probe.mts icons: page.html with styles/<n>.css inlined (archive _static dropped), JavaScript off, network aborted, 1440x900; rendered box and computed size of svg.CheckoutPhoneGraphic__cvcIcon and its sibling card-field glyphs, plus any ancestor transforms",
+                "output": "svg.CheckoutPhoneGraphic__cvcIcon n=1 rendered=19x14:1\n.CheckoutPhoneGraphic__placeholder--number > svg n=4 rendered=17x12:4\ncvcIcon computed width=19px height=14px\ncvc ancestor transforms: none"
+              },
+              "quote": "svg.CheckoutPhoneGraphic__cvcIcon n=1 rendered=19x14:1"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg.CheckoutPhoneGraphic__cvcIcon",
+              "quote": "<svg class=\"CheckoutPhoneGraphic__cvcIcon\" width=\"19\" viewBox=\"0 0 19 14\">"
+            }
+          ],
+          "note": "The glyph is the CVC icon in the checkout-phone mock-up. It renders at 19x14 px with no scaling ancestor. The card-brand glyphs beside it use a different 17x12 grid, so 19 px is its family's size (17 would be within tolerance anyway)."
+        },
+        {
+          "judge": "j2",
+          "answer": "19",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg.CheckoutPhoneGraphic__cvcIcon",
+              "probe": {
+                "script": "/tmp/j2-stripe-2024-06/probe-icons2.mts: load page.html offline at 1440x900, read getBoundingClientRect of the svgs in .CheckoutPhoneGraphic (glyph found by svgGeometryHash 54f1b7a16c9fad09, firstPathKey 0a442dfcec69cd13: CheckoutPhoneGraphic__cvcIcon)",
+                "output": "CHECKOUT CheckoutPhoneGraphic__cvcIcon in [PhoneGraphic__screen > CheckoutPhoneGraphic > CheckoutPhoneGraphic__input > CheckoutPhoneGraphic__placeholder] rendered 19x14 at y=519 x=1083\nCheckoutPhoneGraphic transform=none"
+              },
+              "quote": "CheckoutPhoneGraphic__cvcIcon in [PhoneGraphic__screen > CheckoutPhoneGraphic > CheckoutPhoneGraphic__input > CheckoutPhoneGraphic__placeholder] rendered 19x14"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg.CheckoutPhoneGraphic__cvcIcon",
+              "quote": "<svg class=\"CheckoutPhoneGraphic__cvcIcon\" width=\"19\" viewBox=\"0 0 19 14\">"
+            }
+          ],
+          "note": "The glyph is the only one on its 19x14 grid (its neighbours are 17x12 card-brand logos) and renders 19x14 with no transform above it. If those logos were counted in the family it would be 17, which is still within ±2."
+        }
+      ]
+    },
+    "icon-style:01155719fff5e243": {
+      "status": "decided",
+      "answer": "mixed",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "mixed",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg.BasicIcon--blog path",
+              "quote": "8.96683 8.85105C9.23736 8.62298 9.41856 8.30661 9.4784 7.95787C9.53823 7.60912 9.47285 7.25045 9.29382 6.94524C9.11478 6.64003 8.83361 6.40795 8.5 6.29V0Z\" fill=\"var(--basicIconColor)\"></path>"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg.BasicIcon--api path",
+              "quote": "<svg class=\"BasicIcon BasicIcon--api SiteNavItem__basicIcon\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M1 2.5H15M1 14.5H15H1ZM1 10.5H15H1ZM1 6.5H15H1Z\" stroke=\"var(--basicIconColor)\" stroke-width=\"2\""
+            },
+            {
+              "file": "page.html",
+              "selector": ".SiteNavItem__basicIcon.BasicIcon",
+              "quote": ".SiteNavItem__basicIcon.BasicIcon { --basicIconColor: var(--iconLightColor,var(--iconHoverLightColor,#0a2540)); }"
+            },
+            {
+              "file": "page.html",
+              "probe": {
+                "script": "/tmp/j1-stripe-2024-06/probe.mts families: computed fill/stroke of every painted shape in each top-level svg, grouped by class and viewBox (page.html with styles inlined, JS off, network aborted)",
+                "output": "30 BasicIcon vb=0 0 16 16 style=filled ncol=1\n2 BasicIcon vb=0 0 16 16 style=outline ncol=1\n1 BasicIcon vb=0 0 16 17 style=filled ncol=1\n24 ProductIcon vb=0 0 16 16 style=filled ncol=1\n2 ProductIcon vb=0 0 16 16 style=outline ncol=1"
+              },
+              "quote": "2 BasicIcon vb=0 0 16 16 style=outline ncol=1"
+            }
+          ],
+          "note": "The blog glyph is filled with the single --basicIconColor, but its family (16 px nav icons, inline svg) also includes stroked, unfilled glyphs (api, status). By the rubric, a family that mixes outline and filled glyphs is mixed, even though most glyphs are filled and all use one colour."
+        },
+        {
+          "judge": "j2",
+          "answer": "mixed",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg.BasicIcon",
+              "probe": {
+                "script": "/tmp/j2-stripe-2024-06/basicicons.ts: for each distinct BasicIcon glyph in page.html, print svgGeometryHash, class, size, viewBox and per-shape fill/stroke attributes",
+                "output": "01155719fff5e243 | BasicIcon BasicIcon--blog SiteNavItem__basicIcon | 16x17 vb=0 0 16 17 svgfill=none | path[fill=var(--basicIconColor) stroke=-]\n13b1f3493bc8948b | BasicIcon BasicIcon--api SiteNavItem__basicIcon | 16x16 vb=0 0 16 16 svgfill=none | path[fill=- stroke=var(--basicIconColor)]\n7403c500c0bb709d | BasicIcon BasicIcon--status SiteNavItem__basicIcon | 16x16 vb=0 0 16 16 svgfill=none | path[fill=- stroke=var(--basicIconColor)]"
+              },
+              "quote": "01155719fff5e243 | BasicIcon BasicIcon--blog SiteNavItem__basicIcon | 16x17 vb=0 0 16 17 svgfill=none | path[fill=var(--basicIconColor) stroke=-]"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg.BasicIcon--api path",
+              "quote": "<path d=\"M1 2.5H15M1 14.5H15H1ZM1 10.5H15H1ZM1 6.5H15H1Z\" stroke=\"var(--basicIconColor)\" stroke-width=\"2\""
+            },
+            {
+              "file": "page.html",
+              "selector": "svg.BasicIcon--blog",
+              "quote": "<svg class=\"BasicIcon BasicIcon--blog SiteNavItem__basicIcon\" width=\"16\" height=\"17\" viewBox=\"0 0 16 17\" fill=\"none\""
+            }
+          ],
+          "note": "The blog glyph belongs to the 16-grid BasicIcon nav family: 27 glyphs filled in one colour (var(--basicIconColor)) and 2 stroked with no fill (api, status). A family that mixes filled and outline glyphs is mixed."
+        }
+      ]
+    },
+    "icon-style:13b1f3493bc8948b": {
+      "status": "decided",
+      "answer": "mixed",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "mixed",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg.BasicIcon--api path",
+              "quote": "<svg class=\"BasicIcon BasicIcon--api SiteNavItem__basicIcon\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M1 2.5H15M1 14.5H15H1ZM1 10.5H15H1ZM1 6.5H15H1Z\" stroke=\"var(--basicIconColor)\" stroke-width=\"2\""
+            },
+            {
+              "file": "page.html",
+              "selector": "svg.BasicIcon--blog",
+              "quote": "<svg class=\"BasicIcon BasicIcon--blog SiteNavItem__basicIcon\" width=\"16\" height=\"17\" viewBox=\"0 0 16 17\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">"
+            },
+            {
+              "file": "page.html",
+              "probe": {
+                "script": "/tmp/j1-stripe-2024-06/probe.mts families: computed fill/stroke of every painted shape in each top-level svg, grouped by class and viewBox (page.html with styles inlined, JS off, network aborted)",
+                "output": "30 BasicIcon vb=0 0 16 16 style=filled ncol=1\n2 BasicIcon vb=0 0 16 16 style=outline ncol=1\n1 BasicIcon vb=0 0 16 17 style=filled ncol=1"
+              },
+              "quote": "30 BasicIcon vb=0 0 16 16 style=filled ncol=1"
+            }
+          ],
+          "note": "The api glyph is stroked with no fill, but it belongs to the same 16 px nav icon set (BasicIcon / SiteNavItem__basicIcon, inline svg), where 31 of 33 glyphs are filled. A family mixing outline and filled glyphs is mixed."
+        },
+        {
+          "judge": "j2",
+          "answer": "mixed",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg.BasicIcon",
+              "probe": {
+                "script": "/tmp/j2-stripe-2024-06/basicicons.ts: for each distinct BasicIcon glyph in page.html, print svgGeometryHash, class, size, viewBox and per-shape fill/stroke attributes",
+                "output": "13b1f3493bc8948b | BasicIcon BasicIcon--api SiteNavItem__basicIcon | 16x16 vb=0 0 16 16 svgfill=none | path[fill=- stroke=var(--basicIconColor)]\n7403c500c0bb709d | BasicIcon BasicIcon--status SiteNavItem__basicIcon | 16x16 vb=0 0 16 16 svgfill=none | path[fill=- stroke=var(--basicIconColor)]\nba8e070b40e2a3a7 | BasicIcon BasicIcon--changelog SiteNavItem__basicIcon | 16x16 vb=0 0 16 16 svgfill=none | path[fill=var(--basicIconColor) stroke=-]"
+              },
+              "quote": "13b1f3493bc8948b | BasicIcon BasicIcon--api SiteNavItem__basicIcon | 16x16 vb=0 0 16 16 svgfill=none | path[fill=- stroke=var(--basicIconColor)]"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg.BasicIcon--api path",
+              "quote": "<path d=\"M1 2.5H15M1 14.5H15H1ZM1 10.5H15H1ZM1 6.5H15H1Z\" stroke=\"var(--basicIconColor)\" stroke-width=\"2\""
+            }
+          ],
+          "note": "The api glyph is itself outline (stroked, svg fill none), but its family of 16-grid BasicIcon nav glyphs is mostly filled in one colour (27 of 29), so the family is mixed."
+        }
+      ]
+    },
+    "icon-style:2711e9fd31f9340d": {
+      "status": "decided",
+      "answer": "outline",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "outline",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": ".HoverArrow",
+              "quote": "--arrowLineOpacity: 0; position: relative; top: 1px; margin-left: var(--arrowSpacing); stroke-width: 2px; fill: none; stroke: currentcolor; }"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg.HoverArrow",
+              "quote": "<svg class=\" HoverArrow \" width=\"10\" height=\"10\" viewBox=\"0 0 10 10\" aria-hidden=\"true\"> <g fill-rule=\"evenodd\"> <path class=\"HoverArrow__linePath\" d=\"M0 5h7\"></path> <path class=\"HoverArrow__tipPath\" d=\"M1 1l4 4-4 4\"></path> </g> </svg>"
+            },
+            {
+              "file": "page.html",
+              "selector": ".HoverArrow--sizeSmall",
+              "quote": ".HoverArrow--sizeSmall { --arrowSpacing: 4px; stroke-width: 1.5px; }"
+            }
+          ],
+          "note": "The HoverArrow family (both variants) is painted only by CSS: fill none, stroke currentcolor. That is stroked with no fill, in one colour, so outline. The line path's opacity 0 at rest is a hover state, not a second paint."
+        },
+        {
+          "judge": "j2",
+          "answer": "outline",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": ".HoverArrow",
+              "quote": "stroke-width: 2px; fill: none; stroke: currentcolor;"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg.HoverArrow path.HoverArrow__tipPath",
+              "quote": "<path class=\"HoverArrow__tipPath\" d=\"M1 1l4 4-4 4\"></path>"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg",
+              "probe": {
+                "script": "/tmp/j2-stripe-2024-06/svgs.ts: compute svgGeometryHash and firstPathKey (packages/core/src/util/svghash.ts) for every top-level <svg> in page.html and list matches",
+                "output": "TARGET 2711e9fd31f9340d hits 38 #1(h=2711e9fd31f9340d,f=5217cc51ff5a65d0)"
+              },
+              "quote": "TARGET 2711e9fd31f9340d hits 38"
+            }
+          ],
+          "note": "The hash is the HoverArrow CTA arrow (10x10). Its rule paints it with fill: none and stroke: currentcolor, and the other glyph in the family (HoverArrow--sizeSmall) is painted the same way, so the family is outline."
+        }
+      ]
+    },
+    "keyframe:ProductFeatureCardRotateOne": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/56.css",
+              "quote": "@keyframes ProductFeatureCardRotateOne{"
+            }
+          ],
+          "note": "styles/56.css (ProductFeatureCard stylesheet) declares @keyframes ProductFeatureCardRotateOne with this exact case."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/56.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes ProductFeatureCardRotateOne{"
+            }
+          ],
+          "note": "Declared, with matching case, in styles/56.css (ProductFeatureCard stylesheet)."
+        }
+      ]
+    },
+    "keyframe:ProductFeatureCardRotateTwo": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/56.css",
+              "quote": "@keyframes ProductFeatureCardRotateTwo{"
+            }
+          ],
+          "note": "styles/56.css declares @keyframes ProductFeatureCardRotateTwo with this exact case."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/56.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes ProductFeatureCardRotateTwo{"
+            }
+          ],
+          "note": "Declared, with matching case, in styles/56.css (ProductFeatureCard stylesheet)."
+        }
+      ]
+    },
+    "keyframe:border-rest": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style",
+              "quote": "@keyframes border-rest {"
+            }
+          ],
+          "note": "An inline <style> block in page.html declares @keyframes border-rest (exact case)."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "inline <style>",
+              "quote": "@keyframes border-rest {"
+            }
+          ],
+          "note": "An inline <style> in page.html declares @keyframes border-rest."
+        }
+      ]
+    },
+    "keyframe:code-editor-ascii-loader": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/63.css",
+              "quote": "@keyframes code-editor-ascii-loader{"
+            }
+          ],
+          "note": "styles/63.css (CodeEditorAsciiLoader stylesheet) declares @keyframes code-editor-ascii-loader."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/63.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes code-editor-ascii-loader{"
+            }
+          ],
+          "note": "Declared in styles/63.css (CodeEditorAsciiLoader stylesheet, linked from page.html)."
+        }
+      ]
+    },
+    "keyframe:phone-shimmer": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style",
+              "quote": "@keyframes phone-shimmer {"
+            }
+          ],
+          "note": "An inline <style> block in page.html declares @keyframes phone-shimmer."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "inline <style>",
+              "quote": "@keyframes phone-shimmer {"
+            }
+          ],
+          "note": "An inline <style> in page.html declares @keyframes phone-shimmer."
+        }
+      ]
+    },
+    "keyframe:phone-tap": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style",
+              "quote": "@keyframes phone-tap {"
+            }
+          ],
+          "note": "An inline <style> block in page.html declares @keyframes phone-tap."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "inline <style>",
+              "quote": "@keyframes phone-tap {"
+            }
+          ],
+          "note": "An inline <style> in page.html declares @keyframes phone-tap."
+        }
+      ]
+    },
+    "pattern:carousel": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": ".CustomersCaseStudyCarousel__track",
+              "probe": {
+                "script": "/tmp/j1-stripe-2024-06/probe.mts carousel: page.html with styles/<n>.css inlined (archive _static dropped), JavaScript off, network aborted, 1440x900; for .CustomersCaseStudyCarousel__track read children count, clientWidth, scrollWidth, overflow-x and each child's left/width/top relative to the track",
+                "output": ".CustomersCaseStudyCarousel__track children=4 clientWidth=810 scrollWidth=3240 overflowX=scroll childLefts=0,810,1620,2430 childWidths=810,810,810,810 childTops=0,0,0,0"
+              },
+              "quote": ".CustomersCaseStudyCarousel__track children=4 clientWidth=810 scrollWidth=3240 overflowX=scroll childLefts=0,810,1620,2430"
+            },
+            {
+              "file": "styles/42.css",
+              "selector": ".CustomersCaseStudyCarousel__track",
+              "quote": ".CustomersCaseStudyCarousel__track{min-height:410px;width:100%;overflow-x:scroll;scroll-snap-type:x mandatory"
+            }
+          ],
+          "note": "The case-study track holds four full-width slides side by side (lefts 0/810/1620/2430). They overflow an 810 px scroll-snapping track, so this is a horizontal carousel with at least three slides."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": ".CustomersCaseStudyCarousel__track",
+              "probe": {
+                "script": "/tmp/j2-stripe-2024-06/probe-carousel.mts: load page.html offline at 1440x900 with styles/ served locally, read the case-study track's computed style, child count, clientWidth/scrollWidth and child boxes",
+                "output": "track display=flex overflow-x=scroll scroll-snap-type=x mandatory children=4 clientWidth=810 scrollWidth=3240 child left:width=450:810,1260:810,2070:810,2880:810"
+              },
+              "quote": "children=4 clientWidth=810 scrollWidth=3240 child left:width=450:810,1260:810,2070:810,2880:810"
+            },
+            {
+              "file": "styles/42.css",
+              "selector": ".CustomersCaseStudyCarousel__track",
+              "quote": ".CustomersCaseStudyCarousel__track{min-height:410px;width:100%;overflow-x:scroll;scroll-snap-type:x mandatory"
+            }
+          ],
+          "note": "The customer case-study track holds 4 full-width slides (BMW, Amazon, Maersk, Twilio) side by side, each 810 px in an 810 px horizontally scrolling flex track."
+        }
+      ]
+    },
+    "pattern:hover_lift": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/56.css",
+              "selector": ".ProductFeatureCard.Card:hover .ProductFeatureCard__body",
+              "quote": ".ProductFeatureCard.Card:hover .ProductFeatureCard__body{transform:translateY(var(--productFeatureCardHoverDistance))}"
+            },
+            {
+              "file": "styles/56.css",
+              "selector": ".ProductFeatureCard.Card",
+              "quote": "--productFeatureCardHoverDistance:-42px"
+            },
+            {
+              "file": "page.html",
+              "selector": ".ProductFeatureCard.Card",
+              "probe": {
+                "script": "/tmp/j1-stripe-2024-06/probe.mts hover: page.html with styles/<n>.css inlined, JavaScript off, network aborted, 1440x900 (hover:hover and pointer:fine match); move pointer away, read, hover the first .ProductFeatureCard.Card and the first .CustomersCaseStudyCard.variant--Normal, wait for the transition, read again",
+                "output": "ProductFeatureCard.Card count=7\nrest:  body.transform=none body.top=511 cta.transform=none cta.top=708 card.transform=none card.top=173\nhover: body.transform=matrix(1, 0, 0, 1, 0, -42) body.top=469 cta.transform=matrix(1, 0, 0, 1, 0, -32) cta.top=676 card.transform=none card.top=173\nrest:  CustomersCaseStudyCard__title.transform=none top=559\nhover: CustomersCaseStudyCard__title.transform=matrix(1, 0, 0, 1, 0, -32) top=527"
+              },
+              "quote": "hover: body.transform=matrix(1, 0, 0, 1, 0, -42) body.top=469"
+            }
+          ],
+          "note": "Hover rules on the seven ProductFeatureCard cards (and the case-study cards) set a negative translateY, and the probe shows the card body rising 42 px and the CTA 32 px on hover. The card frame itself stays put with the same shadow; what rises is the content panel inside it."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/56.css",
+              "selector": ".ProductFeatureCard.Card:hover .ProductFeatureCard__body",
+              "quote": ".ProductFeatureCard.Card:hover .ProductFeatureCard__body{transform:translateY(var(--productFeatureCardHoverDistance))}"
+            },
+            {
+              "file": "styles/56.css",
+              "selector": ".ProductFeatureCard",
+              "quote": "--productFeatureCardHoverDistance:-42px"
+            },
+            {
+              "file": "page.html",
+              "selector": ".ProductFeatureCard.Card",
+              "probe": {
+                "script": "/tmp/j2-stripe-2024-06/probe-hover2.mts: load page.html offline (hover:hover and pointer:fine true), hover the first .ProductFeatureCard.Card and read computed transform and top of its body before and after",
+                "output": "HOVER .ProductFeatureCard.Card :: .ProductFeatureCard.Card .ProductFeatureCard__body\n   rest:  transform=none top=511 boxShadow=none\n   hover: transform=matrix(1, 0, 0, 1, 0, -42) top=469 boxShadow=none"
+              },
+              "quote": "hover: transform=matrix(1, 0, 0, 1, 0, -42) top=469 boxShadow=none"
+            }
+          ],
+          "note": "A :hover rule on a card present in page.html applies a negative translateY (-42px) to the card body, and the probe confirms it rises 42 px. The card's outer frame and shadow do not change."
+        }
+      ]
+    },
+    "pattern:hover_transform": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/56.css",
+              "selector": ".ProductFeatureCard.Card:hover .ProductFeatureCard__cta",
+              "quote": ".ProductFeatureCard.Card:hover .ProductFeatureCard__cta{transform:translateY(-32px);opacity:1}"
+            },
+            {
+              "file": "styles/25.css",
+              "selector": ".CustomersCaseStudyCard.variant--Normal:hover .CustomersCaseStudyCard__title",
+              "quote": ".CustomersCaseStudyCard.variant--Normal:hover .CustomersCaseStudyCard__title{transform:translateY(calc(var(--customersCaseStudyCardPadding)*-1 - 8px))}"
+            },
+            {
+              "file": "page.html",
+              "selector": ".ProductFeatureCard.Card",
+              "probe": {
+                "script": "/tmp/j1-stripe-2024-06/probe.mts hover: page.html with styles/<n>.css inlined, JavaScript off, network aborted, 1440x900; read computed transforms at rest and after hovering the first .ProductFeatureCard.Card and .CustomersCaseStudyCard.variant--Normal",
+                "output": "rest:  body.transform=none body.top=511 cta.transform=none cta.top=708\nhover: body.transform=matrix(1, 0, 0, 1, 0, -42) body.top=469 cta.transform=matrix(1, 0, 0, 1, 0, -32) cta.top=676\nrest:  CustomersCaseStudyCard__title.transform=none top=559\nhover: CustomersCaseStudyCard__title.transform=matrix(1, 0, 0, 1, 0, -32) top=527"
+              },
+              "quote": "hover: CustomersCaseStudyCard__title.transform=matrix(1, 0, 0, 1, 0, -32) top=527"
+            }
+          ],
+          "note": "Hovering a card changes the computed transform from none to a translate matrix (probe), and the :hover rules match elements present in page.html."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/25.css",
+              "selector": ".CustomersCaseStudyCard.variant--Normal:hover .CustomersCaseStudyCard__title",
+              "quote": ".CustomersCaseStudyCard.variant--Normal:hover .CustomersCaseStudyCard__title{transform:translateY(calc(var(--customersCaseStudyCardPadding)*-1 - 8px))}"
+            },
+            {
+              "file": "page.html",
+              "selector": "a.SiteHeader__contactSalesLink .HoverArrow__tipPath",
+              "probe": {
+                "script": "/tmp/j2-stripe-2024-06/probe-hover2.mts: load page.html offline, hover cards and the header Contact sales link, read computed transforms before and after",
+                "output": "HOVER a.SiteHeader__contactSalesLink :: a.SiteHeader__contactSalesLink .HoverArrow__tipPath\n   rest:  transform=none top=31 boxShadow=none\n   hover: transform=matrix(1, 0, 0, 1, 3, 0) top=31 boxShadow=none\nHOVER .CustomersCaseStudyCard.variant--Normal :: .CustomersCaseStudyCard.variant--Normal .CustomersCaseStudyCard__title\n   rest:  transform=none top=559 boxShadow=none\n   hover: transform=matrix(1, 0, 0, 1, 0, -32) top=527 boxShadow=none"
+              },
+              "quote": "hover: transform=matrix(1, 0, 0, 1, 3, 0) top=31 boxShadow=none"
+            }
+          ],
+          "note": "Hovering changes computed transforms: the CTA arrow tip moves 3 px right, the case-study card title moves up 32 px and the product feature card body moves up 42 px, all on elements present in page.html."
+        }
+      ]
+    },
+    "pattern:sticky_header": {
+      "status": "decided",
+      "answer": "absent",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "header.SiteHeader",
+              "probe": {
+                "script": "/tmp/j1-stripe-2024-06/probe.mts sticky: page.html with styles/<n>.css inlined (archive _static dropped), JavaScript off, all network aborted, viewport 1440x900; scrollTo 0,900,1350,1800,2700,3600 and read header.SiteHeader and .SiteHeader__stickyContainer getBoundingClientRect().top and computed position",
+                "output": "scrollY=0 header.top=0 header.position=absolute stickyContainer.top=0 stickyContainer.position=static\nscrollY=900 header.top=-900 header.position=absolute stickyContainer.top=-900 stickyContainer.position=static\nscrollY=1350 header.top=-1350 header.position=absolute stickyContainer.top=-1350 stickyContainer.position=static\nscrollY=1800 header.top=-1800 header.position=absolute stickyContainer.top=-1800 stickyContainer.position=static\nscrollY=2700 header.top=-2700 header.position=absolute stickyContainer.top=-2700 stickyContainer.position=static\nscrollY=3600 header.top=-3600 header.position=absolute stickyContainer.top=-3600 stickyContainer.position=static"
+              },
+              "quote": "scrollY=1800 header.top=-1800 header.position=absolute stickyContainer.top=-1800 stickyContainer.position=static"
+            },
+            {
+              "file": "page.html",
+              "selector": ".SiteHeader.variant--Overlay",
+              "quote": ".SiteHeader.variant--Overlay { position: absolute; top: 0px; left: 0px; width: 100%; background: none; }"
+            },
+            {
+              "file": "page.html",
+              "selector": "header.SiteHeader",
+              "quote": "<header class=\" SiteHeader SiteHeader--noTransitions SiteHeader--hasContactSales theme--Transparent variant--Overlay SiteHeader--hasGuides \""
+            }
+          ],
+          "note": "The header is variant--Overlay (position: absolute) and scrolls away one-for-one (top -1800 at scrollY 1800). The only fixed rule needs SiteHeader--isSticky.SiteHeader--isStuck, and the saved header has neither class."
+        },
+        {
+          "judge": "j2",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "header.SiteHeader",
+              "probe": {
+                "script": "/tmp/j2-stripe-2024-06/probe-sticky.mts: load page.html offline at 1440x900 with all 84 site stylesheets served from styles/, scroll to 0..3600 and read header.SiteHeader and .SiteHeader__stickyContainer top and position",
+                "output": "stylesheets served from styles/: {\"served\":84,\"blocked\":23}\nscrollY 0: header.SiteHeader top 0 (height 68, position absolute); .SiteHeader__stickyContainer top 0 (position static)\nscrollY 1350: header.SiteHeader top -1350 (height 68, position absolute); .SiteHeader__stickyContainer top -1350 (position static)\nscrollY 1800: header.SiteHeader top -1800 (height 68, position absolute); .SiteHeader__stickyContainer top -1800 (position static)\nscrollY 2700: header.SiteHeader top -2700 (height 68, position absolute); .SiteHeader__stickyContainer top -2700 (position static)"
+              },
+              "quote": "scrollY 1800: header.SiteHeader top -1800 (height 68, position absolute); .SiteHeader__stickyContainer top -1800 (position static)"
+            },
+            {
+              "file": "page.html",
+              "selector": "header.SiteHeader.variant--Overlay",
+              "quote": ".SiteHeader.variant--Overlay { position: absolute; top: 0px;"
+            },
+            {
+              "file": "page.html",
+              "selector": ".SiteHeader--isSticky.SiteHeader--isStuck .SiteHeader__stickyContainer",
+              "quote": ".SiteHeader--isSticky.SiteHeader--isStuck .SiteHeader__stickyContainer { position: fixed; top: 0px; width: 100%; }"
+            }
+          ],
+          "note": "The saved header carries variant--Overlay (position absolute) but no SiteHeader--isSticky class. The fixed rule needs both isSticky and isStuck, so the header scrolls away with the page at every step."
+        }
+      ]
+    },
+    "pattern:tab_switching": {
+      "status": "decided",
+      "answer": "absent",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "probe": {
+                "script": "/tmp/j1-stripe-2024-06/probe.mts roles: page.html with styles/<n>.css inlined, JavaScript off, network aborted; querySelectorAll counts for tab semantics and for the case-study carousel's nav buttons",
+                "output": "[role=tablist]:0 [role=tab]:0 [role=tabpanel]:0 [aria-selected]:0 details > summary:0 [aria-roledescription]:0 .CustomersCaseStudyCarouselNavItem__button:4"
+              },
+              "quote": "[role=tablist]:0 [role=tab]:0 [role=tabpanel]:0 [aria-selected]:0"
+            },
+            {
+              "file": "page.html",
+              "selector": ".CustomersCaseStudyCarouselNavItem__button",
+              "quote": "<button class=\"CustomersCaseStudyCarouselNavItem__button\" data-js-target-list=\"CustomersCaseStudyCarouselNavGroup.buttons\">"
+            }
+          ],
+          "note": "page.html has no role=\"tablist\", role=\"tab\" or aria-selected anywhere. The only switcher is the case-study carousel's four logo buttons, which drive a carousel rather than tabs, and with no saved scripts there is no click probe that swaps a panel."
+        },
+        {
+          "judge": "j2",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "[role=tablist], [role=tab], [aria-selected]",
+              "probe": {
+                "script": "python3 regex count over page.html for role=\"tablist\", role=\"tab\", aria-selected= and all role values",
+                "output": "role=tablist 0 | role=tab 0 | aria-selected 0 | roles present: ['presentation'] | CustomersCaseStudyCarouselNavItem__button 4"
+              },
+              "quote": "role=tablist 0 | role=tab 0 | aria-selected 0 | roles present: ['presentation']"
+            },
+            {
+              "file": "page.html",
+              "selector": "button.CustomersCaseStudyCarouselNavItem__button",
+              "quote": "<button class=\"CustomersCaseStudyCarouselNavItem__button\""
+            }
+          ],
+          "note": "page.html has no tablist, tab or aria-selected markup. The only content switchers are the case-study carousel's logo pager buttons, which have countdown bars and need JS, so no probe click can swap a panel offline. That carousel is not a tab set."
+        }
+      ]
+    }
+  }
+}

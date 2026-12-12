@@ -1,0 +1,1210 @@
+{
+  "host": "linear.app",
+  "month": "2023-04",
+  "snapshotHash": "ed7a2cee8594e6499f98e7706798447648d538dd",
+  "rubricVersion": 2,
+  "cells": {
+    "duration:typical": {
+      "status": "decided",
+      "answer": "250",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "250",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "header a.fRVKTp, main a.dUFAvj",
+              "probe": {
+                "script": "/tmp/j1-linear-2023-04/probe.mts: Playwright (from packages/core) loads page.html with styles/0.css inlined, every network request blocked, JS off, viewport 1440x900; reads computed transition-duration of each visible header link and hovers the primary CTA",
+                "output": "visible header links (text:transition-duration): Navigate home:0.25s, Features:0.25s, Method:0.25s, Customers:0.25s, Changelog:0.25s, Integrations:0.25s, Pricing:0.25s, Company:0s, Log in:0.25s, Sign up:0.12s\nprimary CTA Get started [main a.dUFAvj:visible]\n  rest:  transform=none boxShadow=none transitionDuration=0.12s transitionProperty=border, background-color, color, box-shadow, opacity timing=ease top=453"
+              },
+              "quote": "Features:0.25s, Method:0.25s, Customers:0.25s, Changelog:0.25s, Integrations:0.25s, Pricing:0.25s, Company:0s, Log in:0.25s, Sign up:0.12s"
+            },
+            {
+              "file": "page.html",
+              "selector": "a",
+              "quote": "a{-webkit-text-decoration:none;text-decoration:none;cursor:pointer;color:#828fff;-webkit-transition:color var(--speed-regularTransition);transition:color var(--speed-regularTransition);}"
+            },
+            {
+              "file": "page.html",
+              "selector": ":root custom property",
+              "quote": "--speed-regularTransition:0.25s"
+            },
+            {
+              "file": "page.html",
+              "selector": ".dUFAvj (Get started CTA)",
+              "quote": "transition:120ms"
+            }
+          ],
+          "note": "Header links take 250 ms from the global a rule (the Company chevron also takes 250 ms). Sign up and the Get started CTA take 120 ms. The median over the header links plus the primary CTA is 250 ms."
+        },
+        {
+          "judge": "j2",
+          "answer": "250",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "header nav a.fRVKTp",
+              "probe": {
+                "script": "/tmp/j2-linear-2023-04/probe.mjs transitions: Playwright from packages/core loads /tmp/j2-linear-2023-04/page.inlined.html (page.html with styles/0.css inlined, archive sheets dropped, all network aborted), 1440x900, prints getComputedStyle transition-property/duration/timing-function of every header nav link/button and of the CTA buttons",
+                "output": "{\"text\":\"Navigate home\",\"cls\":\"sc-ff46345e-10 cGAlOc\",\"visible\":true,\"prop\":\"color\",\"dur\":\"0.25s\",\"tf\":\"ease\"}\n{\"text\":\"Features\",\"cls\":\"sc-ff46345e-6 fRVKTp\",\"visible\":true,\"prop\":\"color\",\"dur\":\"0.25s\",\"tf\":\"ease\"}\n{\"text\":\"Pricing\",\"cls\":\"sc-ff46345e-6 fRVKTp\",\"visible\":true,\"prop\":\"color\",\"dur\":\"0.25s\",\"tf\":\"ease\"}\n{\"text\":\"Log in\",\"cls\":\"\",\"visible\":true,\"prop\":\"color\",\"dur\":\"0.25s\",\"tf\":\"ease\"}\n{\"text\":\"Sign up\",\"cls\":\"sc-75470475-0 cCLTXT sc-a2edba00-0 jJOGbp\",\"visible\":true,\"prop\":\"border, background-color, color, box-shadow, opacity\",\"dur\":\"0.12s\",\"tf\":\"ease\"}\n{\"text\":\"Get started\",\"cls\":\"sc-75470475-0 cCLTXT sc-a2edba00-0 dUFAvj sc-4081ec30-2 ngpBk\",\"visible\":true,\"top\":443,\"prop\":\"border, background-color, color, box-shadow, opacity\",\"dur\":\"0.12s\",\"tf\":\"ease\"}"
+              },
+              "quote": "{\"text\":\"Features\",\"cls\":\"sc-ff46345e-6 fRVKTp\",\"visible\":true,\"prop\":\"color\",\"dur\":\"0.25s\",\"tf\":\"ease\"}"
+            },
+            {
+              "file": "page.html",
+              "selector": "a",
+              "quote": "transition:color var(--speed-regularTransition)"
+            },
+            {
+              "file": "page.html",
+              "selector": ":root",
+              "quote": "--speed-regularTransition:0.25s"
+            },
+            {
+              "file": "page.html",
+              "selector": ".jJOGbp",
+              "quote": "transition:120ms"
+            }
+          ],
+          "note": "Eight visible header links (logo, Features, Method, Customers, Changelog, Integrations, Pricing, Log in) transition at 250 ms via a{transition:color var(--speed-regularTransition)} with --speed-regularTransition:0.25s, the header and hero CTAs at 120 ms; the median over these elements is 250 ms."
+        }
+      ]
+    },
+    "easing:curve": {
+      "status": "decided",
+      "answer": "0,0,0.58,1",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "undecidable",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "html.enhanced .sc-b86529e4-0",
+              "quote": "transition:960ms cubic-bezier(0.3,1.17,0.55,0.99)"
+            },
+            {
+              "file": "page.html",
+              "selector": ".kuGJXQ",
+              "quote": "transition:transform 400ms ease-out"
+            },
+            {
+              "file": "page.html",
+              "selector": "parseEasing on the two written timing functions",
+              "probe": {
+                "script": "/tmp/j1-linear-2023-04/svgs.ts calling parseEasing from packages/core/src/extract/motionparse.ts",
+                "output": "parseEasing cubic-bezier(0.3,1.17,0.55,0.99) => {\"family\":\"spring\",\"bezier\":[0.3,1.17,0.55,0.99],\"overshoot\":true}\nparseEasing ease-out => {\"family\":\"ease-out\",\"bezier\":[0,0,0.58,1]}"
+              },
+              "quote": "parseEasing ease-out => {\"family\":\"ease-out\",\"bezier\":[0,0,0.58,1]}"
+            }
+          ],
+          "note": "The two written transition timing functions, 0.3,1.17,0.55,0.99 and ease-out (0,0,0.58,1), each appear in one rule. With no commonest curve, the evidence cannot settle this."
+        },
+        {
+          "judge": "j2",
+          "answer": "0,0,0.58,1",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": ".kuGJXQ",
+              "quote": "-webkit-transition:-webkit-transform 400ms ease-out;-webkit-transition:transform 400ms ease-out;transition:transform 400ms ease-out"
+            },
+            {
+              "file": "page.html",
+              "selector": "html.enhanced .sc-b86529e4-0",
+              "quote": "transition:960ms cubic-bezier(0.3,1.17,0.55,0.99)"
+            },
+            {
+              "file": "page.html",
+              "selector": "style[data-styled], styles/0.css, styles/3.css",
+              "probe": {
+                "script": "/tmp/j2-linear-2023-04/easing.ts (tsx): postcss over every <style> in page.html plus styles/0.css and styles/3.css; each transition/-webkit-transition declaration through parseTransition, timing functions classified with parseEasing from packages/core/src/extract/motionparse.ts; tally per declaration",
+                "output": "transition declarations: 67; with a written timing function: 5\nper family (parseEasing): spring=2, ease-out=3\nparseEasing(\"ease-out\") = {\"family\":\"ease-out\",\"bezier\":[0,0,0.58,1],\"css\":\"ease-out\"}"
+              },
+              "quote": "parseEasing(\"ease-out\") = {\"family\":\"ease-out\",\"bezier\":[0,0,0.58,1],\"css\":\"ease-out\"}"
+            }
+          ],
+          "note": "Only five transition declarations write a timing function: three ease-out (.kuGJXQ) and two cubic-bezier(0.3,1.17,0.55,0.99); the commonest, ease-out, is the CSS curve 0,0,0.58,1 (via parseEasing)."
+        },
+        {
+          "judge": "j3",
+          "answer": "0,0,0.58,1",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": ".kuGJXQ (inline <style data-styled>)",
+              "quote": "transition:transform 400ms ease-out;"
+            },
+            {
+              "file": "page.html",
+              "selector": "all transition declarations in the inline <style>",
+              "probe": {
+                "script": "/tmp/j3-linear-2023-04/easing.ts: parseTransition/parseEasing from packages/core/src/extract/motionparse.ts over every written transition timing function in page.html's inline <style>; keywords mapped to their CSS curves via KEYWORD_BEZIERS",
+                "output": "1 ease-out [0,0,0.58,1] from \"-webkit-transition:-webkit-transform 400ms ease-out\"\n1 ease-out [0,0,0.58,1] from \"-webkit-transition:transform 400ms ease-out\"\n1 ease-out [0,0,0.58,1] from \"transition:transform 400ms ease-out\"\n1 spring [0.3,1.17,0.55,0.99] from \"-webkit-transition:960ms cubic-bezier(0.3,1.17,0.55,0.99)\"\n1 spring [0.3,1.17,0.55,0.99] from \"transition:960ms cubic-bezier(0.3,1.17,0.55,0.99)\"\nparseEasing('ease-out') = {\"family\":\"ease-out\",\"bezier\":[0,0,0.58,1],\"css\":\"ease-out\"}"
+              },
+              "quote": "parseEasing('ease-out') = {\"family\":\"ease-out\",\"bezier\":[0,0,0.58,1],\"css\":\"ease-out\"}"
+            }
+          ],
+          "note": "The commonest written timing function, counted per declaration, is the keyword ease-out (3 declarations against 2 for cubic-bezier(0.3,1.17,0.55,0.99)). Its CSS curve is 0,0,0.58,1. As with the family, the lead comes only from the -webkit- copies."
+        }
+      ]
+    },
+    "easing:family": {
+      "status": "decided",
+      "answer": "ease-out",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "undecidable",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "html.enhanced .sc-b86529e4-0",
+              "quote": "transition:960ms cubic-bezier(0.3,1.17,0.55,0.99)"
+            },
+            {
+              "file": "page.html",
+              "selector": ".kuGJXQ",
+              "quote": "transition:transform 400ms ease-out"
+            },
+            {
+              "file": "page.html",
+              "selector": "all transition declarations in style[data-styled]",
+              "probe": {
+                "script": "grep -o 'transition[a-z-]*:[^;}]*' page.html | sort | uniq -c, plus /tmp/j1-linear-2023-04/svgs.ts calling parseEasing from packages/core/src/extract/motionparse.ts",
+                "output": "2 transition:960ms cubic-bezier(0.3,1.17,0.55,0.99)\n2 transition:transform 400ms ease-out\n1 transition:-webkit-transform 400ms ease-out\nparseEasing cubic-bezier(0.3,1.17,0.55,0.99) => {\"family\":\"spring\",\"bezier\":[0.3,1.17,0.55,0.99],\"overshoot\":true}\nparseEasing ease-out => {\"family\":\"ease-out\",\"bezier\":[0,0,0.58,1]}"
+              },
+              "quote": "parseEasing cubic-bezier(0.3,1.17,0.55,0.99) => {\"family\":\"spring\""
+            }
+          ],
+          "note": "Of about 48 transition declarations, only two rules write a timing function: one spring curve (classified with parseEasing) and one ease-out. That is a 1:1 tie with no majority. Counting the autoprefixer's extra -webkit- copies would give ease-out 3 to 2, but that is an artefact, not a second transition."
+        },
+        {
+          "judge": "j2",
+          "answer": "ease-out",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled], styles/0.css, styles/3.css",
+              "probe": {
+                "script": "/tmp/j2-linear-2023-04/easing.ts (tsx): postcss over every <style> in page.html plus styles/0.css and styles/3.css; each transition/-webkit-transition declaration through parseTransition, timing functions classified with parseEasing from packages/core/src/extract/motionparse.ts; tally per declaration",
+                "output": "transition declarations: 67; with a written timing function: 5\n1 x spring [0.3,1.17,0.55,0.99] from \"-webkit-transition:960ms cubic-bezier(0.3,1.17,0.55,0.99)\"\n1 x spring [0.3,1.17,0.55,0.99] from \"transition:960ms cubic-bezier(0.3,1.17,0.55,0.99)\"\n1 x ease-out [0,0,0.58,1] from \"-webkit-transition:-webkit-transform 400ms ease-out\"\n1 x ease-out [0,0,0.58,1] from \"-webkit-transition:transform 400ms ease-out\"\n1 x ease-out [0,0,0.58,1] from \"transition:transform 400ms ease-out\"\nper family (parseEasing): spring=2, ease-out=3"
+              },
+              "quote": "per family (parseEasing): spring=2, ease-out=3"
+            },
+            {
+              "file": "page.html",
+              "selector": ".kuGJXQ",
+              "quote": "-webkit-transition:-webkit-transform 400ms ease-out;-webkit-transition:transform 400ms ease-out;transition:transform 400ms ease-out"
+            }
+          ],
+          "note": "Counted per declaration as the rubric says, ease-out has 3 and the overshooting cubic-bezier(0.3,1.17,0.55,0.99) (spring per parseEasing) has 2; unwritten defaults are not counted, so ease-out wins narrowly (it is a 1:1 tie per rule, decided only by the vendor-prefixed duplicates)."
+        },
+        {
+          "judge": "j3",
+          "answer": "ease-out",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": ".kuGJXQ (inline <style data-styled>)",
+              "quote": "-webkit-transition:-webkit-transform 400ms ease-out;-webkit-transition:transform 400ms ease-out;transition:transform 400ms ease-out;"
+            },
+            {
+              "file": "page.html",
+              "selector": "html.enhanced .sc-b86529e4-0 (inline <style data-styled>)",
+              "quote": "-webkit-transition:960ms cubic-bezier(0.3,1.17,0.55,0.99);transition:960ms cubic-bezier(0.3,1.17,0.55,0.99);"
+            },
+            {
+              "file": "page.html",
+              "selector": "all transition / -webkit-transition / transition-timing-function declarations in the inline <style>; styles/0.css and styles/3.css have none; styles/1.css and styles/2.css are archive furniture and were ignored",
+              "probe": {
+                "script": "/tmp/j3-linear-2023-04/easing.ts: read page.html's inline <style>, regex every (-webkit-)transition(-timing-function) declaration, run parseTransition and parseEasing from packages/core/src/extract/motionparse.ts, count written timing functions per declaration",
+                "output": "transition declarations scanned: 67\n1 spring [0.3,1.17,0.55,0.99] from \"-webkit-transition:960ms cubic-bezier(0.3,1.17,0.55,0.99)\"\n1 spring [0.3,1.17,0.55,0.99] from \"transition:960ms cubic-bezier(0.3,1.17,0.55,0.99)\"\n1 ease-out [0,0,0.58,1] from \"-webkit-transition:-webkit-transform 400ms ease-out\"\n1 ease-out [0,0,0.58,1] from \"-webkit-transition:transform 400ms ease-out\"\n1 ease-out [0,0,0.58,1] from \"transition:transform 400ms ease-out\"\nparseEasing('cubic-bezier(0.3,1.17,0.55,0.99)') = {\"family\":\"spring\",\"bezier\":[0.3,1.17,0.55,0.99],\"overshoot\":true,\"css\":\"cubic-bezier(0.3, 1.17, 0.55, 0.99)\"}\nparseEasing('ease-out') = {\"family\":\"ease-out\",\"bezier\":[0,0,0.58,1],\"css\":\"ease-out\"}"
+              },
+              "quote": "1 ease-out [0,0,0.58,1] from \"transition:transform 400ms ease-out\""
+            }
+          ],
+          "note": "Only two timing functions are written in 67 transition declarations. Counting one per declaration, as the rubric says, gives ease-out 3 (the .kuGJXQ rule plus its two -webkit- copies) and cubic-bezier(0.3,1.17,0.55,0.99) 2; parseEasing calls that curve spring because it overshoots. The lead comes only from the vendor-prefixed copies: unprefixed it is a 1-1 tie, and counted by element the spring rule wins (5 h2 elements against 1 div)."
+        }
+      ]
+    },
+    "icon-family-count": {
+      "status": "decided",
+      "answer": "1",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "1",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg (all)",
+              "probe": {
+                "script": "/tmp/j1-linear-2023-04/probe.mts: Playwright loads page.html (+styles/0.css inlined, network blocked, JS off, 1440x900) and prints, for every svg, its svgGeometryHash, rendered box, parent and computed paint",
+                "output": "svg#1 hash=951ef632575e25fe rendered=14x14 visible=true viewBox=0 0 16 16 shapes=1 parent=button.bCLKjI < li.eVDeQs < ul.contentContainer paint=[fill=rgb(247, 248, 248) stroke=none fo=1 op=1]\nsvg#6 hash=3949fc314e3bbc8d rendered=16x16 visible=true viewBox=0 0 16 16 shapes=1 parent=a.ngpBk < div.cEuZFX < main.bOshlg paint=[fill=rgb(247, 248, 248) stroke=none fo=1 op=1]\nsvg#25 hash=04b2a51091c8e6d5 rendered=16x16 visible=true viewBox=0 0 16 16 shapes=1 parent=div.gGLIEM < div.jwKTTp < div.hczIaX paint=[fill=rgb(255, 255, 255) stroke=none fo=1 op=1]\nsvg#2 hash=3483d5298cc85c40 rendered=0x0 visible=false viewBox=0 0 18 11 shapes=2 parent=label.ioqYvl < div.bCKVfG < li.dfOEOh paint=[fill=rgb(247, 248, 248) stroke=none fo=1 op=1]\nsvg#64 hash=760a120852eb5907 rendered=18x18 visible=true viewBox=0 0 16 16 shapes=1 parent=a.hiEAxV < div.hSLwvd < div.cBbkdq paint=[fill=rgb(138, 143, 152) stroke=none fo=1 op=1]"
+              },
+              "quote": "svg#25 hash=04b2a51091c8e6d5 rendered=16x16 visible=true viewBox=0 0 16 16 shapes=1 parent=div.gGLIEM < div.jwKTTp < div.hczIaX paint=[fill=rgb(255, 255, 255) stroke=none fo=1 op=1]"
+            },
+            {
+              "file": "page.html",
+              "selector": ".gGLIEM > svg",
+              "quote": ".gGLIEM > svg{fill:rgba(255,255,255,1);width:16px;height:16px;margin-right:6px;margin-bottom:-2px;}"
+            }
+          ],
+          "note": "Every icon is an inline SVG, filled, on a 16 px grid: the feature-list glyphs, the arrows, the nav chevron, and the hidden mobile-menu glyphs. I left out customer logotypes (160 px), integration brand marks in the decorative bubbles, footer social marks, the Linear logo and large illustrations, which makes one family."
+        },
+        {
+          "judge": "j2",
+          "answer": "2",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg (icon-sized, visible)",
+              "probe": {
+                "script": "/tmp/j2-linear-2023-04/iconprobe.mjs: Playwright loads /tmp/j2-linear-2023-04/page.inlined.html at 1440x900 (no network), prints rendered box, visibility, viewBox, computed fill/stroke of the first shape and parent of every outer <svg>, and every <img> box",
+                "output": "#1 14x14 vis=true vb=0 0 16 16 fill=rgb(247, 248, 248) stroke=none parent=BUTTON.bCLKjI label=Company\n#6 16x16 vis=true vb=0 0 16 16 fill=rgb(247, 248, 248) stroke=none parent=A.ngpBk label=Get started\n#25 16x16 vis=true vb=0 0 16 16 fill=rgb(255, 255, 255) stroke=none parent=DIV.gGLIEM label=Parent and sub-issues. Break l\n#53 16x16 vis=true vb=0 0 24 24 fill=rgb(255, 255, 255) stroke=none parent=DIV.gGLIEM label=Slack and Discord. Create issu\n#55 16x16 vis=true vb=0 0 640 640 fill=rgb(255, 255, 255) stroke=none parent=DIV.gGLIEM label=Sentry. Automatically create i\n#60 16x16 vis=true vb=0 0 207 300 fill=rgb(255, 255, 255) stroke=none parent=DIV.gGLIEM label=Figma. Embed design files in i\n#64 18x18 vis=true vb=0 0 16 16 fill=rgb(138, 143, 152) stroke=none parent=A.hiEAxV label=Twitter\nimg 128x128 alt=Linear desktop app icon"
+              },
+              "quote": "#64 18x18 vis=true vb=0 0 16 16 fill=rgb(138, 143, 152) stroke=none parent=A.hiEAxV label=Twitter"
+            },
+            {
+              "file": "page.html",
+              "selector": ".gGLIEM > svg",
+              "quote": ".gGLIEM > svg{fill:rgba(255,255,255,1);width:16px;height:16px;"
+            }
+          ],
+          "note": "All icon-sized glyphs are inline SVG and filled; they split into Linear's own 16-grid UI/feature glyphs (chevron, CTA arrows, 18 feature bullets) and a second set of third-party brand marks drawn on assorted grids (24, 640, 207x300, none) and shown at 16-36 px (integration list, workflow orbit) plus the 18 px footer social marks; the grouping is a judgement call (1 if brand marks count as logos)."
+        },
+        {
+          "judge": "j3",
+          "answer": "1",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg inside the feature list (.sc-b86529e4-9) and the link arrows",
+              "quote": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"#8A8F98\">"
+            },
+            {
+              "file": "page.html",
+              "selector": "every top-level <svg>, rendered offline (no network, JS off, styles/0.css inlined)",
+              "probe": {
+                "script": "/tmp/j3-linear-2023-04/probe-icons.mts: Playwright loads page.html at 1440x900 with all requests aborted, then reads each top-level svg's bounding box, viewBox, and the computed fill and stroke of its shapes; svgGeometryHash from packages/core/src/util/svghash.ts. Excerpt of output lines:",
+                "output": "svg#1 hash=951ef632575e25fe box=14x14 ICON-SIZED viewBox=\"0 0 16 16\" shapes=1 filled=1 stroked=0 paints=[fill rgb(247, 248, 248) op1/1] label=\"Site navigation\"\nsvg#6 hash=3949fc314e3bbc8d box=16x16 ICON-SIZED viewBox=\"0 0 16 16\" shapes=1 filled=1 stroked=0 paints=[fill rgb(247, 248, 248) op1/1] label=\"Get started\"\nsvg#25 hash=04b2a51091c8e6d5 box=16x16 ICON-SIZED viewBox=\"0 0 16 16\" shapes=1 filled=1 stroked=0 paints=[fill rgb(255, 255, 255) op1/1] label=\"Parent and sub-issues. Break larger tasks into sma\"\nsvg#27 hash=c8cfb3d7a751a6ef box=16x16 ICON-SIZED viewBox=\"-1 -1 15 15\" shapes=2 filled=2 stroked=0 paints=[fill rgb(255, 255, 255) op1/1] label=\"Custom workflows. Define unique issue states for e\"\nsvg#30 hash=211c747c5648104e box=16x16 ICON-SIZED viewBox=\"0 0 14 14\" shapes=1 filled=1 stroked=0 paints=[fill rgb(255, 255, 255) op1/1] label=\"Issue templates. Guide your team to write effectiv\"\nsvg#37 hash=cbced619638b9567 box=16x16 ICON-SIZED viewBox=\"0 0 16 16\" shapes=6 filled=6 stroked=0 paints=[fill rgb(255, 255, 255) op1/1] label=\"Multi-team projects. Collaborate across teams and \"\nsvg#51 hash=4066882d516ec2d3 box=16x16 ICON-SIZED viewBox=\"0 0 16 16\" shapes=1 filled=1 stroked=0 paints=[fill rgb(255, 255, 255) op1/1] label=\"GitHub and GitLab. Sync PRs with issues that close\"\nsvg#55 hash=8097d7c08d505577 box=16x16 ICON-SIZED viewBox=\"0 0 640 640\" shapes=1 filled=1 stroked=0 paints=[fill rgb(255, 255, 255) op1/1] label=\"Sentry. Automatically create issues from code exce\"\nsvg#64 hash=760a120852eb5907 box=18x18 ICON-SIZED viewBox=\"0 0 16 16\" shapes=1 filled=1 stroked=0 paints=[fill rgb(138, 143, 152) op1/1] label=\"Twitter\"\n(all ICON-SIZED svgs: stroked=0)"
+              },
+              "quote": "svg#25 hash=04b2a51091c8e6d5 box=16x16 ICON-SIZED viewBox=\"0 0 16 16\" shapes=1 filled=1 stroked=0"
+            },
+            {
+              "file": "page.html",
+              "selector": "img, ::before/::after content, i, video",
+              "probe": {
+                "script": "/tmp/j3-linear-2023-04/probe-imgs.mts and probe-pseudo.mts: same offline load; rendered box of every img; every ::before/::after with non-empty content and its font; count of video and i elements",
+                "output": "img alt=\"Linear desktop app icon\" box=128x128\nA.sc-ff46345e-6 fRVKTp ::after content=\"Features\" font=Linear, \"SF Pro Display\", -apple-system,\nvideo: 0; <i>: 0"
+              },
+              "quote": "img alt=\"Linear desktop app icon\" box=128x128"
+            }
+          ],
+          "note": "All icons are inline SVG: no icon font (pseudo content is nav text in the Linear font), and no img is 48 px or smaller. Every icon-sized glyph is filled in one colour (stroked=0 throughout). Linear's own glyphs (nav chevron, link arrows, mobile menu toggle, the feature-list set) form one filled 16 px family; the integration and social marks (GitHub, Slack, Sentry, Twitter) are third-party logos, which the rubric excludes. Even if counted, most of them are filled marks on the same 16 grid."
+        }
+      ]
+    },
+    "icon-format": {
+      "status": "decided",
+      "answer": "svg",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "svg",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg, img, ::before/::after",
+              "probe": {
+                "script": "/tmp/j1-linear-2023-04/probe.mts: Playwright loads page.html (+styles/0.css inlined, network blocked, JS off, 1440x900); lists every svg and img with rendered size and every non-empty ::before/::after content",
+                "output": "img 753x21 alt=\"Screenshot of the Linear app showing the sidebar for the Enc\"\nimg 777x267 alt=\"Creating an issue in Linear with the title 'Design assets' a\"\nimg 128x128 alt=\"Linear desktop app icon\"\npseudo-content/icon-font candidates: \na.sc-ff46345e-6 fRVKTp::after content=\"Features\" font=Linear, \"SF Pro Display\"\nsvg#25 hash=04b2a51091c8e6d5 rendered=16x16 visible=true viewBox=0 0 16 16 shapes=1 parent=div.gGLIEM < div.jwKTTp < div.hczIaX paint=[fill=rgb(255, 255, 255) stroke=none fo=1 op=1]"
+              },
+              "quote": "svg#25 hash=04b2a51091c8e6d5 rendered=16x16 visible=true"
+            },
+            {
+              "file": "page.html",
+              "selector": ".gGLIEM > svg",
+              "quote": "<div class=\"sc-b86529e4-9 gGLIEM\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"#8A8F98\">"
+            }
+          ],
+          "note": "The icon-sized elements are all inline <svg>. Every <img> is a screenshot or the 128 px app icon (none at 48 px or less), and the only pseudo-element content is the nav's attr(data-text) label in the Linear text font, so there is no icon font and no raster icon."
+        },
+        {
+          "judge": "j2",
+          "answer": "svg",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg (icon-sized, visible)",
+              "probe": {
+                "script": "/tmp/j2-linear-2023-04/iconprobe.mjs: Playwright loads /tmp/j2-linear-2023-04/page.inlined.html at 1440x900 (no network), prints rendered box of every outer <svg> and every <img>",
+                "output": "#25 16x16 vis=true vb=0 0 16 16 fill=rgb(255, 255, 255) stroke=none parent=DIV.gGLIEM label=Parent and sub-issues. Break l\nimg 753x21 alt=Screenshot of the Linear app showing the\nimg 777x267 alt=Creating an issue in Linear with the tit\nimg 556x280 alt=The project update panel in Linear, feat\nimg 128x128 alt=Linear desktop app icon"
+              },
+              "quote": "img 128x128 alt=Linear desktop app icon"
+            },
+            {
+              "file": "page.html",
+              "selector": "div.gGLIEM > svg",
+              "quote": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"#8A8F98\">"
+            }
+          ],
+          "note": "Every icon-sized element is an inline <svg>; the nine <img> are screenshots or a 128 px app icon (none at 48 px or less), there is no <use>, no <i> icon element and no icon-font content in the site CSS (iconochive is archive furniture)."
+        }
+      ]
+    },
+    "icon-style:04b2a51091c8e6d5": {
+      "status": "decided",
+      "answer": "filled",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "filled",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": ".gGLIEM > svg (glyph 04b2a51091c8e6d5, 'Parent and sub-issues')",
+              "quote": "<div class=\"sc-b86529e4-9 gGLIEM\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"#8A8F98\"><path d=\"M11.0002 7C13.2094 7"
+            },
+            {
+              "file": "page.html",
+              "selector": ".gGLIEM > svg > path",
+              "quote": ".gGLIEM > svg > path{fill:rgba(255,255,255,1);}"
+            },
+            {
+              "file": "page.html",
+              "selector": ".gGLIEM > svg",
+              "probe": {
+                "script": "/tmp/j1-linear-2023-04/probe.mts: Playwright loads page.html (+styles/0.css inlined, network blocked, JS off, 1440x900); prints svgGeometryHash, rendered box and computed fill/stroke of each svg's shapes",
+                "output": "svg#25 hash=04b2a51091c8e6d5 rendered=16x16 visible=true viewBox=0 0 16 16 shapes=1 parent=div.gGLIEM < div.jwKTTp < div.hczIaX paint=[fill=rgb(255, 255, 255) stroke=none fo=1 op=1]\nsvg#26 hash=6f3d69245e12c3e7 rendered=16x16 visible=true viewBox=0 0 16 16 shapes=1 parent=div.gGLIEM < div.jwKTTp < div.hczIaX paint=[fill=rgb(255, 255, 255) stroke=none fo=1 op=1]\nsvg#42 hash=b3d4d33585117fd9 rendered=16x16 visible=true viewBox=0 0 16 16 shapes=1 parent=div.gGLIEM < div.jwKTTp < div.hczIaX paint=[fill=rgb(255, 255, 255) stroke=none fo=1 op=1]\nsvg#60 hash=dafce2d4a82e95dd rendered=16x16 visible=true viewBox=0 0 207 300 shapes=5 parent=div.gGLIEM < div.jwKTTp < div.hczIaX paint=[fill=rgb(255, 255, 255) stroke=none fo=1 op=1]"
+              },
+              "quote": "parent=div.gGLIEM < div.jwKTTp < div.hczIaX paint=[fill=rgb(255, 255, 255) stroke=none fo=1 op=1]"
+            }
+          ],
+          "note": "The glyph belongs to the 34 feature-list SVGs in .gGLIEM. All of them are 16 px, with one solid white fill from CSS and no stroke, so the family is filled and one colour."
+        },
+        {
+          "judge": "j2",
+          "answer": "filled",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "div.gGLIEM > svg (first feature bullet)",
+              "probe": {
+                "script": "/tmp/j2-linear-2023-04/icons.ts (tsx): extracts each outer <svg> from page.html and prints svgGeometryHash and firstPathKey from packages/core/src/util/svghash.ts with its paint attributes; /tmp/j2-linear-2023-04/iconprobe.mjs then reads its computed paint in Playwright",
+                "output": "#25 hash=04b2a51091c8e6d5 first=04b2a51091c8e6d5 shapes=1 len=1504 open=<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"#8A8F98\">\n    paint: fill=#8A8F98\n#25 16x16 vis=true vb=0 0 16 16 fill=rgb(255, 255, 255) stroke=none parent=DIV.gGLIEM label=Parent and sub-issues. Break l"
+              },
+              "quote": "#25 hash=04b2a51091c8e6d5 first=04b2a51091c8e6d5 shapes=1 len=1504"
+            },
+            {
+              "file": "page.html",
+              "selector": ".gGLIEM > svg > path",
+              "quote": ".gGLIEM > svg > path{fill:rgba(255,255,255,1);}"
+            }
+          ],
+          "note": "The glyph is the first of the 16 px feature-list bullets; it and its siblings (#25-#42) are single paths painted with one fill (#8A8F98 attribute, overridden to white by .gGLIEM > svg > path) with no stroke, so the family is filled."
+        }
+      ]
+    },
+    "keyframe:bBmdIt": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes bBmdIt{"
+            }
+          ],
+          "note": "The inline styled-components sheet declares @keyframes bBmdIt."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes bBmdIt{"
+            }
+          ],
+          "note": "Declared in the inline styled-components sheet."
+        }
+      ]
+    },
+    "keyframe:bUubUT": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes bUubUT{"
+            }
+          ],
+          "note": "The inline styled-components sheet declares @keyframes bUubUT."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes bUubUT{"
+            }
+          ],
+          "note": "Declared in the inline styled-components sheet."
+        }
+      ]
+    },
+    "keyframe:dIsRSD": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes dIsRSD{"
+            }
+          ],
+          "note": "The inline styled-components sheet declares @keyframes dIsRSD."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes dIsRSD{"
+            }
+          ],
+          "note": "Declared in the inline styled-components sheet."
+        }
+      ]
+    },
+    "keyframe:dlPEew": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes dlPEew{"
+            }
+          ],
+          "note": "The inline styled-components sheet declares @keyframes dlPEew."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes dlPEew{"
+            }
+          ],
+          "note": "Declared in the inline styled-components sheet."
+        }
+      ]
+    },
+    "keyframe:dqiwqi": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes dqiwqi{"
+            }
+          ],
+          "note": "The inline styled-components sheet declares @keyframes dqiwqi."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes dqiwqi{"
+            }
+          ],
+          "note": "Declared in the inline styled-components sheet."
+        }
+      ]
+    },
+    "keyframe:fNYYen": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes fNYYen{"
+            }
+          ],
+          "note": "The inline styled-components sheet declares @keyframes fNYYen."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes fNYYen{"
+            }
+          ],
+          "note": "Declared in the inline styled-components sheet."
+        }
+      ]
+    },
+    "keyframe:fbvaXF": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes fbvaXF{"
+            }
+          ],
+          "note": "The inline styled-components sheet declares @keyframes fbvaXF."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes fbvaXF{"
+            }
+          ],
+          "note": "Declared in the inline styled-components sheet."
+        }
+      ]
+    },
+    "keyframe:fiLEyh": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes fiLEyh{"
+            }
+          ],
+          "note": "The inline styled-components sheet declares @keyframes fiLEyh."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes fiLEyh{"
+            }
+          ],
+          "note": "Declared in the inline styled-components sheet."
+        }
+      ]
+    },
+    "keyframe:gfyCUb": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes gfyCUb{"
+            }
+          ],
+          "note": "The inline styled-components sheet declares @keyframes gfyCUb."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes gfyCUb{"
+            }
+          ],
+          "note": "Declared in the inline styled-components sheet."
+        }
+      ]
+    },
+    "keyframe:hHXtWy": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes hHXtWy{"
+            }
+          ],
+          "note": "The inline styled-components sheet declares @keyframes hHXtWy."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes hHXtWy{"
+            }
+          ],
+          "note": "Declared in the inline styled-components sheet."
+        }
+      ]
+    },
+    "keyframe:hXGgEF": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes hXGgEF{"
+            }
+          ],
+          "note": "The inline styled-components sheet declares @keyframes hXGgEF."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes hXGgEF{"
+            }
+          ],
+          "note": "Declared in the inline styled-components sheet."
+        }
+      ]
+    },
+    "keyframe:hokUxB": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes hokUxB{"
+            }
+          ],
+          "note": "The inline styled-components sheet declares @keyframes hokUxB."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes hokUxB{"
+            }
+          ],
+          "note": "Declared in the inline styled-components sheet."
+        }
+      ]
+    },
+    "keyframe:jFSPqV": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes jFSPqV{"
+            }
+          ],
+          "note": "The inline styled-components sheet declares @keyframes jFSPqV."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes jFSPqV{"
+            }
+          ],
+          "note": "Declared in the inline styled-components sheet."
+        }
+      ]
+    },
+    "keyframe:jKzFce": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes jKzFce{"
+            }
+          ],
+          "note": "The inline styled-components sheet declares @keyframes jKzFce."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes jKzFce{"
+            }
+          ],
+          "note": "Declared in the inline styled-components sheet."
+        }
+      ]
+    },
+    "keyframe:jbvbHN": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes jbvbHN{"
+            }
+          ],
+          "note": "The inline styled-components sheet declares @keyframes jbvbHN."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes jbvbHN{"
+            }
+          ],
+          "note": "Declared in the inline styled-components sheet."
+        }
+      ]
+    },
+    "keyframe:jgQpwH": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes jgQpwH{"
+            }
+          ],
+          "note": "The inline styled-components sheet declares @keyframes jgQpwH."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes jgQpwH{"
+            }
+          ],
+          "note": "Declared in the inline styled-components sheet."
+        }
+      ]
+    },
+    "keyframe:qNYqO": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes qNYqO{"
+            }
+          ],
+          "note": "The inline styled-components sheet declares @keyframes qNYqO."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "style[data-styled]",
+              "quote": "@keyframes qNYqO{"
+            }
+          ],
+          "note": "Declared in the inline styled-components sheet."
+        }
+      ]
+    },
+    "pattern:accordion": {
+      "status": "decided",
+      "answer": "absent",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "details > summary, [aria-expanded][aria-controls] outside nav/header",
+              "probe": {
+                "script": "/tmp/j1-linear-2023-04/probe.mts: Playwright loads page.html (+styles/0.css inlined, network blocked, JS off, 1440x900); counts details>summary and aria-expanded controls with aria-controls outside nav/header",
+                "output": "roles: {\"tablist\":0,\"tab\":0,\"details\":0,\"expandedOutsideNav\":0}"
+              },
+              "quote": "\"details\":0,\"expandedOutsideNav\":0"
+            }
+          ],
+          "note": "The page has no details/summary, and its only aria-expanded+aria-controls control is the Company button in the header nav."
+        },
+        {
+          "judge": "j2",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "details, [aria-expanded][aria-controls]",
+              "probe": {
+                "script": "/tmp/j2-linear-2023-04/markers.mjs: Playwright loads /tmp/j2-linear-2023-04/page.inlined.html (no network) and counts tab, accordion and parallax markers in the DOM",
+                "output": "scripts=application/json; tablist=0; tab=0; tabpanel=0; details=0; summary=0; ariaExpandedControlsOutsideNav=0; ariaExpandedControlsTotal=1; bgFixed=0; scrollTimelines=0; dataSpeed=0; dataParallax=0; sectionNavHrefs=#issues,#cycles,#roadmap,#workflows"
+              },
+              "quote": "details=0; summary=0; ariaExpandedControlsOutsideNav=0; ariaExpandedControlsTotal=1"
+            },
+            {
+              "file": "page.html",
+              "selector": "header nav button.bCLKjI",
+              "quote": "aria-expanded=\"false\" aria-controls=\"radix-:R19kkm:-content-company\""
+            }
+          ],
+          "note": "No details/summary, and the only aria-expanded control with aria-controls is the header Company menu, so there is no accordion outside the navigation."
+        }
+      ]
+    },
+    "pattern:carousel": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "div.jcLfeS (keyboard-shortcut pill row)",
+              "probe": {
+                "script": "/tmp/j1-linear-2023-04/probe.mts: Playwright loads page.html (+styles/0.css inlined, network blocked, JS off, 1440x900); lists elements with 3+ children whose scrollWidth exceeds clientWidth and counts children lying outside the track box",
+                "output": "track div.jcLfeS children=19 offTrackChildren=16 scrollWidth=3743 clientWidth=637 overflowX=auto snap=x mandatory top=2609 firstChildren=\"⌘KOpens command line / IAssign issue to me / AAssign issue to\""
+              },
+              "quote": "track div.jcLfeS children=19 offTrackChildren=16 scrollWidth=3743 clientWidth=637 overflowX=auto snap=x mandatory"
+            },
+            {
+              "file": "page.html",
+              "selector": ".jcLfeS",
+              "quote": "scroll-snap-type:x mandatory"
+            },
+            {
+              "file": "full.jpg",
+              "region": "y 2695-2740 px, x 415-840 px: a sideways row of shortcut pills ('⌘K Opens command line', 'I Assign issue to me', 'A ...') fading out and cut off at the right edge"
+            }
+          ],
+          "note": "The shortcut row is a scroll-snapping horizontal track: 16 of its 19 slides sit outside the visible 637 px box, which meets the probe criterion."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "div.jcLfeS",
+              "probe": {
+                "script": "/tmp/j2-linear-2023-04/probe.mjs overflow: Playwright loads /tmp/j2-linear-2023-04/page.inlined.html at 1440x900 (no network) and lists every element with 3+ children whose scrollWidth exceeds clientWidth with overflow-x auto/scroll/hidden/clip",
+                "output": "horizontally overflowing containers with 3+ children: 7\n{\"tag\":\"DIV\",\"cls\":\"sc-94a6fa15-0 jcLfeS\",\"overflowX\":\"auto\",\"clientWidth\":637,\"scrollWidth\":3743,\"children\":19,\"childLefts\":\"416,605,762,905,1076,1227,1374,1517\"}"
+              },
+              "quote": "{\"tag\":\"DIV\",\"cls\":\"sc-94a6fa15-0 jcLfeS\",\"overflowX\":\"auto\",\"clientWidth\":637,\"scrollWidth\":3743,\"children\":19"
+            },
+            {
+              "file": "page.html",
+              "selector": "div.jcLfeS",
+              "quote": "<div class=\"sc-94a6fa15-0 jcLfeS\"><button tabindex=\"-1\" data-active=\"false\""
+            },
+            {
+              "file": "page.html",
+              "selector": ".jcLfeS",
+              "quote": "scroll-snap-type:x mandatory"
+            }
+          ],
+          "note": "The keyboard-shortcut row is a scroll-snapping track of 19 buttons laid out sideways (child lefts 416, 605, 762...) overflowing a 637 px box to 3743 px, which meets the probe criterion for a carousel."
+        }
+      ]
+    },
+    "pattern:hover_lift": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": ".dUFAvj (Get started CTA), .jJOGbp (Sign up)",
+              "quote": ".dUFAvj:hover{color:inherit;text-shadow:0 3px 12px rgba(0,0,0,0.56);box-shadow:0px 1px 40px rgba(80,63,205,0.5);}"
+            },
+            {
+              "file": "page.html",
+              "selector": "main a.dUFAvj",
+              "probe": {
+                "script": "/tmp/j1-linear-2023-04/probe.mts: Playwright loads page.html (+styles/0.css inlined, network blocked, JS off, 1440x900); hovers the primary CTA and the card link and reads computed box-shadow/transform/top before and after",
+                "output": "primary CTA Get started [main a.dUFAvj:visible]\n  rest:  transform=none boxShadow=none transitionDuration=0.12s transitionProperty=border, background-color, color, box-shadow, opacity timing=ease top=453\n  hover: transform=none boxShadow=rgba(80, 63, 205, 0.5) 0px 1px 40px 0px transitionDuration=0.12s transitionProperty=border, background-color, color, box-shadow, opacity timing=ease top=453\ncard gSWBpk link [.gSWBpk .sc-65bed84c-0]\n  rest:  transform=matrix(1, 0, 0, 1, 0, 8.4) boxShadow=none transitionDuration=0.22s transitionProperty=opacity, transform, background timing=ease top=550\n  hover: transform=none boxShadow=none transitionDuration=0.22s transitionProperty=opacity, transform, background timing=ease top=542"
+              },
+              "quote": "hover: transform=none boxShadow=rgba(80, 63, 205, 0.5) 0px 1px 40px 0px"
+            }
+          ],
+          "note": "The Get started and Sign up buttons have no shadow at rest and a 40 px glow on hover, which is a larger shadow. A card's link also rises 8 px when the card is hovered."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "a.jJOGbp, a.dUFAvj",
+              "probe": {
+                "script": "/tmp/j2-linear-2023-04/probe.mjs hover: Playwright loads /tmp/j2-linear-2023-04/page.inlined.html (no network), reads computed transform and box-shadow of the visible element at rest and after page hover",
+                "output": "header CTA Sign up | rest transform=none boxShadow=none | hover transform=none boxShadow=rgba(80, 63, 205, 0.5) 0px 1px 40px 0px\nhero CTA Get started | rest transform=none boxShadow=none | hover transform=none boxShadow=rgba(80, 63, 205, 0.5) 0px 1px 40px 0px\n.gSWBpk child .sc-65bed84c-0 | rest transform=matrix(1, 0, 0, 1, 0, 8.4) boxShadow=none | hover transform=none boxShadow=none"
+              },
+              "quote": "header CTA Sign up | rest transform=none boxShadow=none | hover transform=none boxShadow=rgba(80, 63, 205, 0.5) 0px 1px 40px 0px"
+            },
+            {
+              "file": "page.html",
+              "selector": ".jJOGbp:hover",
+              "quote": ".jJOGbp:hover{color:inherit;text-shadow:0 3px 12px rgba(0,0,0,0.56);box-shadow:0px 1px 40px rgba(80,63,205,0.5);}"
+            }
+          ],
+          "note": "The primary CTA buttons have no box-shadow at rest and gain a 40 px glow shadow on hover (and the .gSWBpk card's link rises from translateY 8.4 px to none on hover)."
+        }
+      ]
+    },
+    "pattern:hover_transform": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": ".bCLKjI:hover svg (header Company button chevron)",
+              "quote": ".bCLKjI:hover svg,.bCLKjI[data-state=\"open\"] svg{-webkit-transform:rotate(180deg);-ms-transform:rotate(180deg);transform:rotate(180deg);}"
+            },
+            {
+              "file": "page.html",
+              "selector": "header button.bCLKjI svg",
+              "probe": {
+                "script": "/tmp/j1-linear-2023-04/probe.mts: Playwright loads page.html (+styles/0.css inlined, network blocked, JS off, 1440x900); hovers the header Company button and reads the chevron's computed transform",
+                "output": "header Company chevron [header button.bCLKjI svg]\n  rest:  transform=none boxShadow=none transitionDuration=0.25s transitionProperty=transform timing=ease top=18\n  hover: transform=matrix(-1, 0, 0, -1, 0, 0) boxShadow=none transitionDuration=0.25s transitionProperty=transform timing=ease top=18"
+              },
+              "quote": "hover: transform=matrix(-1, 0, 0, -1, 0, 0)"
+            }
+          ],
+          "note": "When the header Company button is hovered, its chevron rotates 180 degrees through a :hover transform rule, and the probe confirms the computed transform changes. The card link's translateY(30%) to none on hover is a second case."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "button.bCLKjI svg",
+              "probe": {
+                "script": "/tmp/j2-linear-2023-04/probe.mjs hover: Playwright loads /tmp/j2-linear-2023-04/page.inlined.html (no network), reads computed transform of the visible element at rest and after page hover",
+                "output": "Company nav button chevron svg | rest transform=none boxShadow=none | hover transform=matrix(-1, 0, 0, -1, 0, 0) boxShadow=none\n.gSWBpk child .sc-65bed84c-0 | rest transform=matrix(1, 0, 0, 1, 0, 8.4) boxShadow=none | hover transform=none boxShadow=none"
+              },
+              "quote": "Company nav button chevron svg | rest transform=none boxShadow=none | hover transform=matrix(-1, 0, 0, -1, 0, 0)"
+            },
+            {
+              "file": "page.html",
+              "selector": ".bCLKjI:hover svg",
+              "quote": ".bCLKjI:hover svg,.bCLKjI[data-state=\"open\"] svg{-webkit-transform:rotate(180deg)"
+            }
+          ],
+          "note": "Hovering the header Company button rotates its chevron 180 degrees (a non-identity transform on a present element), and the .gSWBpk card link translates on hover."
+        }
+      ]
+    },
+    "pattern:parallax": {
+      "status": "decided",
+      "answer": "absent",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "body * (computed transform per scroll step)",
+              "probe": {
+                "script": "/tmp/j1-linear-2023-04/probe.mts: Playwright loads page.html (+styles/0.css inlined, network blocked, JS off, 1440x900); scrolls to 0,700,1400,2100,2800 and compares every element's computed transform across steps",
+                "output": "scroll steps 0,700,1400,2100,2800: header top 0,0,0,0,0; elements whose transform changed across scroll steps: 0"
+              },
+              "quote": "elements whose transform changed across scroll steps: 0"
+            },
+            {
+              "file": "page.html",
+              "selector": "script",
+              "quote": "<script id=\"__NEXT_DATA__\" type=\"application/json\">"
+            }
+          ],
+          "note": "Scrolling changes no transform. The page has no background-attachment: fixed, no scroll timeline and no data-speed/data-parallax, and its only script is the JSON data block, so nothing moves on scroll."
+        },
+        {
+          "judge": "j2",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "body *",
+              "probe": {
+                "script": "/tmp/j2-linear-2023-04/markers.mjs: Playwright loads /tmp/j2-linear-2023-04/page.inlined.html (no network, JS on; the saved page has no site script), counts background-attachment fixed, animation-timeline, data-speed, data-parallax; then scrolls to 0,900,1800,2700 and compares document position and transform of every element larger than 200x100",
+                "output": "scripts=application/json; tablist=0; tab=0; tabpanel=0; details=0; summary=0; ariaExpandedControlsOutsideNav=0; ariaExpandedControlsTotal=1; bgFixed=0; scrollTimelines=0; dataSpeed=0; dataParallax=0; sectionNavHrefs=#issues,#cycles,#roadmap,#workflows\nchanged layer H1.sc-61e149bb-0 sc-4081ec30-9 hcHhwB eGLKHP position=static: docY 163,164,164,164 transform matrix(1, 0, 0, 1, 0, -0.9366) | none | none | none\nscroll steps 0,900,1800,2700: 124 large layers sampled, 1 changed document position or transform across steps"
+              },
+              "quote": "bgFixed=0; scrollTimelines=0; dataSpeed=0; dataParallax=0"
+            }
+          ],
+          "note": "No fixed backgrounds, scroll timelines or data-speed/data-parallax markers, and across four scroll steps the only change is the hero H1 finishing a sub-pixel load animation (a timer, not scroll), so there is no parallax."
+        }
+      ]
+    },
+    "pattern:tab_switching": {
+      "status": "decided",
+      "answer": "absent",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "[role=tablist], [role=tab]",
+              "probe": {
+                "script": "/tmp/j1-linear-2023-04/probe.mts: Playwright loads page.html (+styles/0.css inlined, network blocked, JS off, 1440x900); counts role=tablist and role=tab",
+                "output": "roles: {\"tablist\":0,\"tab\":0,\"details\":0,\"expandedOutsideNav\":0}"
+              },
+              "quote": "roles: {\"tablist\":0,\"tab\":0"
+            },
+            {
+              "file": "page.html",
+              "selector": "nav.fIvLzf (section sub-nav)",
+              "quote": "href=\"/web/20230411072050/https://linear.app/#issues\""
+            }
+          ],
+          "note": "The page has no tablist or tab roles. The pill sub-nav (Issues, Cycles, Roadmaps, Workflows) is anchor links that jump to page sections, not tabs that swap a panel."
+        },
+        {
+          "judge": "j2",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "[role=tablist], nav.fIvLzf",
+              "probe": {
+                "script": "/tmp/j2-linear-2023-04/markers.mjs: Playwright loads /tmp/j2-linear-2023-04/page.inlined.html (no network) and counts tab markers and lists the section-nav hrefs",
+                "output": "scripts=application/json; tablist=0; tab=0; tabpanel=0; details=0; summary=0; ariaExpandedControlsOutsideNav=0; ariaExpandedControlsTotal=1; bgFixed=0; scrollTimelines=0; dataSpeed=0; dataParallax=0; sectionNavHrefs=#issues,#cycles,#roadmap,#workflows"
+              },
+              "quote": "tablist=0; tab=0; tabpanel=0"
+            },
+            {
+              "file": "page.html",
+              "selector": "nav.fIvLzf a",
+              "quote": "href=\"/web/20230411072050/https://linear.app/#issues\""
+            }
+          ],
+          "note": "There is no role=tablist or role=tab, and the Issues/Cycles/Roadmaps/Workflows strip is a nav of in-page anchor links (#issues, #cycles...), not tabs that swap a panel."
+        }
+      ]
+    }
+  }
+}

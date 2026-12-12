@@ -1,0 +1,713 @@
+{
+  "host": "stripe.com",
+  "month": "2019-04",
+  "snapshotHash": "1d04be2d096a14aaef50adc20423d1615d864a61",
+  "rubricVersion": 2,
+  "cells": {
+    "icon-family-count": {
+      "status": "decided",
+      "answer": "5",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "5",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": ".globalNav .linkContainer svg (product icons, 48 grid)",
+              "quote": "<path fill=\"#87BBFD\" class=\"hover-fillLight\" d=\"M24 48C12.11 48 2.244 39.35.338 28H6.5V9H5.27C9.67 3.515 16.423 0 24 0c13.255 0 24 10.745 24 24S37.255 48 24 48z\"></path><path fill=\"#555ABF\" class=\"hover-fillDark\""
+            },
+            {
+              "file": "page.html",
+              "selector": ".globalNav .linkIcon svg (17 px dropdown icons)",
+              "quote": "<svg width=\"17\" height=\"17\"><path d=\"M2 15h13M2 11h13M2 7h13M2 3h13\" fill=\"none\" stroke=\"#6772e5\" class=\"hover-strokeDark\""
+            },
+            {
+              "file": "page.html",
+              "selector": "#api-method-selection ~ ul button svg (13x14 tab icons)",
+              "quote": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 13 14\"><path fill=\"#6772E5\""
+            },
+            {
+              "file": "page.html",
+              "selector": ".globalFooterNav .metaNav .rootLink svg (13 px footer icons)",
+              "quote": "<a class=\"rootLink item-country\"><svg width=\"13\" height=\"13\">"
+            },
+            {
+              "file": "styles/3.css",
+              "selector": ".common-Link--arrow:after",
+              "quote": ".common-Link--arrow:after{font:normal 16px StripeIcons;content:\"\\2192\";padding-left:5px}"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg (all inline svgs, rendered)",
+              "probe": {
+                "script": "/tmp/j1-stripe-2019-04/probe.mts and probe2.mts: Playwright, 1440x900, serves page.html with its own sheets styles/2,3,4,5.css (archive furniture and network blocked), reads each svg's rendered box/computed size and StripeIcons ::before/::after content",
+                "output": "svg#15 hash=02ed3fe14a0ef942 rendered=22.312843322753906x18.749481201171875 class= parent=linkContainer item-issuing\nsvg#19 hash=22ab6a640a0a9573 rendered=17.626327514648438x15.0770263671875 class= parent=linkTitle linkIcon\nsvg#29 hash=3e0226d2e849da37 rendered=66x66 class=heading-icon parent=[object SVGAnimatedString]\nsvg#31 hash=5e9587c3c9448497 rendered=13x14 class= parent=common-BodyText common-Link selected\nsvg#39 hash=58ef7b86c831e541 rendered=13x13 class= parent=rootLink item-country\nStripeIcons pseudo-elements: 15\n  common-BodyText common-Link common-Link--arrow::after content=\"→\" font=StripeIcons size=16px display=block"
+              },
+              "quote": "StripeIcons pseudo-elements: 15"
+            }
+          ],
+          "note": "Icon-sized candidates group into five families by format, grid and role: the 48-grid multicolour product icons (nav, rendered 22-48 px), the 17 px nav-dropdown icons, the 13x14 API-tab icons, the 13 px footer meta-nav icons, and the StripeIcons icon-font arrows; the 66 px heading icons, 130 px footer-card art, logos and the CSS-background flag sprite are not icon-format candidates under the rubric (counting the two stroked 17 px glyphs as a separate style would give 6)."
+        },
+        {
+          "judge": "j2",
+          "answer": "5",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg (all 41) and ::before/::after with StripeIcons",
+              "probe": {
+                "script": "/tmp/j2-stripe-2019-04/fills.mts: open the bundled page.html (styles/2,3,4.css inlined, archive sheets dropped, every network request aborted) in Chromium 1440x900; for each <svg> print computed CSS size, viewBox and the set of computed fills/strokes of its shapes",
+                "output": "svg#15 css-size=22pxx22px viewBox=0 0 48 48 fills=[rgb(135, 187, 253)@1 rgb(255, 255, 255)@1 rgb(85, 90, 191)@1] strokes=[]\nsvg#9 css-size=48pxx48px viewBox=0 0 48 48 fills=[rgb(135, 187, 253)@1 rgb(85, 90, 191)@1 rgb(255, 255, 255)@1] strokes=[]\nsvg#19 css-size=17pxx17px viewBox=none fills=[] strokes=[rgb(103, 114, 229)]\nsvg#21 css-size=17pxx17px viewBox=none fills=[rgb(103, 114, 229)@1] strokes=[]\nsvg#17 css-size=17pxx17px viewBox=none fills=[rgb(135, 187, 253)@1 rgb(103, 114, 229)@1] strokes=[]\nsvg#32 css-size=13pxx14px viewBox=0 0 13 14 fills=[rgb(103, 114, 229)@1] strokes=[]\nsvg#39 css-size=13pxx13px viewBox=none fills=[rgb(103, 114, 229)@1] strokes=[]\nsvg#29 css-size=66pxx66px viewBox=none fills=[rgb(185, 244, 188)@1 rgb(110, 214, 154)@1 rgb(27, 185, 120)@1] strokes=[]\nsvg#37 css-size=130pxx130px viewBox=0 0 130 130 fills=[rgb(190, 176, 244)@1 rgb(255, 255, 255)@1 rgb(115, 86, 182)@1] strokes=[]"
+              },
+              "quote": "svg#39 css-size=13pxx13px viewBox=none fills=[rgb(103, 114, 229)@1] strokes=[]"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg (nav link icons)",
+              "quote": "<svg width=\"17\" height=\"17\"><path d=\"M2 15h13M2 11h13M2 7h13M2 3h13\" fill=\"none\" stroke=\"#6772e5\""
+            },
+            {
+              "file": "page.html",
+              "selector": "button svg (API method tabs)",
+              "quote": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 13 14\"><path fill=\"#6772E5\""
+            },
+            {
+              "file": "styles/3.css",
+              "selector": ".common-Link--arrow:after",
+              "quote": ".common-Link--arrow:after{font:normal 16px StripeIcons;content:\"\\2192\";padding-left:5px}"
+            }
+          ],
+          "note": "Icon-sized candidates group into five families by format, grid and role: 48-grid multicolour product icons (nav, 22/26/48 px), 17 px nav-link icons (one set, mixed outline/filled/two-tone), 13x14 filled API-tab icons, 13x13 filled footer locale icons, and the StripeIcons arrow font; the 66 px heading icons and 130 px footer-card art exceed 48 px, and the header wordmark, customer logos, language logos and app illustrations are logos or illustrations."
+        }
+      ]
+    },
+    "icon-format": {
+      "status": "decided",
+      "answer": "icon-font,svg",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "icon-font,svg",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": ".globalNav .linkIcon svg",
+              "quote": "<svg width=\"17\" height=\"17\"><path d=\"M2 15h13M2 11h13M2 7h13M2 3h13\" fill=\"none\" stroke=\"#6772e5\" class=\"hover-strokeDark\""
+            },
+            {
+              "file": "styles/3.css",
+              "selector": ".common-Link--arrow:after",
+              "quote": ".common-Link--arrow:after{font:normal 16px StripeIcons;content:\"\\2192\";padding-left:5px}"
+            },
+            {
+              "file": "page.html",
+              "selector": "a.common-Link--arrow",
+              "quote": "<a class=\"common-BodyText common-Link common-Link--arrow\" href=\"/web/20190415063650/https://stripe.com/en-US/customers\">"
+            },
+            {
+              "file": "page.html",
+              "selector": "a.common-Link--arrow::after",
+              "probe": {
+                "script": "/tmp/j1-stripe-2019-04/probe.mts: Playwright on page.html with styles/2,3,4,5.css, lists every ::before/::after whose computed font-family is StripeIcons",
+                "output": "StripeIcons pseudo-elements: 15\n  common-BodyText common-Link common-Link--arrow::after content=\"→\" font=StripeIcons size=16px display=block"
+              },
+              "quote": "common-BodyText common-Link common-Link--arrow::after content=\"→\" font=StripeIcons size=16px"
+            },
+            {
+              "file": "hero.png",
+              "region": "top 70 px, right side: the arrow after 'Sign in' in the nav",
+              "selector": ".globalNav .item-dashboard>span:after"
+            }
+          ],
+          "note": "Inline <svg> icons of 13-48 px are present, and the StripeIcons icon font draws arrow glyphs through ::after content on elements present in page.html; the only <img> elements are logos and illustrations, so no raster icons."
+        },
+        {
+          "judge": "j2",
+          "answer": "icon-font,svg",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg (nav link icons)",
+              "quote": "<svg width=\"17\" height=\"17\"><path d=\"M2 15h13M2 11h13M2 7h13M2 3h13\" fill=\"none\" stroke=\"#6772e5\""
+            },
+            {
+              "file": "page.html",
+              "selector": "::after drawn with StripeIcons",
+              "probe": {
+                "script": "/tmp/j2-stripe-2019-04/probe.mts font: open the bundled page.html (styles/2,3,4.css inlined, network aborted) in Chromium; for every element read getComputedStyle(el,'::before'/'::after') and print those whose font-family is StripeIcons with content and font-size",
+                "output": "span. ::after content=\"➞\" font-family=StripeIcons font-size=16px display=inline elDisplay=block\na.mobileSignIn ::after content=\"➜\" font-family=StripeIcons font-size=16px display=inline elDisplay=block\na.common-BodyText common-Link common-Link--arrow ::after content=\"→\" font-family=StripeIcons font-size=16px display=inline elDisplay=block\nstrong. ::after content=\"→\" font-family=StripeIcons font-size=16px display=inline elDisplay=block"
+              },
+              "quote": "a.common-BodyText common-Link common-Link--arrow ::after content=\"→\" font-family=StripeIcons font-size=16px display=inline elDisplay=block"
+            },
+            {
+              "file": "styles/2.css",
+              "selector": "#programming-languages img",
+              "quote": "#programming-languages img{position:absolute;left:50%;top:50%;margin:-12px 0 0 -12px;"
+            }
+          ],
+          "note": "Inline SVG icons (17 px nav icons, 13 px tab and footer icons, 22-48 px product icons) and StripeIcons glyphs drawn through ::after content are present; the only small <img> elements are programming-language logos, customer logos, app illustrations and hidden 1x1 tracking pixels, none of which are icons, so there is no raster format."
+        }
+      ]
+    },
+    "icon-size:38a6b26bcee74b7b": {
+      "status": "decided",
+      "answer": "16",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "undecidable",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg",
+              "probe": {
+                "script": "/tmp/j1-stripe-2019-04/find.mts: runs svgGeometryHash and firstPathKey (packages/core/src/util/svghash.ts) over every <svg>...</svg> in page.html",
+                "output": "hash 38a6b26bcee74b7b: 0 of 41 inline svgs match\nhash 02ed3fe14a0ef942: 2 of 41 inline svgs match (svg indexes 7,15, firstPathKey a94565b3ea708051)"
+              },
+              "quote": "hash 38a6b26bcee74b7b: 0 of 41 inline svgs match"
+            }
+          ],
+          "note": "No inline SVG in page.html (nor the CSS data-URI SVGs) has geometry hash 38a6b26bcee74b7b, and the cell gives no firstPath, so its family and size can't be identified from the evidence (it may be an animated heading icon caught at another frame, but that can't be verified)."
+        },
+        {
+          "judge": "j2",
+          "answer": "16",
+          "evidence": [
+            {
+              "file": "styles/3.css",
+              "selector": ".globalNav .item-dashboard>span:after",
+              "probe": {
+                "script": "/tmp/j2-stripe-2019-04/fonthash.mts: read styles/3.css, for every rule using StripeIcons with a content escape print the selector, code point, font-size and sha1(font:stripeicons:<glyph>) first 16 hex (the icon-font glyph key; an icon-font glyph has no SVG geometry)",
+                "output": ".common-ProductLockupBack:before content=U+279D font-size=48px glyph-key=font:stripeicons:➝ hash=2bc4dfff36ee037d\n.common-Link--arrow:after content=U+2192 font-size=16px glyph-key=font:stripeicons:→ hash=65a1200ab9761a68\n.globalNav .item-dashboard>span:after content=U+279E font-size=16px glyph-key=font:stripeicons:➞ hash=38a6b26bcee74b7b\n.globalNav .mobileSignIn:after content=U+279C font-size=16px glyph-key=font:stripeicons:➜ hash=c1d466ffbe381041\n.productNav a.external:after content=U+279C font-size=14px glyph-key=font:stripeicons:➜ hash=c1d466ffbe381041\n.globalFooterNav .countryList h4 a:after content=U+2192 font-size=16px glyph-key=font:stripeicons:→ hash=65a1200ab9761a68\n.globalFooterNav .globalLink strong:after content=U+2192 font-size=16px glyph-key=font:stripeicons:→ hash=65a1200ab9761a68"
+              },
+              "quote": ".globalNav .item-dashboard>span:after content=U+279E font-size=16px glyph-key=font:stripeicons:➞ hash=38a6b26bcee74b7b"
+            },
+            {
+              "file": "styles/3.css",
+              "selector": ".globalNav .item-dashboard>span:after",
+              "quote": ".globalNav .item-dashboard>span:after{font:normal 16px StripeIcons;content:\"\\279E\";padding-left:6px}"
+            },
+            {
+              "file": "page.html",
+              "selector": "::after drawn with StripeIcons",
+              "probe": {
+                "script": "/tmp/j2-stripe-2019-04/probe.mts font: open the bundled page.html (styles/2,3,4.css inlined, network aborted) in Chromium; list every ::before/::after whose computed font-family is StripeIcons with its computed font-size",
+                "output": "span. ::after content=\"➞\" font-family=StripeIcons font-size=16px display=inline elDisplay=block\na.mobileSignIn ::after content=\"➜\" font-family=StripeIcons font-size=16px display=inline elDisplay=block\na. ::after content=\"➢\" font-family=StripeIcons font-size=16px display=inline elDisplay=block\na.announcement ::after content=\"➢\" font-family=StripeIcons font-size=16px display=block elDisplay=inline-flex\na.common-BodyText common-Link common-Link--arrow ::after content=\"→\" font-family=StripeIcons font-size=16px display=inline elDisplay=block\nh2.common-UppercaseText common-Link--arrow ::after content=\"➜\" font-family=StripeIcons font-size=16px display=inline elDisplay=block\nstrong. ::after content=\"→\" font-family=StripeIcons font-size=16px display=inline elDisplay=block"
+              },
+              "quote": "span. ::after content=\"➞\" font-family=StripeIcons font-size=16px display=inline elDisplay=block"
+            },
+            {
+              "file": "hero.png",
+              "region": "top 70 px, right side: the arrow after 'Sign in' in the header nav at about x 1210",
+              "quote": ""
+            }
+          ],
+          "note": "The hash is the StripeIcons glyph U+279E (the Sign in arrow); every StripeIcons glyph actually drawn on the page computes to font-size 16px (the 14px and 48px rules match no element present), so the family renders at 16 px."
+        },
+        {
+          "judge": "j3",
+          "answer": "16",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg / img / font glyph search by hash",
+              "probe": {
+                "script": "/tmp/j3-stripe-1904/find4.ts (run with tsx from packages/core): no inline <svg> in page.html hashes to 38a6b26bcee74b7b under svgGeometryHash or firstPathKey, and no img/poster URL does; brute-forces sha16(`font:${family}:${code}`) (the extractor's icon-font glyph hash in src/extract/icons.ts) over every font-family named in page.html + styles/*.css and every CSS content code plus the PUA range, and prints matches.",
+                "output": "HIT \"stripeicons\" \"➞\" 279e\nfams 40 codes 6526 hit true"
+              },
+              "quote": "HIT \"stripeicons\" \"➞\" 279e"
+            },
+            {
+              "file": "styles/3.css",
+              "selector": ".globalNav .item-dashboard>span:after",
+              "quote": ".globalNav .item-dashboard>span:after{font:normal 16px StripeIcons;content:\"\\279E\";padding-left:6px}"
+            },
+            {
+              "file": "page.html",
+              "selector": "a.rootLink.item-dashboard",
+              "quote": "class=\"rootLink item-dashboard colorize\""
+            },
+            {
+              "file": "page.html",
+              "selector": "every element ::before/::after drawn in StripeIcons",
+              "probe": {
+                "script": "/tmp/j3-stripe-1904/probe.mts: bundleSnapshot(page.html, styles/index.json) inlines the saved sheets; Playwright chromium 1440x900, JS off, all network aborted; page.setContent(html); for every element and ::before/::after, if getComputedStyle(el, pseudo).fontFamily matches /stripeicons/i and content is set, print tag.class, pseudo, code points, computed font-size, display; then tally font sizes.",
+                "output": "span ::after code=U+279E font-size=16px display=inline parentVisible=true\na.mobileSignIn ::after code=U+279C font-size=16px display=inline parentVisible=false\na ::after code=U+27A2 font-size=16px display=inline parentVisible=true\na ::after code=U+27A2 font-size=16px display=inline parentVisible=true\na ::after code=U+27A2 font-size=16px display=inline parentVisible=true\na.announcement ::after code=U+27A2 font-size=16px display=block parentVisible=true\na.common-BodyText.common-Link.common-Link--arrow ::after code=U+2192 font-size=16px display=inline parentVisible=true\na.common-BodyText.common-Link.common-Link--arrow ::after code=U+2192 font-size=16px display=inline parentVisible=true\na.common-BodyText.common-Link.common-Link--arrow ::after code=U+2192 font-size=16px display=inline parentVisible=true\na.common-BodyText.common-Link.common-Link--arrow ::after code=U+2192 font-size=16px display=inline parentVisible=true\nh2.common-UppercaseText.common-Link--arrow ::after code=U+279C font-size=16px display=inline parentVisible=true\nh2.common-UppercaseText.common-Link--arrow ::after code=U+279C font-size=16px display=inline parentVisible=true\na ::after code=U+2192 font-size=16px display=inline parentVisible=true\na ::after code=U+2192 font-size=16px display=inline parentVisible=true\nstrong ::after code=U+2192 font-size=16px display=inline parentVisible=true\nStripeIcons pseudo glyphs: 15 font-size tally: {\"16px\":15}"
+              },
+              "quote": "StripeIcons pseudo glyphs: 15 font-size tally: {\"16px\":15}"
+            }
+          ],
+          "note": "The hash belongs to the StripeIcons font glyph U+279E on the nav's dashboard link, not to an SVG. The probe found 15 StripeIcons glyphs on the rendered page and every one, the target included, has a computed font-size of 16px, which matches the 16px in the CSS rule."
+        }
+      ]
+    },
+    "icon-style:02ed3fe14a0ef942": {
+      "status": "decided",
+      "answer": "multicolour",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "multicolour",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "a.linkContainer.item-issuing svg",
+              "quote": "<circle class=\"hover-fillLight\" fill=\"#87BBFD\" cx=\"24\" cy=\"24\" r=\"24\"></circle><path fill=\"#FFF\" d=\"M38.27 8H20a4 4 0 0 0-4 4v3H4.59"
+            },
+            {
+              "file": "page.html",
+              "selector": "a.linkContainer.item-issuing svg path.hover-fillDark",
+              "quote": "<path class=\"hover-fillDark\" fill=\"#555ABF\" d=\"M46.25 15H16v7h31.91"
+            },
+            {
+              "file": "page.html",
+              "selector": "a.linkContainer.item-payments svg",
+              "quote": "<path fill=\"#87BBFD\" class=\"hover-fillLight\" d=\"M24 48C12.11 48 2.244 39.35.338 28H6.5V9H5.27C9.67 3.515 16.423 0 24 0c13.255 0 24 10.745 24 24S37.255 48 24 48z\"></path><path fill=\"#555ABF\" class=\"hover-fillDark\""
+            },
+            {
+              "file": "styles/3.css",
+              "selector": ".globalNav .linkContainer:hover .hover-fillLight",
+              "quote": ".globalNav .linkContainer:focus .hover-fillLight,.globalNav .linkContainer:hover .hover-fillLight{fill:#8898aa}"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg",
+              "probe": {
+                "script": "/tmp/j1-stripe-2019-04/find.mts: svgGeometryHash/firstPathKey over every <svg> in page.html",
+                "output": "hash 02ed3fe14a0ef942: 2 of 41 inline svgs match (svg indexes 7,15, firstPathKey a94565b3ea708051)"
+              },
+              "quote": "hash 02ed3fe14a0ef942: 2 of 41 inline svgs match"
+            }
+          ],
+          "note": "The glyph is the Issuing icon in the 48-grid nav product-icon family. At rest every glyph in that family is filled in three colours (a light tint, a dark shade and white, e.g. #87BBFD, #555ABF, #FFF), with 3 shapes each and a different hue per product; the CSS only greys them on hover, so by the rubric's three-or-more-colours rule the family is multicolour, not illustrative."
+        },
+        {
+          "judge": "j2",
+          "answer": "multicolour",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "a.linkContainer.item-issuing svg",
+              "quote": "<svg viewBox=\"0 0 48 48\"><g fill=\"none\"><circle class=\"hover-fillLight\" fill=\"#87BBFD\" cx=\"24\" cy=\"24\" r=\"24\"></circle><path fill=\"#FFF\""
+            },
+            {
+              "file": "page.html",
+              "selector": "a.linkContainer.item-issuing svg path.hover-fillDark",
+              "quote": "<path class=\"hover-fillDark\" fill=\"#555ABF\" d=\"M46.25 15H16v7h31.91c-.2-2.4-.75-4.76-1.66-7z\"></path>"
+            },
+            {
+              "file": "page.html",
+              "selector": "svg in .globalNav product links",
+              "probe": {
+                "script": "/tmp/j2-stripe-2019-04/probe.mts svgs + fills.mts: hash each rendered <svg> outerHTML with svgGeometryHash and print its context; print computed fills of each svg's shapes at rest",
+                "output": "svg#15 hash=02ed3fe14a0ef942 box=22.3x18.7 display=block ctx=A.linkContainer item-issuing\nsvg#9 css-size=48pxx48px viewBox=0 0 48 48 fills=[rgb(135, 187, 253)@1 rgb(85, 90, 191)@1 rgb(255, 255, 255)@1] strokes=[]\nsvg#10 css-size=48pxx48px viewBox=0 0 48 48 fills=[rgb(116, 228, 162)@1 rgb(255, 255, 255)@1 rgb(21, 149, 112)@1] strokes=[]\nsvg#13 css-size=22pxx22px viewBox=0 0 48 48 fills=[rgb(252, 214, 105)@1 rgb(206, 124, 58)@1 rgb(255, 255, 255)@1] strokes=[]\nsvg#15 css-size=22pxx22px viewBox=0 0 48 48 fills=[rgb(135, 187, 253)@1 rgb(255, 255, 255)@1 rgb(85, 90, 191)@1] strokes=[]"
+              },
+              "quote": "svg#15 css-size=22pxx22px viewBox=0 0 48 48 fills=[rgb(135, 187, 253)@1 rgb(255, 255, 255)@1 rgb(85, 90, 191)@1] strokes=[]"
+            }
+          ],
+          "note": "The glyph is the Issuing icon in the 48-grid product-icon family; every member is filled with three colours at rest (a light tint, a dark tint and white, and the tints change per product) with no strokes and only three shapes, which the rubric calls multicolour, not illustrative."
+        }
+      ]
+    },
+    "keyframe:blink": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/12.css",
+              "selector": "@keyframes blink",
+              "quote": "@keyframes blink {"
+            }
+          ],
+          "note": "styles/12.css (the CodeMirror sheet among the saved styles, not archive furniture) declares @keyframes blink."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/12.css",
+              "selector": "@keyframes blink",
+              "quote": "@keyframes blink {"
+            }
+          ],
+          "note": "styles/12.css (the CodeMirror sheet saved with the snapshot from the embedded RunKit frame, not an archive _static sheet) declares @keyframes blink."
+        }
+      ]
+    },
+    "keyframe:fa-spin": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/10.css",
+              "selector": "@keyframes fa-spin",
+              "quote": "@keyframes fa-spin{0%{-webkit-transform:rotate(0deg);transform:rotate(0deg)"
+            }
+          ],
+          "note": "The saved font-awesome sheet styles/10.css declares @keyframes fa-spin."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/10.css",
+              "selector": "@keyframes fa-spin",
+              "quote": "@keyframes fa-spin{0%{-webkit-transform:rotate(0deg);transform:rotate(0deg)"
+            }
+          ],
+          "note": "styles/10.css (Font Awesome, saved with the snapshot from the RunKit embed) declares @keyframes fa-spin."
+        }
+      ]
+    },
+    "keyframe:progress-bar-stripes": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/11.css",
+              "selector": "@keyframes progress-bar-stripes",
+              "quote": "@keyframes progress-bar-stripes{from{background-position:1rem 0"
+            }
+          ],
+          "note": "The saved bootstrap sheet styles/11.css declares @keyframes progress-bar-stripes."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/11.css",
+              "selector": "@keyframes progress-bar-stripes",
+              "quote": "@keyframes progress-bar-stripes{from{background-position:1rem 0}"
+            }
+          ],
+          "note": "styles/11.css (Bootstrap, saved with the snapshot from the RunKit embed) declares @keyframes progress-bar-stripes."
+        }
+      ]
+    },
+    "keyframe:spinner-border": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/11.css",
+              "selector": "@keyframes spinner-border",
+              "quote": "@keyframes spinner-border{to{-webkit-transform:rotate(360deg);transform:rotate(360deg)"
+            }
+          ],
+          "note": "styles/11.css declares @keyframes spinner-border."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/11.css",
+              "selector": "@keyframes spinner-border",
+              "quote": "@keyframes spinner-border{to{-webkit-transform:rotate(360deg)"
+            }
+          ],
+          "note": "styles/11.css declares @keyframes spinner-border."
+        }
+      ]
+    },
+    "keyframe:spinner-grow": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/11.css",
+              "selector": "@keyframes spinner-grow",
+              "quote": "@keyframes spinner-grow{0%{-webkit-transform:scale(0);transform:scale(0)"
+            }
+          ],
+          "note": "styles/11.css declares @keyframes spinner-grow."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/11.css",
+              "selector": "@keyframes spinner-grow",
+              "quote": "@keyframes spinner-grow{0%{-webkit-transform:scale(0)"
+            }
+          ],
+          "note": "styles/11.css declares @keyframes spinner-grow."
+        }
+      ]
+    },
+    "pattern:hover_transform": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/3.css",
+              "selector": ".common-Button:hover",
+              "quote": ".common-Button:focus,.common-Button:hover{color:#7795f8;-webkit-transform:translateY(-1px);transform:translateY(-1px)"
+            },
+            {
+              "file": "page.html",
+              "selector": "a.common-Button",
+              "quote": "class=\"common-Button\" data-analytics-action=\"create_account\" data-analytics-source=\"header_cta\""
+            },
+            {
+              "file": "page.html",
+              "selector": "a.common-Button",
+              "probe": {
+                "script": "/tmp/j1-stripe-2019-04/probe.mts: Playwright on page.html with styles/2,3,4,5.css, hovers the first a.common-Button and reads computed transform before and after",
+                "output": "hover a.common-Button: before Start Now transform=none shadow=rgba(50, 50, 93, 0.11) 0px 4px 6px 0px, rgba(0, 0, 0, 0.08) 0px 1px 3px 0px; after transform=matrix(1, 0, 0, 1, 0, -1) shadow=rgba(50, 50, 93, 0.1) 0px 7px 14px 0px, rgba(0, 0, 0, 0.08) 0px 3px 6px 0px"
+              },
+              "quote": "after transform=matrix(1, 0, 0, 1, 0, -1)"
+            }
+          ],
+          "note": "A :hover rule sets translateY(-1px) on .common-Button, which matches the header CTAs in page.html, and the hover probe shows the computed transform changing from none to a 1 px upward translate."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/3.css",
+              "selector": "a.globalFooterCard:hover",
+              "quote": "a.globalFooterCard:hover,div.globalFooterCard:hover{color:#32325d!important;-webkit-transform:translateY(-2px);transform:translateY(-2px)}"
+            },
+            {
+              "file": "page.html",
+              "selector": "a.globalFooterCard",
+              "quote": "class=\"common-Link globalFooterCard card-sigma\""
+            },
+            {
+              "file": "page.html",
+              "selector": "a.globalFooterCard, .common-Button",
+              "probe": {
+                "script": "/tmp/j2-stripe-2019-04/probe.mts hover: open the bundled page.html (styles inlined, network aborted) in Chromium; for the first two visible .common-Button and a.globalFooterCard read computed transform, hover, wait 800 ms, read again",
+                "output": "hover .common-Button: transform before=none after=matrix(1, 0, 0, 1, 0, -1)\nhover .common-Button: transform before=none after=matrix(1, 0, 0, 1, 0, -1)\nhover a.globalFooterCard: transform before=none after=matrix(1, 0, 0, 1, 0, -2)\nhover a.globalFooterCard: transform before=none after=matrix(1, 0, 0, 1, 0, -2)"
+              },
+              "quote": "hover a.globalFooterCard: transform before=none after=matrix(1, 0, 0, 1, 0, -2)"
+            }
+          ],
+          "note": "A :hover rule translates the footer cards (and buttons) upward, both cards are in page.html, and a probe hover changes the computed transform from none to a -2px translate."
+        }
+      ]
+    },
+    "pattern:parallax": {
+      "status": "decided",
+      "answer": "absent",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "body *",
+              "probe": {
+                "script": "/tmp/j1-stripe-2019-04/probe2.mts: Playwright on page.html with styles/2,3,4,5.css, scrolls 0..3600 in 450 px steps comparing every element's computed transform with the top-of-page state, then samples twice 1000 ms apart at a fixed scroll",
+                "output": "transform changed across scroll steps: 0 elements \ntimer check at fixed scroll: 0 elements changed in 1000 ms"
+              },
+              "quote": "transform changed across scroll steps: 0 elements"
+            }
+          ],
+          "note": "No element's transform changes with scroll in the probe, and page.html and the site sheets have no background-attachment: fixed, scroll timeline, data-speed or data-parallax (the only document-position shifts the probe saw were display:none mobile-menu nodes reporting a zero box)."
+        },
+        {
+          "judge": "j2",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "body *",
+              "probe": {
+                "script": "/tmp/j2-stripe-2019-04/probe.mts scroll: open the bundled page.html in Chromium 1440x900; snapshot computed opacity/visibility/transform of every body element, scroll 0..scrollHeight in 600 px steps (250 ms each) and diff; then diff two snapshots 500 ms apart at a fixed scroll; count elements with background-attachment fixed",
+                "output": "scroll 0..3607 step 600: hidden-to-visible changes=0, computed transform changes across steps=0, changes at a fixed scroll over 500ms=0\nelements with background-attachment fixed: 0"
+              },
+              "quote": "computed transform changes across steps=0"
+            },
+            {
+              "file": "page.html",
+              "selector": "body *",
+              "probe": {
+                "script": "/tmp/j2-stripe-2019-04/probe.mts scroll (same run)",
+                "output": "elements with background-attachment fixed: 0"
+              },
+              "quote": "elements with background-attachment fixed: 0"
+            }
+          ],
+          "note": "No element's transform changes across scroll steps, no element has a fixed background, and page.html carries no data-speed/data-parallax or scroll timeline."
+        }
+      ]
+    },
+    "pattern:scroll_reveal": {
+      "status": "decided",
+      "answer": "absent",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "body *",
+              "probe": {
+                "script": "/tmp/j1-stripe-2019-04/probe.mts: Playwright on page.html with styles/2,3,4,5.css, scrolls the whole page in 450 px steps and counts elements going from opacity<0.1 or visibility:hidden to visible",
+                "output": "scroll 0..3607 step 450: hidden-to-visible changes 0, transform/document-position changes 816"
+              },
+              "quote": "hidden-to-visible changes 0"
+            }
+          ],
+          "note": "The scroll probe shows no hidden-to-visible changes, and page.html carries none of the reveal markers (data-aos, wow, data-sr, data-scroll, in-view, animation-timeline)."
+        },
+        {
+          "judge": "j2",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "body *",
+              "probe": {
+                "script": "/tmp/j2-stripe-2019-04/probe.mts scroll: open the bundled page.html in Chromium 1440x900; snapshot computed opacity/visibility/transform of every body element, scroll 0..scrollHeight in 600 px steps (250 ms each) and count elements that go from opacity<0.1 or hidden to visible",
+                "output": "scroll 0..3607 step 600: hidden-to-visible changes=0, computed transform changes across steps=0, changes at a fixed scroll over 500ms=0"
+              },
+              "quote": "hidden-to-visible changes=0"
+            }
+          ],
+          "note": "A full probe scroll shows no hidden-to-visible changes, and page.html has no data-aos, wow, data-sr, data-scroll, in-view markers or view() timelines."
+        }
+      ]
+    },
+    "pattern:sticky_header": {
+      "status": "decided",
+      "answer": "absent",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "header.globalNav",
+              "quote": "<header class=\"globalNav noDropdownTransition initialized\">"
+            },
+            {
+              "file": "styles/3.css",
+              "selector": ".globalNav",
+              "quote": ".globalNav{font-family:Camphor,Open Sans,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;position:absolute;left:0;top:10px"
+            },
+            {
+              "file": "page.html",
+              "selector": "header.globalNav",
+              "probe": {
+                "script": "/tmp/j1-stripe-2019-04/probe.mts: Playwright 1440x900 on page.html with styles/2,3,4,5.css, scrolls to 0/900/1350/1800/2700 and reads header.globalNav viewport top and computed position",
+                "output": "header.globalNav scrollY:viewportTop(position) 0:10 (absolute), 900:-890 (absolute), 1350:-1340 (absolute), 1800:-1790 (absolute), 2700:-2690 (absolute)"
+              },
+              "quote": "900:-890 (absolute), 1350:-1340 (absolute), 1800:-1790 (absolute)"
+            }
+          ],
+          "note": "The header is position:absolute with no sticky or fixed rule, and the scroll probe shows it leaving the viewport (top 10, then -890, -1340, -1790)."
+        },
+        {
+          "judge": "j2",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "header.globalNav",
+              "probe": {
+                "script": "/tmp/j2-stripe-2019-04/probe.mts header: open the bundled page.html (styles inlined, network aborted) in Chromium 1440x900; scroll to 0, 450, 1350, 1800, 2700 and print header.globalNav getBoundingClientRect().top and computed position",
+                "output": "header.globalNav scrollY=0 top=10 position=absolute\nheader.globalNav scrollY=450 top=-440 position=absolute\nheader.globalNav scrollY=1350 top=-1340 position=absolute\nheader.globalNav scrollY=1800 top=-1790 position=absolute\nheader.globalNav scrollY=2700 top=-2690 position=absolute"
+              },
+              "quote": "header.globalNav scrollY=1800 top=-1790 position=absolute"
+            },
+            {
+              "file": "styles/3.css",
+              "selector": ".globalNav",
+              "quote": ".globalNav{font-family:Camphor,Open Sans,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;position:absolute;left:0;top:10px;right:0;z-index:500;height:50px;"
+            },
+            {
+              "file": "page.html",
+              "selector": "header.globalNav",
+              "quote": "<header class=\"globalNav noDropdownTransition initialized\">"
+            }
+          ],
+          "note": "The header is position:absolute with no later sticky/fixed rule, and past 1.5 viewports it scrolls off with the page (top -1340, -1790, -2690)."
+        }
+      ]
+    },
+    "pattern:video_background": {
+      "status": "decided",
+      "answer": "absent",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "video",
+              "probe": {
+                "script": "/tmp/j1-stripe-2019-04/probe.mts: Playwright on page.html with styles/2,3,4,5.css, counts <video> elements",
+                "output": "video elements: 0"
+              },
+              "quote": "video elements: 0"
+            },
+            {
+              "file": "hero.png",
+              "region": "full first viewport, 1440x900: gradient band, headline, buttons and static device mockups (Slack, DigitalOcean, Handy, Asana), no video",
+              "selector": "body"
+            }
+          ],
+          "note": "page.html has no <video> element, and the hero screenshot shows only a static gradient and device-mockup illustrations."
+        },
+        {
+          "judge": "j2",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "video",
+              "probe": {
+                "script": "/tmp/j2-stripe-2019-04/probe.mts header: open the bundled page.html in Chromium and count document.querySelectorAll('video')",
+                "output": "video elements: 0"
+              },
+              "quote": "video elements: 0"
+            },
+            {
+              "file": "hero.png",
+              "region": "full first viewport 1440x900: static gradient bands with illustrated device mock-ups (Slack, DigitalOcean, Handy, Asana) on the right; no video",
+              "quote": ""
+            }
+          ],
+          "note": "page.html contains no <video> element, and the first screen is a static gradient with device illustrations."
+        }
+      ]
+    }
+  }
+}

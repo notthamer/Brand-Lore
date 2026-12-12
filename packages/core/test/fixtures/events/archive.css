@@ -1,0 +1,2 @@
+@font-face { font-family: 'Iconochive-Regular'; src: url('../fonts/iconochive.woff?v=1') format('woff'); }
+.iconochive-logo:before { content: "\21b6"; }

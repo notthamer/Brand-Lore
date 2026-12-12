@@ -1,0 +1,3204 @@
+{
+  "title": "brand-history.json v0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "brand-history-v0"
+    },
+    "generatedAt": {
+      "type": "string"
+    },
+    "inputsHash": {
+      "type": "string"
+    },
+    "coreVersion": {
+      "type": "string"
+    },
+    "rendererRevision": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provider": {
+      "type": "string"
+    },
+    "host": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string"
+    },
+    "detectedAt": {
+      "type": "string"
+    },
+    "step": {
+      "type": "string"
+    },
+    "weights": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "thresholds": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "paths": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "brand": {
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "brandName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lastSeen": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sparse": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "reading": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "decidedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "startMonth": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}$"
+                },
+                "startReason": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "type": "string"
+                },
+                "previousOwner": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "until": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "evidence": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "until",
+                        "evidence"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "previousDomain": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "host": {
+                          "type": "string"
+                        },
+                        "handoffTs": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^\\d{14}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "host",
+                        "handoffTs"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "model",
+                "decidedAt",
+                "startMonth",
+                "startReason",
+                "confidence",
+                "previousOwner",
+                "previousDomain"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "foundedYear": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "foundedSource": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "window": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}$"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}$"
+            },
+            "defaulted": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "boolean"
+                    },
+                    "to": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "truncatedFrom": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "from",
+            "to",
+            "defaulted",
+            "truncatedFrom"
+          ]
+        },
+        "prologue": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}$"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "archiveUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "month",
+              "quote",
+              "archiveUrl"
+            ]
+          }
+        },
+        "ownerChange": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}$"
+                },
+                "lastPrevious": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}$"
+                }
+              },
+              "required": [
+                "from",
+                "lastPrevious"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "host",
+        "brandName",
+        "lastSeen",
+        "sparse",
+        "reading",
+        "foundedYear",
+        "foundedSource",
+        "window",
+        "prologue"
+      ]
+    },
+    "archive": {
+      "type": "object",
+      "properties": {
+        "firstCapture": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ts": {
+                  "type": "string",
+                  "pattern": "^\\d{14}$"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ts",
+                "url"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "monthsEverCaptured": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "perMonth": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}$"
+              },
+              "captures": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "distinct": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "month",
+              "captures",
+              "distinct"
+            ]
+          }
+        },
+        "cdxFetchedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "historyFetchedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "firstCapture",
+        "monthsEverCaptured",
+        "perMonth",
+        "cdxFetchedAt",
+        "historyFetchedAt"
+      ]
+    },
+    "resolution": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "screenshotStep": {
+            "type": "string",
+            "enum": [
+              "monthly",
+              "quarterly",
+              "yearly",
+              "irregular",
+              "none"
+            ]
+          },
+          "tokenStep": {
+            "type": "string",
+            "enum": [
+              "monthly",
+              "quarterly",
+              "yearly",
+              "irregular",
+              "none"
+            ]
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "screenshotStep",
+          "tokenStep"
+        ]
+      }
+    },
+    "months": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "capture": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "gap",
+              "suspect",
+              "unsampled",
+              "prologue",
+              "outside"
+            ]
+          },
+          "tokens": {
+            "type": "string",
+            "enum": [
+              "measured",
+              "reused",
+              "none"
+            ]
+          },
+          "gapReason": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "retryReason": {
+            "type": "string",
+            "enum": [
+              "archive_error",
+              "unsettled"
+            ]
+          },
+          "partialLoad": {
+            "type": "object",
+            "properties": {
+              "placeholderBoxes": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "placeholderBoxes"
+            ]
+          },
+          "inEra": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inBand": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "inRepresentative": {
+            "type": "boolean"
+          },
+          "ts": {
+            "type": "string",
+            "pattern": "^\\d{14}$"
+          },
+          "renderedAt": {
+            "type": "string"
+          },
+          "reusedFrom": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "degraded": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hasReference": {
+            "type": "boolean"
+          },
+          "coherence": {
+            "type": "object",
+            "properties": {
+              "maxStylesheetDriftDays": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "stylesheets": {
+                "type": "number"
+              },
+              "incoherent": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "maxStylesheetDriftDays",
+              "stylesheets",
+              "incoherent"
+            ]
+          },
+          "damage": {
+            "type": "object",
+            "properties": {
+              "links": {
+                "type": "number"
+              },
+              "failed": {
+                "type": "number"
+              },
+              "damaged": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "links",
+              "failed",
+              "damaged"
+            ]
+          },
+          "roles": {
+            "type": "object",
+            "properties": {
+              "primary": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "cta": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "accent": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "surface": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "text": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              }
+            },
+            "required": [
+              "primary",
+              "accent",
+              "surface",
+              "text"
+            ]
+          },
+          "primaryConfidence": {
+            "type": "string"
+          },
+          "primarySmoothed": {
+            "type": "boolean"
+          },
+          "roleSource": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "rule",
+                "token",
+                "style_pass"
+              ]
+            }
+          },
+          "rolesBeforeStylePass": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            }
+          },
+          "reading": {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "model"
+            ]
+          },
+          "palette": {
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "hex": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "share": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "hex",
+                "share"
+              ]
+            }
+          },
+          "faces": {
+            "type": "object",
+            "properties": {
+              "heading": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "fileStem": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "resolved": {
+                    "type": "boolean"
+                  },
+                  "classification": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "displayName",
+                  "fileStem",
+                  "resolved"
+                ]
+              },
+              "body": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "fileStem": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "resolved": {
+                    "type": "boolean"
+                  },
+                  "classification": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "displayName",
+                  "fileStem",
+                  "resolved"
+                ]
+              }
+            },
+            "required": [
+              "heading",
+              "body"
+            ]
+          },
+          "radius": {
+            "type": "string"
+          },
+          "radiusPx": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "depth": {
+            "type": "number"
+          },
+          "motion": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "tempoBucket": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "easing": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "measured": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "tempoBucket",
+                  "easing",
+                  "measured"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "icons": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "measured": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "format",
+                  "measured"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "style": {
+            "type": "object",
+            "properties": {
+              "class": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "keywords": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "class",
+              "keywords"
+            ]
+          },
+          "logo": {
+            "type": "object",
+            "properties": {
+              "tier": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "hash": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "file": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "captured": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "tier",
+              "hash",
+              "file",
+              "captured"
+            ]
+          },
+          "heroHash": {
+            "type": "string"
+          },
+          "markerRefs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "score": {
+            "type": "number"
+          },
+          "components": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "assets": {
+            "type": "object",
+            "properties": {
+              "hero": {
+                "type": "boolean"
+              },
+              "full": {
+                "type": "boolean"
+              },
+              "fullHeight": {
+                "type": "number"
+              },
+              "fullCapped": {
+                "type": "boolean"
+              },
+              "dominant": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "hero",
+              "full"
+            ]
+          }
+        },
+        "required": [
+          "month",
+          "capture",
+          "tokens",
+          "inEra",
+          "inBand",
+          "inRepresentative",
+          "hasReference",
+          "markerRefs"
+        ]
+      }
+    },
+    "eras": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "during": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "start": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "end": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "lastListedMonth": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}$"
+            }
+          },
+          "monthsUsed": {
+            "type": "object",
+            "properties": {
+              "renders": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "measured": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "reused": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "imageOnly": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "suspect": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "gaps": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "unsampled": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "calendar": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "renders",
+              "measured",
+              "reused",
+              "imageOnly",
+              "suspect",
+              "gaps",
+              "unsampled",
+              "calendar"
+            ]
+          },
+          "durationToNextMonths": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "firstTs": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{14}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastTs": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{14}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plateMonth": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changeType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confidence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "representative": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "tokens": {
+                    "type": "object",
+                    "properties": {
+                      "colors": {
+                        "type": "object",
+                        "properties": {
+                          "primary": {
+                            "type": "string",
+                            "pattern": "^#[0-9A-Fa-f]{6}$"
+                          },
+                          "accent": {
+                            "type": "string",
+                            "pattern": "^#[0-9A-Fa-f]{6}$"
+                          },
+                          "surface": {
+                            "type": "string",
+                            "pattern": "^#[0-9A-Fa-f]{6}$"
+                          },
+                          "text": {
+                            "type": "string",
+                            "pattern": "^#[0-9A-Fa-f]{6}$"
+                          }
+                        },
+                        "required": [
+                          "primary",
+                          "accent",
+                          "surface",
+                          "text"
+                        ],
+                        "additionalProperties": {}
+                      }
+                    },
+                    "required": [
+                      "colors"
+                    ],
+                    "additionalProperties": {}
+                  },
+                  "spread": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "share": {
+                          "type": "number"
+                        },
+                        "distinct": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "share",
+                        "distinct"
+                      ]
+                    }
+                  },
+                  "basis": {
+                    "type": "object",
+                    "properties": {
+                      "weighting": {
+                        "type": "string",
+                        "const": "by month"
+                      },
+                      "months": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "weighting",
+                      "months"
+                    ]
+                  },
+                  "evidenceBy": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "month": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}$"
+                        },
+                        "rule": {
+                          "type": "string",
+                          "enum": [
+                            "rule",
+                            "token",
+                            "style_pass",
+                            "smoothed"
+                          ]
+                        },
+                        "evidence": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "month",
+                        "rule"
+                      ]
+                    }
+                  },
+                  "reading": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "model": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "model"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "tokens",
+                  "spread",
+                  "basis",
+                  "evidenceBy",
+                  "reading"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reading": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "abstained": {
+                    "type": "boolean"
+                  },
+                  "voice": {
+                    "type": "object",
+                    "properties": {
+                      "tone": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "person": {
+                        "type": "string"
+                      },
+                      "audience": {
+                        "type": "string"
+                      },
+                      "one_line": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "tone",
+                      "person",
+                      "audience",
+                      "one_line"
+                    ],
+                    "additionalProperties": {}
+                  },
+                  "voiceBasis": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "voiceDrift": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {},
+                        "additionalProperties": {}
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "model",
+                  "abstained",
+                  "voice",
+                  "voiceBasis",
+                  "voiceDrift"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "insights": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "caveats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "capped",
+                    "wallNotDetected"
+                  ]
+                },
+                "field": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "field",
+                "detail"
+              ]
+            }
+          },
+          "titleDraft": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "month": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "rule": {
+                "type": "string",
+                "enum": [
+                  "opening",
+                  "modal",
+                  "title_tag",
+                  "none"
+                ]
+              },
+              "continued": {
+                "type": "boolean"
+              },
+              "checked": {
+                "type": "boolean",
+                "const": false
+              }
+            },
+            "required": [
+              "text",
+              "month",
+              "rule",
+              "continued",
+              "checked"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "start",
+          "end",
+          "lastListedMonth",
+          "months",
+          "monthsUsed",
+          "durationToNextMonths",
+          "firstTs",
+          "lastTs",
+          "plateMonth",
+          "changeType",
+          "confidence",
+          "representative",
+          "reading",
+          "insights",
+          "caveats",
+          "titleDraft"
+        ]
+      }
+    },
+    "boundaries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "alsoAtTheTime": {
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "eventId": {
+                  "type": "string"
+                },
+                "relation": {
+                  "type": "string",
+                  "enum": [
+                    "inside",
+                    "lead"
+                  ]
+                },
+                "gapDays": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "eventId",
+                "relation",
+                "gapDays"
+              ]
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "eraStart": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "prevMonth": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "firstMonth": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "baseMonth": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "thenMonth": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "nowMonth": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "tsPrev": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{14}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tsFirst": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{14}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "days": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "band": {
+            "type": "object",
+            "properties": {
+              "months": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}$"
+                }
+              }
+            },
+            "required": [
+              "months"
+            ]
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "month": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}$"
+                },
+                "capture": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "gap",
+                    "suspect",
+                    "unsampled",
+                    "prologue",
+                    "outside"
+                  ]
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "month",
+                "capture",
+                "reason"
+              ]
+            }
+          },
+          "afterReadableLagMonths": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unreadable": {
+            "type": "object",
+            "properties": {
+              "k": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "n": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "k",
+              "n"
+            ]
+          },
+          "between": {
+            "anyOf": [
+              {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}$"
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "openingScore": {
+            "type": "number"
+          },
+          "openedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "margin": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "openingComponents": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "changeType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sustainedScore": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "seenKind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "rebrand",
+                  "redesign",
+                  "refresh",
+                  "ownership_change"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kindsDisagree": {
+            "type": "boolean"
+          },
+          "chips": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "type": "string"
+                },
+                "before": {
+                  "type": "string"
+                },
+                "after": {
+                  "type": "string"
+                },
+                "contribution": {
+                  "type": "number"
+                },
+                "deltaE": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "component",
+                "before",
+                "after",
+                "contribution"
+              ]
+            }
+          },
+          "kept": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "component": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "deltaE": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "component",
+                "value"
+              ]
+            }
+          },
+          "signatureChanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "before": {
+                  "type": "string"
+                },
+                "after": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "before",
+                "after"
+              ],
+              "additionalProperties": {}
+            }
+          },
+          "signatureLabels": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reading": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "verdict": {
+                    "type": "object",
+                    "properties": {
+                      "verdict": {
+                        "type": "string"
+                      },
+                      "layout": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "confidence": {
+                        "type": "string"
+                      },
+                      "note": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "verdict",
+                      "layout",
+                      "confidence",
+                      "note"
+                    ],
+                    "additionalProperties": {}
+                  }
+                },
+                "required": [
+                  "model",
+                  "verdict"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pairSeen": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "then": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}$"
+                  },
+                  "now": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}$"
+                  },
+                  "thenReadable": {
+                    "type": "boolean"
+                  },
+                  "nowReadable": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "then",
+                  "now",
+                  "thenReadable",
+                  "nowReadable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verdictStruck": {
+            "type": "boolean"
+          },
+          "confirmation": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "additionalProperties": {}
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confidenceParts": {
+            "type": "object",
+            "properties": {
+              "score": {
+                "type": "object",
+                "properties": {
+                  "rule": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "total",
+                          "hero",
+                          "logo_colour"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "threshold": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "rule",
+                  "value",
+                  "threshold"
+                ]
+              },
+              "margin": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "vision": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "verdict": {
+                        "type": "string"
+                      },
+                      "confidence": {
+                        "type": "string"
+                      },
+                      "struck": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "verdict",
+                      "confidence",
+                      "struck"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "sustained": {
+                "type": "object",
+                "properties": {
+                  "checked": {
+                    "type": "boolean"
+                  },
+                  "rule": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "total",
+                          "hero",
+                          "logo_colour"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "value": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "threshold": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "total": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "checked",
+                  "rule",
+                  "value",
+                  "threshold",
+                  "total"
+                ]
+              },
+              "readability": {
+                "type": "object",
+                "properties": {
+                  "thenReadable": {
+                    "type": "boolean"
+                  },
+                  "nowReadable": {
+                    "type": "boolean"
+                  },
+                  "afterReadableLagMonths": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "thenReadable",
+                  "nowReadable",
+                  "afterReadableLagMonths"
+                ]
+              },
+              "confirmation": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "score",
+              "margin",
+              "vision",
+              "sustained",
+              "readability",
+              "confirmation"
+            ]
+          },
+          "provisional": {
+            "type": "boolean"
+          },
+          "suspectCapture": {
+            "type": "boolean"
+          },
+          "ownerChange": {
+            "type": "boolean"
+          },
+          "why": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "not_run"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "eraStart",
+          "number",
+          "prevMonth",
+          "firstMonth",
+          "baseMonth",
+          "thenMonth",
+          "nowMonth",
+          "tsPrev",
+          "tsFirst",
+          "days",
+          "band",
+          "skipped",
+          "afterReadableLagMonths",
+          "unreadable",
+          "between",
+          "openingScore",
+          "openedBy",
+          "margin",
+          "openingComponents",
+          "changeType",
+          "sustainedScore",
+          "seenKind",
+          "kindsDisagree",
+          "chips",
+          "kept",
+          "signatureChanges",
+          "signatureLabels",
+          "reading",
+          "pairSeen",
+          "verdictStruck",
+          "confirmation",
+          "confidence",
+          "confidenceParts",
+          "provisional",
+          "suspectCapture",
+          "ownerChange",
+          "why"
+        ]
+      }
+    },
+    "markers": {
+      "type": "object",
+      "properties": {
+        "transients": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "month": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}$"
+              },
+              "kinds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "reverted",
+                    "campaign",
+                    "vision_same",
+                    "logo_not_seen_again"
+                  ]
+                }
+              },
+              "measuredAt": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}$"
+              },
+              "score": {
+                "type": "number"
+              },
+              "chips": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "component": {
+                      "type": "string"
+                    },
+                    "before": {
+                      "type": "string"
+                    },
+                    "after": {
+                      "type": "string"
+                    },
+                    "contribution": {
+                      "type": "number"
+                    },
+                    "deltaE": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "component",
+                    "before",
+                    "after",
+                    "contribution"
+                  ]
+                }
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "month",
+              "kinds",
+              "measuredAt",
+              "score",
+              "chips",
+              "reason"
+            ]
+          }
+        },
+        "minor": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "month": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}$"
+              },
+              "score": {
+                "type": "number"
+              },
+              "chips": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "component": {
+                      "type": "string"
+                    },
+                    "before": {
+                      "type": "string"
+                    },
+                    "after": {
+                      "type": "string"
+                    },
+                    "contribution": {
+                      "type": "number"
+                    },
+                    "deltaE": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "component",
+                    "before",
+                    "after",
+                    "contribution"
+                  ]
+                }
+              },
+              "openedBy": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "suspectCapture": {
+                "type": "boolean"
+              },
+              "boundary": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "unconfirmed": {
+                "type": "boolean"
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reading": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "model": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "verdict": {
+                        "type": "string"
+                      },
+                      "layout": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "confidence": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "brokenSide": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "note": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "model",
+                      "verdict",
+                      "layout",
+                      "confidence",
+                      "brokenSide",
+                      "note"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "month",
+              "score",
+              "chips",
+              "openedBy",
+              "suspectCapture",
+              "boundary",
+              "unconfirmed",
+              "note",
+              "reading"
+            ]
+          }
+        },
+        "repositionings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "month": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}$"
+              },
+              "before": {
+                "type": "string"
+              },
+              "after": {
+                "type": "string"
+              },
+              "overlap": {
+                "type": "number"
+              },
+              "atBoundary": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "month",
+              "before",
+              "after",
+              "overlap",
+              "atBoundary"
+            ]
+          }
+        },
+        "broken": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "month": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}$"
+              },
+              "side": {
+                "type": "string"
+              },
+              "boundary": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}$"
+              },
+              "suspectCapture": {
+                "type": "boolean"
+              },
+              "reading": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "model",
+                  "note"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "month",
+              "side",
+              "boundary",
+              "suspectCapture",
+              "reading"
+            ]
+          }
+        }
+      },
+      "required": [
+        "transients",
+        "minor",
+        "repositionings",
+        "broken"
+      ]
+    },
+    "dna": {
+      "type": "object",
+      "properties": {
+        "strict": {
+          "type": "object",
+          "properties": {
+            "colors": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "fonts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "colors",
+            "fonts"
+          ]
+        },
+        "drawn": {
+          "type": "boolean",
+          "const": false
+        }
+      },
+      "required": [
+        "strict",
+        "drawn"
+      ]
+    },
+    "survival": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "trackId": {
+            "type": "string",
+            "pattern": "^t:(colour|face):[a-z0-9-]+$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "colour",
+              "face"
+            ]
+          },
+          "role": {
+            "type": "string"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pool": {
+            "type": "string",
+            "enum": [
+              "brand",
+              "surface",
+              "text",
+              "heading"
+            ]
+          },
+          "shades": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "hex": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "from": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}$"
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}$"
+                }
+              },
+              "required": [
+                "hex",
+                "from",
+                "to"
+              ]
+            }
+          },
+          "face": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "basis": {
+                "type": "string",
+                "enum": [
+                  "file",
+                  "name"
+                ]
+              }
+            },
+            "required": [
+              "key",
+              "displayName",
+              "basis"
+            ]
+          },
+          "since": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "until": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "eras": {
+            "type": "object",
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "of": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "n",
+              "of"
+            ]
+          },
+          "eraStarts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}$"
+            }
+          },
+          "neutral": {
+            "type": "boolean"
+          },
+          "alias": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "heirloom": {
+            "type": "boolean"
+          },
+          "headline": {
+            "type": "boolean"
+          },
+          "provisional": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "trackId",
+          "kind",
+          "role",
+          "roles",
+          "pool",
+          "shades",
+          "since",
+          "until",
+          "eras",
+          "eraStarts",
+          "neutral",
+          "alias",
+          "heirloom",
+          "headline",
+          "provisional"
+        ]
+      }
+    },
+    "cadence": {
+      "type": "object",
+      "properties": {
+        "intervals": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "n": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "breaks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          }
+        },
+        "now": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "monthsSinceLastBreak": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "biggestBreak": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}$"
+                },
+                "score": {
+                  "type": "number"
+                },
+                "margin": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "start",
+                "score",
+                "margin"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "intervals",
+        "n",
+        "breaks",
+        "now",
+        "monthsSinceLastBreak",
+        "biggestBreak"
+      ]
+    },
+    "quality": {
+      "type": "object",
+      "properties": {
+        "confirmation": {
+          "type": "object",
+          "properties": {
+            "requested": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "judged": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "failed": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "requested",
+            "judged",
+            "failed"
+          ]
+        },
+        "partial": {
+          "type": "boolean"
+        },
+        "cost": {
+          "type": "object",
+          "properties": {
+            "usd": {
+              "type": "number"
+            },
+            "calls": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "usd",
+            "calls"
+          ]
+        },
+        "droppedMarkers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "month": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}$"
+              },
+              "capture": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "gap",
+                  "suspect",
+                  "unsampled",
+                  "prologue",
+                  "outside"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "month",
+              "capture"
+            ]
+          }
+        },
+        "referenceAgreement": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "reference": {
+                  "type": "string"
+                },
+                "meanScore": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "months": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "month": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}$"
+                      },
+                      "score": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "month",
+                      "score"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "reference",
+                "meanScore",
+                "months"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "excludedMonths": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}$"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "month",
+              "reason"
+            ]
+          }
+        },
+        "noBase": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          }
+        },
+        "headlines": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": {}
+        },
+        "method": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number"
+            ]
+          }
+        }
+      },
+      "required": [
+        "confirmation",
+        "partial",
+        "cost",
+        "droppedMarkers",
+        "referenceAgreement",
+        "excludedMonths",
+        "noBase",
+        "headlines",
+        "method"
+      ]
+    },
+    "next": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "not_run"
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    "lore": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "not_run"
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "class": {
+            "type": "string",
+            "enum": [
+              "founding",
+              "funding",
+              "ipo",
+              "acquisition_of",
+              "acquired_by",
+              "leadership",
+              "design_lead",
+              "agency",
+              "rename",
+              "launch",
+              "other"
+            ]
+          },
+          "claim": {
+            "type": "string"
+          },
+          "date": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "precision": {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "month",
+                  "year"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "quote",
+                  "page",
+                  "url",
+                  "model"
+                ]
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "precision",
+              "source"
+            ]
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "string"
+              },
+              "round": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "person": {
+                "type": "string"
+              },
+              "org": {
+                "type": "string"
+              }
+            }
+          },
+          "sources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "const": "search"
+                },
+                "pass": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "publisher": {
+                  "type": "string"
+                },
+                "publishedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "quote": {
+                  "type": "string"
+                },
+                "check": {
+                  "type": "string",
+                  "const": "raw_confirmed"
+                },
+                "via": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "archive"
+                  ]
+                },
+                "page": {
+                  "type": "string"
+                },
+                "tier": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "press",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "pass",
+                "url",
+                "publisher",
+                "publishedAt",
+                "quote",
+                "check",
+                "via",
+                "page",
+                "tier"
+              ]
+            }
+          },
+          "corroboration": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "gradeCap": {
+            "type": "string",
+            "enum": [
+              "B",
+              "C"
+            ]
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "press",
+              "secondary"
+            ]
+          },
+          "weak": {
+            "type": "boolean"
+          },
+          "review": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "date_conflict"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "class",
+          "claim",
+          "date",
+          "subject",
+          "sources",
+          "corroboration",
+          "gradeCap",
+          "tier",
+          "weak",
+          "review"
+        ]
+      }
+    },
+    "company": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "type": "string",
+          "enum": [
+            "public",
+            "listed",
+            "unlisted"
+          ]
+        },
+        "resolved": {
+          "type": "boolean"
+        },
+        "generatedAt": {
+          "type": "string"
+        },
+        "prologue": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unplaced": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "found",
+                  "silent",
+                  "not_run",
+                  "skipped"
+                ]
+              },
+              "n": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "status",
+              "n"
+            ]
+          }
+        },
+        "searched": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pass": {
+                "type": "string"
+              },
+              "classes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "status": {
+                "type": "string"
+              },
+              "queries": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "pass",
+              "classes",
+              "status",
+              "queries"
+            ]
+          }
+        },
+        "rejected": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "spendUsd": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "profile",
+        "resolved",
+        "generatedAt",
+        "prologue",
+        "unplaced",
+        "sources",
+        "searched",
+        "rejected",
+        "spendUsd"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "inputsHash",
+    "coreVersion",
+    "rendererRevision",
+    "provider",
+    "host",
+    "url",
+    "detectedAt",
+    "step",
+    "weights",
+    "thresholds",
+    "paths",
+    "brand",
+    "archive",
+    "resolution",
+    "months",
+    "eras",
+    "boundaries",
+    "markers",
+    "dna",
+    "survival",
+    "cadence",
+    "quality",
+    "next",
+    "lore"
+  ]
+}

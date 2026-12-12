@@ -1,0 +1,1579 @@
+{
+  "host": "vercel.com",
+  "month": "2023-01",
+  "snapshotHash": "6fe1119743babee8cc42ce1c32180f3608570502",
+  "rubricVersion": 2,
+  "cells": {
+    "easing:family": {
+      "status": "decided",
+      "answer": "ease",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "ease",
+          "evidence": [
+            {
+              "file": "styles/5.css",
+              "selector": "transition declarations",
+              "quote": "transition:opacity .2s ease"
+            },
+            {
+              "file": "styles/5.css",
+              "selector": "all transition / transition-timing-function declarations in styles/2,4,5,8,9,11-22 (duplicate URLs counted once) and inline <style> in page.html",
+              "probe": {
+                "script": "/tmp/j1-vercel-2023-01/easing.ts: read every non-archive styles/<n>.css (one per URL) plus inline <style> blocks of page.html; for each transition and transition-timing-function declaration, parse with parseTransition/parseEasing from packages/core/src/extract/motionparse.ts and count each family once per declaration; unwritten timing functions not counted",
+                "output": "UNIQUE sheets { decls: 179, unwritten: 11, unresolved: 0 } [ [ 'ease', 113 ], [ 'ease-in-out', 32 ], [ 'ease-out', 9 ], [ 'steps', 8 ], [ 'spring', 7 ], [ 'ease-in', 5 ], [ 'linear', 2 ] ]\nALL files { decls: 369, unwritten: 14, unresolved: 0 } [ [ 'ease', 239 ], [ 'ease-in-out', 67 ], [ 'steps', 20 ], [ 'spring', 19 ], [ 'ease-out', 13 ], [ 'ease-in', 12 ], [ 'linear', 5 ] ]"
+              },
+              "quote": "[ 'ease', 113 ]"
+            }
+          ],
+          "note": "Classified with parseEasing from motionparse.ts: 113 of 168 declarations with a written timing function use the ease keyword (next is ease-in-out at 32), and counting duplicate sheet copies gives the same result."
+        },
+        {
+          "judge": "j2",
+          "answer": "ease",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "transition / transition-timing-function declarations in styles/2-22.css and inline <style>",
+              "probe": {
+                "script": "/tmp/j2-vercel-2023-01/easing.ts (tsx): for styles/2.css..22.css (archive sheets 0,1 skipped) and every inline <style> in page.html, take each transition / transition-timing-function declaration, split layers with splitTopLevel, classify each written timing function with parseEasing from packages/core/src/extract/motionparse.ts, count per declaration layer; layers with no written timing function are not counted",
+                "output": "{\"dedupe\":false,\"counts\":{\"ease\":292,\"ease-in-out\":79,\"steps\":25,\"ease-out\":14,\"linear\":5,\"spring\":13,\"ease-in\":12},\"curves\":{\"0.25,0.1,0.25,1\":292,\"0.42,0,0.58,1\":60,\"step-start\":25,\"0,0,0.58,1\":11,\"0,0,1,1\":5,\"0.5,-1,0.5,2\":5,\"0.42,0,1,1\":10,\"0.455,0.03,0.515,0.955\":3,\"0.37,0.28,0.55,1.15\":3,\"0.49,0.07,0.12,1.19\":3,\"0.25,0.75,0.6,0.98\":2,\"0.6,0.3,0.98,0.5\":2,\"0.4,0,0.2,1\":16,\"0.54,1.5,0.38,1.11\":2,\"0.25,0.57,0.45,0.94\":1},\"unwritten\":25,\"varRefs\":15}\n{\"dedupe\":true,\"counts\":{\"ease\":194,\"ease-in-out\":59,\"steps\":15,\"ease-out\":12,\"linear\":3,\"spring\":7,\"ease-in\":8}, ...}"
+              },
+              "quote": "\"counts\":{\"ease\":292,\"ease-in-out\":79,\"steps\":25,\"ease-out\":14,\"linear\":5,\"spring\":13,\"ease-in\":12}"
+            },
+            {
+              "file": "styles/4.css",
+              "selector": ".framework-card_framework__gG5zs",
+              "quote": "transition:all .2s ease;cursor:pointer"
+            },
+            {
+              "file": "styles/2.css",
+              "selector": "transition",
+              "quote": "transition:opacity 1s ease"
+            }
+          ],
+          "note": "I classified each timing function with parseEasing (motionparse.ts). The keyword ease is written in 292 of 440 counted transition timing functions (194 of 298 with duplicate sheets dropped), far ahead of ease-in-out (79), so the family is ease."
+        }
+      ]
+    },
+    "icon-family-count": {
+      "status": "decided",
+      "answer": "2",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "2",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg[data-testid=geist-icon]",
+              "quote": "data-testid=\"geist-icon\" fill=\"none\" height=\"24\" shape-rendering=\"geometricPrecision\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" width=\"24\""
+            },
+            {
+              "file": "page.html",
+              "selector": "svg[aria-label=twitter], svg[aria-label=github], svg[aria-label=gitlab]",
+              "quote": "<svg aria-label=\"gitlab\" height=\"20\" viewBox=\"0 0 24 22\" width=\"20\">"
+            },
+            {
+              "file": "page.html",
+              "selector": "all top-level svg and img",
+              "probe": {
+                "script": "/tmp/j1-vercel-2023-01/probe4.ts: Playwright, page.html with its linked styles/ sheets inlined, all network blocked, 1440x900; for each top-level <svg> read rendered box, visibility up the tree and computed paint; list every <img> box; scan every element and ::before/::after for icon-font families or private-use glyphs; list <video>",
+                "output": "svg#0  box=18.0x18.0 visible=true paints=[path:fill=none;stroke=rgb(102, 102, 102);op=1]\nsvg#6  box=24.0x24.0 visible=true paints=[path:fill=none;stroke=rgb(102, 102, 102);op=1]\nsvg#29 github box=20.0x20.0 visible=true paints=[path:fill=rgb(255, 255, 255);stroke=none;op=1]\nsvg#30 gitlab box=20.0x20.0 visible=true paints=[path:fill=rgb(255, 255, 255);stroke=none;op=1 | path:fill=rgb(255, 255, 255);stroke=none;op=0.4 | path:fill=rgb(255, 255, 255);stroke=none;op=0.6]\nsvg#40 github box=19.0x19.0 visible=true paints=[path:fill=rgb(102, 102, 102);stroke=none;op=1]\nsvg#41 twitter box=19.2x16.0 visible=true paints=[path:fill=rgb(102, 102, 102);stroke=none;op=1]\nsvg#44  box=0.0x0.0 visible=false paints=[path:fill=rgb(0, 0, 0);stroke=none;op=1]\nimg#32 box=20x20 vis=true alt=\"Framework logo\"\nimg#30 box=46x46 vis=true alt=\"Avatar of Greta\"\nicon-font hits 0 []\nvideos []"
+              },
+              "quote": "icon-font hits 0 []"
+            }
+          ],
+          "note": "Two icon families: the Geist outline set (24 viewBox, 1.5 stroke; nav chevron, close, feature, external-link and select icons) and the filled currentColor brand glyphs (GitHub, GitLab and Bitbucket button prefixes, GitHub and Twitter in the footer). Not counted: framework and customer logos, avatars, the rocket and lock glyphs inside the product mock-up illustrations, and the hidden 0x0 cookie-widget glyphs. There is no icon font. Splitting the brand glyphs by role would give 3, so the call is close."
+        },
+        {
+          "judge": "j2",
+          "answer": "2",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "svg[data-testid=geist-icon]",
+              "quote": "data-testid=\"geist-icon\" fill=\"none\" height=\"24\" shape-rendering=\"geometricPrecision\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\""
+            },
+            {
+              "file": "page.html",
+              "selector": "button_prefix svg[aria-label=github]; footer_bird svg",
+              "quote": "<svg aria-label=\"twitter\" fill=\"currentColor\" height=\"16\" viewBox=\"0 0 18 15\">"
+            },
+            {
+              "file": "page.html",
+              "selector": "rendered icon-sized svgs",
+              "probe": {
+                "script": "/tmp/j2-vercel-2023-01/probe.mts (tsx, Playwright Chromium from packages/core): load page.html at 1440x900 with its vercel stylesheet links replaced by styles/5.css, 4.css, 3.css, 8.css, 9.css inlined, scripts removed, all network aborted; for every <svg> print svgGeometryHash (util/svghash.ts) and getBoundingClientRect width x height",
+                "output": "svg#6 hash=13639cdf67afbccc rendered=24x24 top=1489 display=block vis=visible color=rgb(102, 102, 102) label= parent=icon-wrapper_root__O5G8Z\nsvg#29 hash=04b4bfb8b1306484 rendered=20x20 top=5955 display=block vis=visible color=rgb(255, 255, 255) label=github parent=button_prefix__e8xDo\nsvg#41 hash=a90dbd17f98fa80c rendered=19.2x16 top=6905 display=inline vis=visible color=rgb(102, 102, 102) label=twitter parent=footer_bird__3RjDI\nsvg#44 hash=c591eefde327a9a2 rendered=0x0 top=0 display=inline vis=visible color=rgb(0, 0, 0) label= parent=ccm__tab-head__icon-wedge"
+              },
+              "quote": "svg#44 hash=c591eefde327a9a2 rendered=0x0"
+            }
+          ],
+          "note": "The rendered icon-sized glyphs form two families. The first is the outline Geist set: currentColor strokes 1.5 wide on a 24 grid, about 21 glyphs at 12-24 px, plus a matching 24-grid outline glyph in the ship section. The second is the solid one-colour brand glyphs: GitHub, GitLab and Bitbucket at 20 px in the Continue-with buttons, and GitHub and Twitter at 19 px in the footer. Not counted as icons: the Vercel logos, the framework logo strip and the 20 px framework-logo imgs (logos), the customer logo wall, the 46 px avatars, the filled rocket, lock and bubble-tail shapes inside the product mock-ups (illustrations), and the cookie-modal wedges that render 0x0. There is no <use> and no icon font."
+        }
+      ]
+    },
+    "icon-size:2fe6f2583b8527ac": {
+      "status": "decided",
+      "answer": "20",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "20",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "button .button_prefix__e8xDo > svg (Bitbucket)",
+              "quote": "<svg height=\"20\" viewBox=\"-2 -2 65 59\" width=\"20\">"
+            },
+            {
+              "file": "page.html",
+              "selector": "top-level svg #31",
+              "probe": {
+                "script": "/tmp/j1-vercel-2023-01/icons.ts: svgGeometryHash and firstPathKey (packages/core/src/util/svghash.ts) on each top-level <svg> of page.html; then probe4.ts reads rendered boxes in Playwright on page.html with styles inlined, network blocked",
+                "output": "#31 H*F* hash=2fe6f2583b8527ac first=c82f09aa07f80e7c len=701\nsvg#29 github box=20.0x20.0 visible=true\nsvg#30 gitlab box=20.0x20.0 visible=true\nsvg#31  box=20.0x20.0 visible=true"
+              },
+              "quote": "svg#31  box=20.0x20.0 visible=true"
+            }
+          ],
+          "note": "The hash identifies the Bitbucket glyph in the 'Continue with' git-provider buttons. It and its siblings GitHub and GitLab all render at 20x20."
+        },
+        {
+          "judge": "j2",
+          "answer": "20",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "span.button_prefix__e8xDo > svg (Bitbucket)",
+              "probe": {
+                "script": "/tmp/j2-vercel-2023-01/probe.mts (tsx, Playwright Chromium from packages/core): load page.html at 1440x900 with its vercel stylesheet links replaced by styles/5.css, 4.css, 3.css, 8.css, 9.css inlined, scripts removed, all network aborted; for every <svg> print svgGeometryHash (util/svghash.ts) and getBoundingClientRect width x height",
+                "output": "svg#29 hash=04b4bfb8b1306484 rendered=20x20 top=5955 display=block vis=visible color=rgb(255, 255, 255) label=github parent=button_prefix__e8xDo\nsvg#30 hash=96594e427a68d427 rendered=20x20 top=6003 display=block vis=visible color=rgb(255, 255, 255) label=gitlab parent=button_prefix__e8xDo\nsvg#31 hash=2fe6f2583b8527ac rendered=20x20 top=6051 display=block vis=visible color=rgb(255, 255, 255) label= parent=button_prefix__e8xDo"
+              },
+              "quote": "svg#31 hash=2fe6f2583b8527ac rendered=20x20"
+            },
+            {
+              "file": "page.html",
+              "selector": "span.button_prefix__e8xDo > svg",
+              "quote": "<svg height=\"20\" viewBox=\"-2 -2 65 59\" width=\"20\">"
+            }
+          ],
+          "note": "The glyph is the Bitbucket mark in the Continue-with buttons. It and its siblings (GitHub, GitLab) all render at 20x20."
+        }
+      ]
+    },
+    "icon-size:9c010385727e964e": {
+      "status": "decided",
+      "answer": "38",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "34",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "framework row, svg #17 (Gatsby)",
+              "quote": "<svg height=\"38\" viewBox=\"0 0 28 28\" width=\"38\">"
+            },
+            {
+              "file": "page.html",
+              "selector": "framework row svgs #9-#17",
+              "probe": {
+                "script": "/tmp/j1-vercel-2023-01/icons.ts (svgGeometryHash/firstPathKey from svghash.ts on each top-level <svg>) and /tmp/j1-vercel-2023-01/probe4.ts (Playwright, page.html with linked styles inlined, network blocked, 1440x900, getBoundingClientRect per svg)",
+                "output": "#17 H*F* hash=9c010385727e964e first=fc307b6f1e7cfddc len=409\nsvg#9  box=34.0x34.0 visible=true\nsvg#10  box=37.1x34.0 visible=true\nsvg#11  box=30.2x36.0 visible=true\nsvg#12  box=37.0x28.0 visible=true\nsvg#13  box=36.9x32.0 visible=true\nsvg#14  box=34.0x34.0 visible=true\nsvg#15  box=34.8x37.0 visible=true\nsvg#16  box=34.4x39.0 visible=true\nsvg#17  box=38.0x38.0 visible=true"
+              },
+              "quote": "svg#14  box=34.0x34.0 visible=true"
+            }
+          ],
+          "note": "The glyph is the Gatsby mark (38 px) in the 'Works with 30+ frameworks' row. That row's nine glyphs render 28-39 px tall, with median height 34 and median width 34.8, so the family usually renders at 34 px."
+        },
+        {
+          "judge": "j2",
+          "answer": "37",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "framework logo strip, span.tooltip_container__8oRxQ > svg",
+              "probe": {
+                "script": "/tmp/j2-vercel-2023-01/probe.mts (tsx, Playwright Chromium from packages/core): load page.html at 1440x900 with its vercel stylesheet links replaced by styles/5.css, 4.css, 3.css, 8.css, 9.css inlined, scripts removed, all network aborted; for every <svg> print svgGeometryHash (util/svghash.ts) and getBoundingClientRect width x height",
+                "output": "svg#9 hash=64bbd90d012a05cb rendered=34x34 top=2222 display=block vis=visible color=rgb(0, 0, 0) label= parent=tooltip_container__8oRxQ\nsvg#10 hash=c58be11aba455b4d rendered=37.1x34 top=2222 display=block vis=visible color=rgb(0, 0, 0) label= parent=tooltip_container__8oRxQ\nsvg#11 hash=d0b6dae313b3d867 rendered=30.2x36 top=2221 display=block vis=visible color=rgb(0, 0, 0) label= parent=tooltip_container__8oRxQ\nsvg#12 hash=f9bc4a60c6e81afa rendered=37x28 top=2225 display=block vis=visible color=rgb(0, 0, 0) label= parent=tooltip_container__8oRxQ\nsvg#13 hash=8a6907902d85b433 rendered=36.9x32 top=2223 display=block vis=visible color=rgb(0, 0, 0) label= parent=tooltip_container__8oRxQ\nsvg#14 hash=dd9c98a3692d8e35 rendered=34x34 top=2222 display=block vis=visible color=rgb(0, 0, 0) label= parent=tooltip_container__8oRxQ\nsvg#15 hash=210739662dfeb4c6 rendered=34.8x37 top=2220 display=block vis=visible color=rgb(0, 0, 0) label= parent=tooltip_container__8oRxQ\nsvg#16 hash=1cdddc4737cc56d0 rendered=34.4x39 top=2219 display=block vis=visible color=rgb(0, 0, 0) label= parent=tooltip_container__8oRxQ\nsvg#17 hash=9c010385727e964e rendered=38x38 top=2220 display=block vis=visible color=rgb(0, 0, 0) label= parent=tooltip_container__8oRxQ"
+              },
+              "quote": "svg#17 hash=9c010385727e964e rendered=38x38"
+            },
+            {
+              "file": "page.html",
+              "selector": "Gatsby svg",
+              "quote": "<svg height=\"38\" viewBox=\"0 0 28 28\" width=\"38\">"
+            }
+          ],
+          "note": "The glyph is the Gatsby logo (38x38), one of nine in the framework strip. Their rendered boxes are 34x34, 37.1x34, 30.2x36, 37x28, 36.9x32, 34x34, 34.8x37, 34.4x39 and 38x38. Taking each glyph's larger side, the family median is 37 px, which is also the mode when rounded."
+        },
+        {
+          "judge": "j3",
+          "answer": "38",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": ".frameworks_frameworks__qyJlD a[aria-label=\"Gatsby solution page\"] svg",
+              "quote": "<svg height=\"38\" viewBox=\"0 0 28 28\" width=\"38\">"
+            },
+            {
+              "file": "page.html",
+              "selector": ".frameworks_frameworks__qyJlD svg (all nine)",
+              "probe": {
+                "script": "/tmp/j3-vercel-2023-01/probe.mts: Playwright chromium, viewport 1440x900, JS off, all network aborted; page.html with <link rel=stylesheet> and <script> removed and every non-archive styles/<n>.css inlined; for each <svg> inside .frameworks_frameworks__qyJlD print svgGeometryHash (packages/core/src/util/svghash.ts), viewBox, aria-label of the enclosing link, computed width/height and getBoundingClientRect size; then row medians.",
+                "output": "svg#9 hash=64bbd90d012a05cb viewBox=\"0 0 180 180\" label=\"Next.js solution page\" computed 34pxx34px rendered 34x34\nsvg#10 hash=c58be11aba455b4d viewBox=\"0 0 24 22\" label=\"React solution page\" computed 37.0781pxx34px rendered 37.1x34\nsvg#11 hash=d0b6dae313b3d867 viewBox=\"0 0 94 112\" label=\"Deploy a new Svelte project\" computed 30.2031pxx36px rendered 30.2x36\nsvg#12 hash=f9bc4a60c6e81afa viewBox=\"0 0 399 302\" label=\"Nuxt template\" computed 36.9844pxx28px rendered 37x28\nsvg#13 hash=8a6907902d85b433 viewBox=\"0 0 262 227\" label=\"Vue solution page\" computed 36.9219pxx32px rendered 36.9x32\nsvg#14 hash=dd9c98a3692d8e35 viewBox=\"0 0 33 32\" label=\"Deploy a new Ember project\" computed 34pxx34px rendered 34x34\nsvg#15 hash=210739662dfeb4c6 viewBox=\"0 0 188 200\" label=\"Angular solution page\" computed 34.7656pxx37px rendered 34.8x37\nsvg#16 hash=1cdddc4737cc56d0 viewBox=\"0 0 363 411\" label=\"Deploy a new Hugo project\" computed 34.4375pxx39px rendered 34.4x39\nsvg#17 hash=9c010385727e964e viewBox=\"0 0 28 28\" label=\"Gatsby solution page\" computed 38pxx38px rendered 38x38\nframework row: 9 svgs; median rendered height 34px; median larger side 37px"
+              },
+              "quote": "svg#17 hash=9c010385727e964e viewBox=\"0 0 28 28\" label=\"Gatsby solution page\" computed 38pxx38px rendered 38x38"
+            }
+          ],
+          "note": "The glyph is the Gatsby mark, the only glyph on its 28x28 grid. It sits in the 'Works with 30+ Frameworks' logo row, and the probe measured its box at 38x38 px with no CSS override. The row's nine marks have a median larger side of 37 px, so the answer is the same within ±2 px if the whole row counts as one family."
+        }
+      ]
+    },
+    "icon-size:a90dbd17f98fa80c": {
+      "status": "decided",
+      "answer": "19",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "19",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "a.footer_bird__3RjDI > svg",
+              "quote": "<svg aria-label=\"twitter\" fill=\"currentColor\" height=\"16\" viewBox=\"0 0 18 15\">"
+            },
+            {
+              "file": "page.html",
+              "selector": "a.footer_github__rmvAM > svg",
+              "quote": "<svg aria-label=\"github\" height=\"19\" viewBox=\"0 0 14 14\" width=\"19\">"
+            },
+            {
+              "file": "page.html",
+              "selector": "footer social svgs",
+              "probe": {
+                "script": "/tmp/j1-vercel-2023-01/icons.ts (svgGeometryHash on each top-level <svg>) and /tmp/j1-vercel-2023-01/probe4.ts (Playwright, page.html with linked styles inlined, network blocked, rendered boxes)",
+                "output": "#41 H*F* hash=a90dbd17f98fa80c first=a90dbd17f98fa80c len=565\nsvg#40 github box=19.0x19.0 visible=true\nsvg#41 twitter box=19.2x16.0 visible=true"
+              },
+              "quote": "svg#41 twitter box=19.2x16.0 visible=true"
+            }
+          ],
+          "note": "The hash is the footer Twitter glyph (19.2x16). Its footer sibling GitHub is 19x19, so the family renders at about 19 px. The git-provider buttons are 20 px, so including them would not change the answer beyond tolerance."
+        },
+        {
+          "judge": "j2",
+          "answer": "19",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "a.footer_bird__3RjDI > svg[aria-label=twitter]",
+              "probe": {
+                "script": "/tmp/j2-vercel-2023-01/probe.mts (tsx, Playwright Chromium from packages/core): load page.html at 1440x900 with its vercel stylesheet links replaced by styles/5.css, 4.css, 3.css, 8.css, 9.css inlined, scripts removed, all network aborted; for every <svg> print svgGeometryHash (util/svghash.ts) and getBoundingClientRect width x height",
+                "output": "svg#40 hash=04b4bfb8b1306484 rendered=19x19 top=6904 display=inline vis=visible color=rgb(102, 102, 102) label=github parent=footer_github__rmvAM\nsvg#41 hash=a90dbd17f98fa80c rendered=19.2x16 top=6905 display=inline vis=visible color=rgb(102, 102, 102) label=twitter parent=footer_bird__3RjDI"
+              },
+              "quote": "svg#41 hash=a90dbd17f98fa80c rendered=19.2x16"
+            },
+            {
+              "file": "page.html",
+              "selector": "a.footer_github__rmvAM > svg",
+              "quote": "<svg aria-label=\"github\" height=\"19\" viewBox=\"0 0 14 14\" width=\"19\">"
+            }
+          ],
+          "note": "The glyph is the footer Twitter bird, rendered at 19.2x16 next to the footer GitHub mark at 19x19. The same brand glyphs render at 19-20 px elsewhere on the page, so the family's usual size is 19 px."
+        }
+      ]
+    },
+    "icon-size:d0b6dae313b3d867": {
+      "status": "decided",
+      "answer": "36",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "34",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "framework row, svg #11 (Svelte)",
+              "quote": "<svg fill=\"none\" height=\"36\" viewBox=\"0 0 94 112\">"
+            },
+            {
+              "file": "page.html",
+              "selector": "framework row svgs #9-#17",
+              "probe": {
+                "script": "/tmp/j1-vercel-2023-01/icons.ts (svgGeometryHash/firstPathKey from svghash.ts on each top-level <svg>) and /tmp/j1-vercel-2023-01/probe4.ts (Playwright, page.html with linked styles inlined, network blocked, 1440x900, getBoundingClientRect per svg)",
+                "output": "#11 H*F* hash=d0b6dae313b3d867 first=d0b6dae313b3d867 len=1455\nsvg#9  box=34.0x34.0 visible=true\nsvg#10  box=37.1x34.0 visible=true\nsvg#11  box=30.2x36.0 visible=true\nsvg#12  box=37.0x28.0 visible=true\nsvg#13  box=36.9x32.0 visible=true\nsvg#14  box=34.0x34.0 visible=true\nsvg#15  box=34.8x37.0 visible=true\nsvg#16  box=34.4x39.0 visible=true\nsvg#17  box=38.0x38.0 visible=true"
+              },
+              "quote": "svg#11  box=30.2x36.0 visible=true"
+            }
+          ],
+          "note": "The glyph is the Svelte mark (30.2x36) in the framework row. The family's median rendered height is 34 and median width 34.8, so it usually renders at 34 px."
+        },
+        {
+          "judge": "j2",
+          "answer": "37",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "framework logo strip, span.tooltip_container__8oRxQ > svg",
+              "probe": {
+                "script": "/tmp/j2-vercel-2023-01/probe.mts (tsx, Playwright Chromium from packages/core): load page.html at 1440x900 with its vercel stylesheet links replaced by styles/5.css, 4.css, 3.css, 8.css, 9.css inlined, scripts removed, all network aborted; for every <svg> print svgGeometryHash (util/svghash.ts) and getBoundingClientRect width x height",
+                "output": "svg#9 hash=64bbd90d012a05cb rendered=34x34 top=2222 display=block vis=visible color=rgb(0, 0, 0) label= parent=tooltip_container__8oRxQ\nsvg#10 hash=c58be11aba455b4d rendered=37.1x34 top=2222 display=block vis=visible color=rgb(0, 0, 0) label= parent=tooltip_container__8oRxQ\nsvg#11 hash=d0b6dae313b3d867 rendered=30.2x36 top=2221 display=block vis=visible color=rgb(0, 0, 0) label= parent=tooltip_container__8oRxQ\nsvg#12 hash=f9bc4a60c6e81afa rendered=37x28 top=2225 display=block vis=visible color=rgb(0, 0, 0) label= parent=tooltip_container__8oRxQ\nsvg#13 hash=8a6907902d85b433 rendered=36.9x32 top=2223 display=block vis=visible color=rgb(0, 0, 0) label= parent=tooltip_container__8oRxQ\nsvg#14 hash=dd9c98a3692d8e35 rendered=34x34 top=2222 display=block vis=visible color=rgb(0, 0, 0) label= parent=tooltip_container__8oRxQ\nsvg#15 hash=210739662dfeb4c6 rendered=34.8x37 top=2220 display=block vis=visible color=rgb(0, 0, 0) label= parent=tooltip_container__8oRxQ\nsvg#16 hash=1cdddc4737cc56d0 rendered=34.4x39 top=2219 display=block vis=visible color=rgb(0, 0, 0) label= parent=tooltip_container__8oRxQ\nsvg#17 hash=9c010385727e964e rendered=38x38 top=2220 display=block vis=visible color=rgb(0, 0, 0) label= parent=tooltip_container__8oRxQ"
+              },
+              "quote": "svg#11 hash=d0b6dae313b3d867 rendered=30.2x36"
+            },
+            {
+              "file": "page.html",
+              "selector": "Svelte svg",
+              "quote": "<svg fill=\"none\" height=\"36\" viewBox=\"0 0 94 112\">"
+            }
+          ],
+          "note": "The glyph is the Svelte logo (30.2x36), in the same nine-logo framework strip. Taking each glyph's larger rendered side, the family median is 37 px (range 34-39)."
+        },
+        {
+          "judge": "j3",
+          "answer": "36",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": ".frameworks_frameworks__qyJlD a[aria-label=\"Deploy a new Svelte project\"] svg",
+              "quote": "<svg fill=\"none\" height=\"36\" viewBox=\"0 0 94 112\">"
+            },
+            {
+              "file": "page.html",
+              "selector": ".frameworks_frameworks__qyJlD svg (all nine)",
+              "probe": {
+                "script": "/tmp/j3-vercel-2023-01/probe.mts: Playwright chromium, viewport 1440x900, JS off, all network aborted; page.html with <link rel=stylesheet> and <script> removed and every non-archive styles/<n>.css inlined; for each <svg> inside .frameworks_frameworks__qyJlD print svgGeometryHash (packages/core/src/util/svghash.ts), viewBox, aria-label of the enclosing link, computed width/height and getBoundingClientRect size; then row medians.",
+                "output": "svg#9 hash=64bbd90d012a05cb viewBox=\"0 0 180 180\" label=\"Next.js solution page\" computed 34pxx34px rendered 34x34\nsvg#10 hash=c58be11aba455b4d viewBox=\"0 0 24 22\" label=\"React solution page\" computed 37.0781pxx34px rendered 37.1x34\nsvg#11 hash=d0b6dae313b3d867 viewBox=\"0 0 94 112\" label=\"Deploy a new Svelte project\" computed 30.2031pxx36px rendered 30.2x36\nsvg#12 hash=f9bc4a60c6e81afa viewBox=\"0 0 399 302\" label=\"Nuxt template\" computed 36.9844pxx28px rendered 37x28\nsvg#13 hash=8a6907902d85b433 viewBox=\"0 0 262 227\" label=\"Vue solution page\" computed 36.9219pxx32px rendered 36.9x32\nsvg#14 hash=dd9c98a3692d8e35 viewBox=\"0 0 33 32\" label=\"Deploy a new Ember project\" computed 34pxx34px rendered 34x34\nsvg#15 hash=210739662dfeb4c6 viewBox=\"0 0 188 200\" label=\"Angular solution page\" computed 34.7656pxx37px rendered 34.8x37\nsvg#16 hash=1cdddc4737cc56d0 viewBox=\"0 0 363 411\" label=\"Deploy a new Hugo project\" computed 34.4375pxx39px rendered 34.4x39\nsvg#17 hash=9c010385727e964e viewBox=\"0 0 28 28\" label=\"Gatsby solution page\" computed 38pxx38px rendered 38x38\nframework row: 9 svgs; median rendered height 34px; median larger side 37px"
+              },
+              "quote": "svg#11 hash=d0b6dae313b3d867 viewBox=\"0 0 94 112\" label=\"Deploy a new Svelte project\" computed 30.2031pxx36px rendered 30.2x36"
+            }
+          ],
+          "note": "The glyph is the Svelte mark, the only glyph on its 94x112 grid, in the framework logo row. Its height attribute is 36 and the probe measured its box at 30.2x36 px, so its size (the larger side) is 36 px. The row's median larger side is 37 px and median height is 34 px, both within ±2 px of 36."
+        }
+      ]
+    },
+    "icon-style:210739662dfeb4c6": {
+      "status": "decided",
+      "answer": "mixed",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "mixed",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "framework row, svg #15 (Angular)",
+              "quote": "<svg fill=\"none\" height=\"37\" viewBox=\"0 0 188 200\">"
+            },
+            {
+              "file": "page.html",
+              "selector": "framework row, svg #10 (React)",
+              "quote": "<svg fill=\"none\" height=\"34\" stroke=\"var(--geist-foreground)\" viewBox=\"0 0 24 22\">"
+            },
+            {
+              "file": "page.html",
+              "selector": "framework row svgs #9-#17",
+              "probe": {
+                "script": "/tmp/j1-vercel-2023-01/icons.ts (svgGeometryHash on each top-level <svg>) and /tmp/j1-vercel-2023-01/probe4.ts (Playwright, page.html with linked styles inlined, network blocked; computed fill/stroke of every shape per svg)",
+                "output": "#15 H*F* hash=210739662dfeb4c6 first=56c7a580df99ceff len=415\nsvg#10  box=37.1x34.0 visible=true paints=[path:fill=none;stroke=rgb(0, 0, 0);op=1]\nsvg#11  box=30.2x36.0 visible=true paints=[path:fill=rgb(0, 0, 0);stroke=none;op=1]\nsvg#15  box=34.8x37.0 visible=true paints=[path:fill=rgb(0, 0, 0);stroke=none;op=1 | path:fill=rgb(68, 68, 68);stroke=none;op=1 | path:fill=rgb(255, 255, 255);stroke=none;op=1]\nsvg#16  box=34.4x39.0 visible=true paints=[path:fill=rgb(0, 0, 0);stroke=none;op=1]"
+              },
+              "quote": "svg#10  box=37.1x34.0 visible=true paints=[path:fill=none;stroke=rgb(0, 0, 0);op=1]"
+            }
+          ],
+          "note": "The hash is the Angular mark in the 'Works with 30+ frameworks' row. That family is mostly filled monochrome glyphs, but the React glyph is stroked with no fill, so the family mixes outline and filled glyphs."
+        },
+        {
+          "judge": "j2",
+          "answer": "mixed",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "framework strip: Angular svg paths",
+              "quote": "<path d=\"M94 0V22.2V22.1V123.4V200L172.9 156.3L187.1 33.2L94 0Z\" fill=\"var(--accents-6)\"></path>"
+            },
+            {
+              "file": "page.html",
+              "selector": "framework strip: React svg",
+              "quote": "<svg fill=\"none\" height=\"34\" stroke=\"var(--geist-foreground)\" viewBox=\"0 0 24 22\">"
+            },
+            {
+              "file": "full.jpg",
+              "region": "framework strip under 'WORKS WITH 30+ FRAMEWORKS', y about 2220-2265, x 415-1025: React atom drawn as a stroked outline, the other eight logos solid"
+            }
+          ],
+          "note": "The glyph is the Angular logo, drawn with solid fills, in the framework-logo strip. In that strip the React glyph is stroked with fill none and every other glyph is filled, so the family mixes outline and filled glyphs."
+        }
+      ]
+    },
+    "icon-style:a90dbd17f98fa80c": {
+      "status": "decided",
+      "answer": "filled",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "filled",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "a.footer_bird__3RjDI > svg",
+              "quote": "<svg aria-label=\"twitter\" fill=\"currentColor\" height=\"16\" viewBox=\"0 0 18 15\">"
+            },
+            {
+              "file": "page.html",
+              "selector": "footer social svgs",
+              "probe": {
+                "script": "/tmp/j1-vercel-2023-01/icons.ts (svgGeometryHash on each top-level <svg>) and /tmp/j1-vercel-2023-01/probe4.ts (Playwright, page.html with linked styles inlined, network blocked; computed paint per shape)",
+                "output": "#41 H*F* hash=a90dbd17f98fa80c first=a90dbd17f98fa80c len=565\nsvg#40 github box=19.0x19.0 visible=true paints=[path:fill=rgb(102, 102, 102);stroke=none;op=1]\nsvg#41 twitter box=19.2x16.0 visible=true paints=[path:fill=rgb(102, 102, 102);stroke=none;op=1]"
+              },
+              "quote": "svg#41 twitter box=19.2x16.0 visible=true paints=[path:fill=rgb(102, 102, 102);stroke=none;op=1]"
+            }
+          ],
+          "note": "The footer social glyphs (Twitter, GitHub) are each one path filled with a single colour, currentColor rgb(102,102,102), with no stroke."
+        },
+        {
+          "judge": "j2",
+          "answer": "filled",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "a.footer_bird__3RjDI > svg",
+              "quote": "<svg aria-label=\"twitter\" fill=\"currentColor\" height=\"16\" viewBox=\"0 0 18 15\">"
+            },
+            {
+              "file": "page.html",
+              "selector": "a.footer_github__rmvAM > svg path",
+              "quote": "fill=\"currentColor\" fill-rule=\"nonzero\"></path></svg>"
+            }
+          ],
+          "note": "The footer Twitter bird and the GitHub mark beside it are solid paths painted only with currentColor and no stroke, so they are filled in one colour."
+        }
+      ]
+    },
+    "icon-style:dd9c98a3692d8e35": {
+      "status": "decided",
+      "answer": "mixed",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "mixed",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "framework row, svg #14 (Ember)",
+              "quote": "<svg fill=\"none\" height=\"34\" viewBox=\"0 0 33 32\" width=\"34\">"
+            },
+            {
+              "file": "page.html",
+              "selector": "framework row, svg #10 (React)",
+              "quote": "<svg fill=\"none\" height=\"34\" stroke=\"var(--geist-foreground)\" viewBox=\"0 0 24 22\">"
+            },
+            {
+              "file": "page.html",
+              "selector": "framework row svgs #9-#17",
+              "probe": {
+                "script": "/tmp/j1-vercel-2023-01/icons.ts (svgGeometryHash/firstPathKey on each top-level <svg>) and /tmp/j1-vercel-2023-01/probe4.ts (Playwright, page.html with linked styles inlined, network blocked; computed paint per shape)",
+                "output": "#14 H*F* hash=dd9c98a3692d8e35 first=5e51fbf1c2cfd4c0 len=796\nsvg#10  box=37.1x34.0 visible=true paints=[path:fill=none;stroke=rgb(0, 0, 0);op=1]\nsvg#12  box=37.0x28.0 visible=true paints=[path:fill=rgb(0, 0, 0);stroke=none;op=1]\nsvg#14  box=34.0x34.0 visible=true paints=[circle:fill=rgb(0, 0, 0);stroke=none;op=1 | path:fill=rgb(255, 255, 255);stroke=none;op=1]"
+              },
+              "quote": "svg#14  box=34.0x34.0 visible=true paints=[circle:fill=rgb(0, 0, 0);stroke=none;op=1 | path:fill=rgb(255, 255, 255);stroke=none;op=1]"
+            }
+          ],
+          "note": "The hash is the Ember mark (a filled black disc with a white knock-out) in the framework row. That family also contains the outline React glyph, so it mixes outline and filled glyphs."
+        },
+        {
+          "judge": "j2",
+          "answer": "mixed",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "framework strip: Ember svg",
+              "quote": "<circle cx=\"16.05\" cy=\"16\" fill=\"var(--geist-foreground)\" r=\"16\"></circle>"
+            },
+            {
+              "file": "page.html",
+              "selector": "framework strip: React svg",
+              "quote": "<svg fill=\"none\" height=\"34\" stroke=\"var(--geist-foreground)\" viewBox=\"0 0 24 22\">"
+            },
+            {
+              "file": "full.jpg",
+              "region": "framework strip under 'WORKS WITH 30+ FRAMEWORKS', y about 2220-2265, x 415-1025: React atom drawn as a stroked outline, the other eight logos solid"
+            }
+          ],
+          "note": "The glyph is the Ember logo, a solid circle with the mark knocked out, in the same framework-logo strip. That strip has the stroked React outline alongside filled glyphs, so the family is mixed."
+        }
+      ]
+    },
+    "keyframe:animated-gradient-text_fade-background-1__ptIFS": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/2.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes animated-gradient-text_fade-background-1__ptIFS{"
+            }
+          ],
+          "note": "Declared in styles/2.css (also in 3.css and 16.css)."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/3.css",
+              "selector": "@keyframes animated-gradient-text_fade-background-1__ptIFS",
+              "quote": "@keyframes animated-gradient-text_fade-background-1__ptIFS{"
+            }
+          ],
+          "note": "Declared in styles/3.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:animated-gradient-text_fade-background-2__e8Hk7": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/2.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes animated-gradient-text_fade-background-2__e8Hk7{"
+            }
+          ],
+          "note": "Declared in styles/2.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/3.css",
+              "selector": "@keyframes animated-gradient-text_fade-background-2__e8Hk7",
+              "quote": "@keyframes animated-gradient-text_fade-background-2__e8Hk7{"
+            }
+          ],
+          "note": "Declared in styles/3.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:animated-gradient-text_fade-background-3__NTKrh": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/2.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes animated-gradient-text_fade-background-3__NTKrh{"
+            }
+          ],
+          "note": "Declared in styles/2.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/3.css",
+              "selector": "@keyframes animated-gradient-text_fade-background-3__NTKrh",
+              "quote": "@keyframes animated-gradient-text_fade-background-3__NTKrh{"
+            }
+          ],
+          "note": "Declared in styles/3.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:animated-gradient-text_fade-foreground-1__efWVr": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/2.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes animated-gradient-text_fade-foreground-1__efWVr{"
+            }
+          ],
+          "note": "Declared in styles/2.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/3.css",
+              "selector": "@keyframes animated-gradient-text_fade-foreground-1__efWVr",
+              "quote": "@keyframes animated-gradient-text_fade-foreground-1__efWVr{"
+            }
+          ],
+          "note": "Declared in styles/3.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:animated-gradient-text_fade-foreground-2__sYrlF": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/2.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes animated-gradient-text_fade-foreground-2__sYrlF{"
+            }
+          ],
+          "note": "Declared in styles/2.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/3.css",
+              "selector": "@keyframes animated-gradient-text_fade-foreground-2__sYrlF",
+              "quote": "@keyframes animated-gradient-text_fade-foreground-2__sYrlF{"
+            }
+          ],
+          "note": "Declared in styles/3.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:animated-gradient-text_fade-foreground-3__Hg4NE": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/2.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes animated-gradient-text_fade-foreground-3__Hg4NE{"
+            }
+          ],
+          "note": "Declared in styles/2.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/3.css",
+              "selector": "@keyframes animated-gradient-text_fade-foreground-3__Hg4NE",
+              "quote": "@keyframes animated-gradient-text_fade-foreground-3__Hg4NE{"
+            }
+          ],
+          "note": "Declared in styles/3.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:bell_fadeIn__pOQOB": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes bell_fadeIn__pOQOB{"
+            }
+          ],
+          "note": "Declared in styles/4.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes bell_fadeIn__pOQOB",
+              "quote": "@keyframes bell_fadeIn__pOQOB{"
+            }
+          ],
+          "note": "Declared in styles/4.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:bell_fadeOut___HtiO": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes bell_fadeOut___HtiO{"
+            }
+          ],
+          "note": "Declared in styles/4.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes bell_fadeOut___HtiO",
+              "quote": "@keyframes bell_fadeOut___HtiO{"
+            }
+          ],
+          "note": "Declared in styles/4.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:fade-in_fade-in__UFRvA": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes fade-in_fade-in__UFRvA{"
+            }
+          ],
+          "note": "Declared in styles/4.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes fade-in_fade-in__UFRvA",
+              "quote": "@keyframes fade-in_fade-in__UFRvA{"
+            }
+          ],
+          "note": "Declared in styles/4.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:features_gradient-1__03C7I": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes features_gradient-1__03C7I{"
+            }
+          ],
+          "note": "Declared in styles/4.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes features_gradient-1__03C7I",
+              "quote": "@keyframes features_gradient-1__03C7I{"
+            }
+          ],
+          "note": "Declared in styles/4.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:features_gradient-2__fxrkn": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes features_gradient-2__fxrkn{"
+            }
+          ],
+          "note": "Declared in styles/4.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes features_gradient-2__fxrkn",
+              "quote": "@keyframes features_gradient-2__fxrkn{"
+            }
+          ],
+          "note": "Declared in styles/4.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:features_gradient-3__RBDSJ": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes features_gradient-3__RBDSJ{"
+            }
+          ],
+          "note": "Declared in styles/4.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes features_gradient-3__RBDSJ",
+              "quote": "@keyframes features_gradient-3__RBDSJ{"
+            }
+          ],
+          "note": "Declared in styles/4.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:feedback-input_appear__CMEHh": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/5.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes feedback-input_appear__CMEHh{"
+            }
+          ],
+          "note": "Declared in styles/5.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/5.css",
+              "selector": "@keyframes feedback-input_appear__CMEHh",
+              "quote": "@keyframes feedback-input_appear__CMEHh{"
+            }
+          ],
+          "note": "Declared in styles/5.css, and also in its duplicate sheet styles/7.css."
+        }
+      ]
+    },
+    "keyframe:feedback-input_appear__jBp9x": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes feedback-input_appear__jBp9x{"
+            }
+          ],
+          "note": "Declared in styles/4.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes feedback-input_appear__jBp9x",
+              "quote": "@keyframes feedback-input_appear__jBp9x{"
+            }
+          ],
+          "note": "Declared in styles/4.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:header_pulse__Qqh7B": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/5.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes header_pulse__Qqh7B{"
+            }
+          ],
+          "note": "Declared in styles/5.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/5.css",
+              "selector": "@keyframes header_pulse__Qqh7B",
+              "quote": "@keyframes header_pulse__Qqh7B{"
+            }
+          ],
+          "note": "Declared in styles/5.css, and also in its duplicate sheet styles/7.css."
+        }
+      ]
+    },
+    "keyframe:hero_background-1__GsyFC": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/2.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes hero_background-1__GsyFC{"
+            }
+          ],
+          "note": "Declared in styles/2.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/3.css",
+              "selector": "@keyframes hero_background-1__GsyFC",
+              "quote": "@keyframes hero_background-1__GsyFC{"
+            }
+          ],
+          "note": "Declared in styles/3.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:hero_background-2__ZkZqr": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/2.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes hero_background-2__ZkZqr{"
+            }
+          ],
+          "note": "Declared in styles/2.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/3.css",
+              "selector": "@keyframes hero_background-2__ZkZqr",
+              "quote": "@keyframes hero_background-2__ZkZqr{"
+            }
+          ],
+          "note": "Declared in styles/3.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:hero_background-3__C3uIw": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/2.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes hero_background-3__C3uIw{"
+            }
+          ],
+          "note": "Declared in styles/2.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/3.css",
+              "selector": "@keyframes hero_background-3__C3uIw",
+              "quote": "@keyframes hero_background-3__C3uIw{"
+            }
+          ],
+          "note": "Declared in styles/3.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:loading-dots_blink__RKBJ4": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/5.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes loading-dots_blink__RKBJ4{"
+            }
+          ],
+          "note": "Declared in styles/5.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/5.css",
+              "selector": "@keyframes loading-dots_blink__RKBJ4",
+              "quote": "@keyframes loading-dots_blink__RKBJ4{"
+            }
+          ],
+          "note": "Declared in styles/5.css, and also in its duplicate sheet styles/7.css."
+        }
+      ]
+    },
+    "keyframe:permissions-modal_fadeIn__i7V5s": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes permissions-modal_fadeIn__i7V5s{"
+            }
+          ],
+          "note": "Declared in styles/4.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes permissions-modal_fadeIn__i7V5s",
+              "quote": "@keyframes permissions-modal_fadeIn__i7V5s{"
+            }
+          ],
+          "note": "Declared in styles/4.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:popover_fadeIn__Mbcgf": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/5.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes popover_fadeIn__Mbcgf{"
+            }
+          ],
+          "note": "Declared in styles/5.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/5.css",
+              "selector": "@keyframes popover_fadeIn__Mbcgf",
+              "quote": "@keyframes popover_fadeIn__Mbcgf{"
+            }
+          ],
+          "note": "Declared in styles/5.css, and also in its duplicate sheet styles/7.css."
+        }
+      ]
+    },
+    "keyframe:progress-circle_fadeIn__KOMki": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes progress-circle_fadeIn__KOMki{"
+            }
+          ],
+          "note": "Declared in styles/4.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes progress-circle_fadeIn__KOMki",
+              "quote": "@keyframes progress-circle_fadeIn__KOMki{"
+            }
+          ],
+          "note": "Declared in styles/4.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:scope_close__7I1Ps": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes scope_close__7I1Ps{"
+            }
+          ],
+          "note": "Declared in styles/4.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes scope_close__7I1Ps",
+              "quote": "@keyframes scope_close__7I1Ps{"
+            }
+          ],
+          "note": "Declared in styles/4.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:scope_open__O6KtU": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes scope_open__O6KtU{"
+            }
+          ],
+          "note": "Declared in styles/4.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes scope_open__O6KtU",
+              "quote": "@keyframes scope_open__O6KtU{"
+            }
+          ],
+          "note": "Declared in styles/4.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:screenshot_blurryLoad__ru8Xo": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes screenshot_blurryLoad__ru8Xo{"
+            }
+          ],
+          "note": "Declared in styles/4.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/4.css",
+              "selector": "@keyframes screenshot_blurryLoad__ru8Xo",
+              "quote": "@keyframes screenshot_blurryLoad__ru8Xo{"
+            }
+          ],
+          "note": "Declared in styles/4.css, and also in its duplicate sheets."
+        }
+      ]
+    },
+    "keyframe:skeleton_loading__gmSci": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/5.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes skeleton_loading__gmSci{"
+            }
+          ],
+          "note": "Declared in styles/5.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/5.css",
+              "selector": "@keyframes skeleton_loading__gmSci",
+              "quote": "@keyframes skeleton_loading__gmSci{"
+            }
+          ],
+          "note": "Declared in styles/5.css, and also in its duplicate sheet styles/7.css."
+        }
+      ]
+    },
+    "keyframe:slider_slide__ZtEiZ": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/2.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes slider_slide__ZtEiZ{"
+            }
+          ],
+          "note": "Declared in styles/2.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/3.css",
+              "selector": "@keyframes slider_slide__ZtEiZ",
+              "quote": "@keyframes slider_slide__ZtEiZ{"
+            }
+          ],
+          "note": "Declared in styles/3.css, and also in styles/2.css, 16.css and 20.css."
+        }
+      ]
+    },
+    "keyframe:spinner_spin__YShpe": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/5.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes spinner_spin__YShpe{"
+            }
+          ],
+          "note": "Declared in styles/5.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/5.css",
+              "selector": "@keyframes spinner_spin__YShpe",
+              "quote": "@keyframes spinner_spin__YShpe{"
+            }
+          ],
+          "note": "Declared in styles/5.css, and also in its duplicate sheet styles/7.css."
+        }
+      ]
+    },
+    "keyframe:tooltip_fadeIn__OTjJJ": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/5.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes tooltip_fadeIn__OTjJJ{"
+            }
+          ],
+          "note": "Declared in styles/5.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/5.css",
+              "selector": "@keyframes tooltip_fadeIn__OTjJJ",
+              "quote": "@keyframes tooltip_fadeIn__OTjJJ{"
+            }
+          ],
+          "note": "Declared in styles/5.css, and also in its duplicate sheet styles/7.css."
+        }
+      ]
+    },
+    "keyframe:window_blink__lRrDb": {
+      "status": "decided",
+      "answer": "present",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/2.css",
+              "selector": "@keyframes",
+              "quote": "@keyframes window_blink__lRrDb{"
+            }
+          ],
+          "note": "Declared in styles/2.css."
+        },
+        {
+          "judge": "j2",
+          "answer": "present",
+          "evidence": [
+            {
+              "file": "styles/3.css",
+              "selector": "@keyframes window_blink__lRrDb",
+              "quote": "@keyframes window_blink__lRrDb{"
+            }
+          ],
+          "note": "Declared in styles/3.css, and also in its duplicate sheet styles/2.css."
+        }
+      ]
+    },
+    "pattern:hover_transform": {
+      "status": "decided",
+      "answer": "absent",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "a, button, [role=button], [class*=card]",
+              "probe": {
+                "script": "/tmp/j1-vercel-2023-01/probe.ts + probe2.ts: Playwright on page.html with its linked styles/ sheets inlined, network blocked, 1440x900. (1) Parse every non-archive styles/<n>.css, list :hover rules setting transform/translate/scale/rotate/box-shadow and count document matches of the selector with :hover removed. (2) Hover each of 111 links/buttons/cards for 450 ms and diff the computed transform, translate, scale, rotate and box-shadow of it and its descendants.",
+                "output": "{\"file\":\"styles/4.css\",\"media\":\"(hover: hover)\",\"sel\":\".feedback-input_geist-emoji-selector__R7Ixq > button:hover\",\"transform\":\"scale(1.08)\",\"matches\":0}\n{\"file\":\"styles/4.css\",\"media\":\"(hover: hover)\",\"sel\":\".styles_projectCardWrapper__zSMNk:hover:not([data-placeholder]) .styles_visitButton__Nc7Vp\",\"transform\":\"translate(25%, -40%)\",\"matches\":0}\n{\"file\":\"styles/18.css\",\"media\":\"(hover: hover)\",\"sel\":\".case-studies_contentCardWithLink__fCBNb:hover .case-studies_contentCardWithLinkLinkIcon__9Cko5\",\"transform\":\"rotate(-45deg)\",\"matches\":0}\nhover probe: candidates 111, hovered 101, computed transform changed on hover: 0, box-shadow changed on hover: 4\n  a.frameworkCard 'Next.js' transform:false shadow:true"
+              },
+              "quote": "computed transform changed on hover: 0"
+            },
+            {
+              "file": "styles/4.css",
+              "selector": ".feedback-input_geist-emoji-selector__R7Ixq>button:hover",
+              "quote": "feedback-input_geist-emoji-selector__R7Ixq>button:hover{background:var(--geist-background);transform:scale(1.08)}"
+            }
+          ],
+          "note": "Every :hover transform rule in the sheets targets a selector that matches nothing in page.html (0 matches), and hovering 101 visible links, buttons and cards changed no computed transform. Only the framework cards change on hover, and they gain a box-shadow, not a transform."
+        },
+        {
+          "judge": "j2",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "a, button, [role=button], [class*=card]",
+              "probe": {
+                "script": "/tmp/j2-vercel-2023-01/probe2.mts hover (tsx, Playwright Chromium): page.html with styles/5,4,3,8,9.css inlined, scripts removed, network aborted, transitions disabled; hover every visible a, button, [role=button] and [class*=card], compare computed transform/translate/scale/rotate of the element and all descendants before and after",
+                "output": "shadow change on hover a.frameworkCard \"Next.js\": rgba(0, 0, 0, 0.12) 0px 5px 10px 0px -> rgba(0, 0, 0, 0.12) 0px 8px 30px 0px\n...\nhovered 102 links/buttons/cards; transform changes: 0; root shadow changes: 4"
+              },
+              "quote": "hovered 102 links/buttons/cards; transform changes: 0"
+            },
+            {
+              "file": "styles/4.css",
+              "selector": ".framework-card_framework__gG5zs:hover .framework-card_circleIcon__5753g",
+              "quote": ".framework-card_framework__gG5zs:hover .framework-card_circleIcon__5753g{opacity:1}"
+            }
+          ],
+          "note": "Hovering all 102 visible links, buttons and cards changed no computed transform. Every :hover rule in the sheets that sets a transform targets classes that do not appear in page.html; the card hovers that are present change only opacity and shadow."
+        }
+      ]
+    },
+    "pattern:parallax": {
+      "status": "decided",
+      "answer": "absent",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "body *",
+              "probe": {
+                "script": "/tmp/j1-vercel-2023-01/probe2.ts + probe3.ts: Playwright on page.html with its linked styles inlined, network blocked, 1440x900; scroll to 0,900,...,5400 (400 ms each), read every element's computed transform, opacity, background-attachment, animation-timeline and document top; group elements whose document top moved by the sticky/fixed ancestor they sit in",
+                "output": "dom counts {\"tablist\":0,\"tab\":0,\"ariaSelected\":0,\"tabpanel\":0,\"revealMarkers\":0,\"scripts\":0,\"docHeight\":6977}\nscroll steps 0,900,1800,2700,3600,4500,5400: elements 933; opacity rose on scroll: 2; transform changed across steps: 0; document-position moved >=8px: 171; background-attachment fixed: 0; animation-timeline set: 0\nmoved elements grouped by pinned ancestor: [\"div.header_wrapper__S9gC_ (sticky)\",44] ... [\"div. (fixed)\",48] ... remaining NOT PINNED entries are display:none nodes whose zero box tracks scrollY (tops 0,900,1800,2700,3600,4500,5400)"
+              },
+              "quote": "transform changed across steps: 0; document-position moved >=8px: 171; background-attachment fixed: 0; animation-timeline set: 0"
+            }
+          ],
+          "note": "Scrolling changed no element's transform. There is no background-attachment: fixed, scroll timeline or data-speed/data-parallax marker. The elements that moved belong to the sticky header, a fixed layer, or are display:none nodes, so none is a layer moving at its own speed."
+        },
+        {
+          "judge": "j2",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "body *",
+              "probe": {
+                "script": "/tmp/j2-vercel-2023-01/probe3.mts scroll (tsx, Playwright Chromium): page.html with styles/5,4,3,8,9.css inlined, scripts removed, network aborted; sample every body element twice 250 ms apart at rest (timer changes), then scroll 0..6300 in 900 px steps and per step count opacity<0.1 -> >0.5 or hidden->visible changes, elements pinned to the viewport, and other transform or >=8 px document-position changes",
+                "output": "scrollHeight 6977; elements changing on a timer at rest: 0\nscroll 0->900: hidden-to-visible 0, pinned-with-viewport 128, other transform or >=8px position changes (non-timer) 42 e.g. move header_wrapper__S9gC_ header_noBorder__2 none->none top 40->900; move header_header__U_Kza none->none top 56->916; move header_nav_first__I1THP none->none top 60->920; move  none->none top 60->920\nscroll 900->1800: hidden-to-visible 0, pinned-with-viewport 170, other transform or >=8px position changes (non-timer) 0\nscroll 1800->2700: hidden-to-visible 0, pinned-with-viewport 170, other transform or >=8px position changes (non-timer) 0\nscroll 2700->3600: hidden-to-visible 0, pinned-with-viewport 170, other transform or >=8px position changes (non-timer) 0\nscroll 3600->4500: hidden-to-visible 0, pinned-with-viewport 170, other transform or >=8px position changes (non-timer) 0\nscroll 4500->5400: hidden-to-visible 0, pinned-with-viewport 170, other transform or >=8px position changes (non-timer) 0\nscroll 5400->6300: hidden-to-visible 0, pinned-with-viewport 0, other transform or >=8px position changes (non-timer) 170 e.g. move geist-show-on-mobile none->none top 5400->6077; move header_wrapper__S9gC_ header_noBorder__2 none->none top 5400->6077; move header_header__U_Kza none->none top 5416->6093; move header_nav_first__I1THP none->none top 5420->6097"
+              },
+              "quote": "scroll 900->1800: hidden-to-visible 0, pinned-with-viewport 170, other transform or >=8px position changes (non-timer) 0"
+            }
+          ],
+          "note": "Across the scroll steps, the only elements that move are the sticky header and its children, pinned to the viewport. The first step differs only by the 40 px banner offset and the last only because scrolling stops at the page end. No layer changes its transform or moves at a different speed from the page, and page.html has no background-attachment, data-speed, data-parallax or scroll timeline."
+        }
+      ]
+    },
+    "pattern:scroll_reveal": {
+      "status": "decided",
+      "answer": "absent",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "body *",
+              "probe": {
+                "script": "/tmp/j1-vercel-2023-01/probe2.ts + probe3.ts: Playwright on page.html with its linked styles inlined, network blocked; count reveal markers ([data-aos],.wow,[data-sr],[data-scroll],.in-view); scroll 0..5400 in 900 px steps and list every element whose opacity rose, with its running animation",
+                "output": "dom counts {\"tablist\":0,\"tab\":0,\"ariaSelected\":0,\"tabpanel\":0,\"revealMarkers\":0,\"scripts\":0,\"docHeight\":6977}\nscroll steps 0,900,1800,2700,3600,4500,5400: elements 933; opacity rose on scroll: 2; transform changed across steps: 0; document-position moved >=8px: 171; background-attachment fixed: 0; animation-timeline set: 0\nopacity rose: [ 'span.animated-gradient-text_foreground__kb6tN opacity 0,0,0.560709,0.908787,0.99923,1,1 animation animated-gradient-text_fade-foreground-2__sYrlF', 'span.hero_button-bg__seSDp opacity 0,0,0.560709,0.908787,0.99923,1,1 animation hero_background-2__ZkZqr' ]"
+              },
+              "quote": "\"revealMarkers\":0"
+            }
+          ],
+          "note": "No reveal markers and no animation-timeline exist. Only two elements' opacity rose during the scroll, both in the hero, and both come from timed looping keyframes (animated-gradient-text_fade-foreground-2, hero_background-2), not from scrolling into view. That is fewer than three, and they are not reveals."
+        },
+        {
+          "judge": "j2",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "body *",
+              "probe": {
+                "script": "/tmp/j2-vercel-2023-01/probe3.mts scroll (tsx, Playwright Chromium): page.html with styles/5,4,3,8,9.css inlined, scripts removed, network aborted; sample every body element twice 250 ms apart at rest (timer changes), then scroll 0..6300 in 900 px steps and per step count opacity<0.1 -> >0.5 or hidden->visible changes, elements pinned to the viewport, and other transform or >=8 px document-position changes",
+                "output": "scrollHeight 6977; elements changing on a timer at rest: 0\nscroll 0->900: hidden-to-visible 0, pinned-with-viewport 128, other transform or >=8px position changes (non-timer) 42\nscroll 900->1800: hidden-to-visible 0, pinned-with-viewport 170, other transform or >=8px position changes (non-timer) 0\nscroll 1800->2700: hidden-to-visible 0, pinned-with-viewport 170, other transform or >=8px position changes (non-timer) 0\nscroll 2700->3600: hidden-to-visible 0, pinned-with-viewport 170, other transform or >=8px position changes (non-timer) 0\nscroll 3600->4500: hidden-to-visible 0, pinned-with-viewport 170, other transform or >=8px position changes (non-timer) 0\nscroll 4500->5400: hidden-to-visible 0, pinned-with-viewport 170, other transform or >=8px position changes (non-timer) 0\nscroll 5400->6300: hidden-to-visible 0, pinned-with-viewport 0, other transform or >=8px position changes (non-timer) 170"
+              },
+              "quote": "scroll 1800->2700: hidden-to-visible 0"
+            }
+          ],
+          "note": "No element went from hidden to visible at any scroll step. page.html also has none of the reveal markers (data-aos, wow, data-sr, data-scroll, in-view, animation-timeline)."
+        }
+      ]
+    },
+    "pattern:tab_switching": {
+      "status": "decided",
+      "answer": "absent",
+      "judges": [
+        {
+          "judge": "j1",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "[role=tablist], [role=tab], [aria-selected], [role=tabpanel]",
+              "probe": {
+                "script": "/tmp/j1-vercel-2023-01/probe2.ts: Playwright on page.html with its linked styles inlined, network blocked; count tab roles and aria-selected in the DOM",
+                "output": "dom counts {\"tablist\":0,\"tab\":0,\"ariaSelected\":0,\"tabpanel\":0,\"revealMarkers\":0,\"scripts\":0,\"docHeight\":6977}"
+              },
+              "quote": "\"tablist\":0,\"tab\":0,\"ariaSelected\":0,\"tabpanel\":0"
+            },
+            {
+              "file": "full.jpg",
+              "region": "full height, full width: Develop / Preview / Ship sections are stacked vertically with static feature lists; no tab strip is visible"
+            }
+          ],
+          "note": "page.html has no tablist, tab, tabpanel or aria-selected. The full-page screenshot shows the Develop, Preview and Ship sections stacked one after another, not switched by tabs."
+        },
+        {
+          "judge": "j2",
+          "answer": "absent",
+          "evidence": [
+            {
+              "file": "page.html",
+              "selector": "[role=tablist], [role=tab], .window-with-tabs_tabs-wrapper__0ClZL",
+              "probe": {
+                "script": "/tmp/j2-vercel-2023-01/tabs.mts (tsx, Playwright Chromium): page.html with scripts removed and network aborted; count [role=tablist], [role=tab], [aria-selected], [role=tabpanel] and the children of each window-with-tabs tabs wrapper",
+                "output": "role=tablist 0; role=tab 0; [aria-selected] 0; role=tabpanel 0; window-with-tabs wrappers child counts [1,1]"
+              },
+              "quote": "role=tablist 0; role=tab 0; [aria-selected] 0"
+            },
+            {
+              "file": "page.html",
+              "selector": ".window-with-tabs_tabs-wrapper__0ClZL",
+              "quote": "<div class=\"window-with-tabs_tab__ewp2U window-with-tabs_active__0fOLV\">index.js</div>"
+            }
+          ],
+          "note": "The page has no tablist, tab or aria-selected. The only tab-styled element is a single decorative index.js tab in the editor mock-up, and it switches nothing."
+        }
+      ]
+    }
+  }
+}

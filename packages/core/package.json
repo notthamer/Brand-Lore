@@ -1,0 +1,35 @@
+{
+  "name": "brandlore",
+  "version": "0.1.0",
+  "description": "Brand Lore core: Wayback ingest and brand-history pipeline",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "brandlore": "./bin/brandlore.js"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "schema": "tsx src/history/schema-file.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.3.0",
+    "commander": "^12.1.0",
+    "culori": "^4.0.2",
+    "p-limit": "^6.1.0",
+    "parse5": "^8.0.1",
+    "playwright": "^1.48.0",
+    "pngjs": "^7.0.0",
+    "tldts": "^7.4.19",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "@types/culori": "^4.0.1",
+    "@types/node": "^22.7.0",
+    "@types/pngjs": "^6.0.5",
+    "dembrandt": "^0.39.2",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

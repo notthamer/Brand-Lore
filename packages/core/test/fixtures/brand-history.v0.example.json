@@ -1,0 +1,2403 @@
+{
+  "schemaVersion": "brand-history-v0",
+  "generatedAt": "2026-01-04T00:00:00.000Z",
+  "inputsHash": "synthetic",
+  "coreVersion": "0.0.0-test",
+  "rendererRevision": null,
+  "provider": "brandlore",
+  "host": "example.test",
+  "url": "https://example.test/",
+  "detectedAt": "2026-01-03T00:00:00.000Z",
+  "step": "quarterly",
+  "weights": {
+    "type": 0.26,
+    "primary": 0.19,
+    "surface": 0.12,
+    "text": 0.07,
+    "cta": 0.07,
+    "accent": 0.04,
+    "shape": 0.05,
+    "hero": 0.08,
+    "logo": 0.08,
+    "texture": 0.04
+  },
+  "thresholds": {
+    "boundary": 0.3,
+    "sustain": 0.8,
+    "heroOnly": 0.85,
+    "outlierHero": 0.7,
+    "quietTokens": 0.03,
+    "logoColourPrimary": 0.5,
+    "VISION_AGREE_MIN": 0.45,
+    "VISION_SAME_DEMOTE_MAX": 0.45,
+    "headlineSignalMax": 0.5,
+    "headlineMinPairs": 4
+  },
+  "paths": {
+    "hero": "snapshots/{month}/hero.png",
+    "full": "snapshots/{month}/full.jpg",
+    "page": "snapshots/{month}/page.html",
+    "captures": "brand-history/captures/{month}.json",
+    "copy": "brand-history/copy.json",
+    "archive": "https://web.archive.org/web/{ts}/{url}",
+    "archivePlayback": "https://web.archive.org/web/{ts}if_/{url}"
+  },
+  "brand": {
+    "host": "example.test",
+    "brandName": "Example",
+    "lastSeen": "2022-10",
+    "sparse": false,
+    "reading": {
+      "model": "claude-identity-model",
+      "decidedAt": "2026-01-01T00:00:00.000Z",
+      "startMonth": "2019-10",
+      "startReason": "The current site first appears in 2019-10 & stays.",
+      "confidence": "medium",
+      "previousOwner": {
+        "until": "2018-06",
+        "evidence": "different_brand_name"
+      },
+      "previousDomain": null
+    },
+    "foundedYear": null,
+    "foundedSource": "unverified_model",
+    "window": {
+      "from": "2020-01",
+      "to": "2022-10",
+      "defaulted": null,
+      "truncatedFrom": "2019-10"
+    },
+    "prologue": [
+      {
+        "month": "2017-03",
+        "quote": "Old Parts & Spares",
+        "archiveUrl": "https://web.archive.org/web/20170310000000/http://example.test/"
+      }
+    ]
+  },
+  "archive": {
+    "firstCapture": {
+      "ts": "20170310000000",
+      "url": "http://example.test/"
+    },
+    "monthsEverCaptured": 13,
+    "perMonth": [
+      {
+        "month": "2020-01",
+        "captures": 1,
+        "distinct": 1
+      },
+      {
+        "month": "2020-04",
+        "captures": 1,
+        "distinct": 1
+      },
+      {
+        "month": "2020-07",
+        "captures": 1,
+        "distinct": 1
+      },
+      {
+        "month": "2020-10",
+        "captures": 1,
+        "distinct": 1
+      },
+      {
+        "month": "2021-01",
+        "captures": 1,
+        "distinct": 1
+      },
+      {
+        "month": "2021-04",
+        "captures": 1,
+        "distinct": 1
+      },
+      {
+        "month": "2021-07",
+        "captures": 1,
+        "distinct": 1
+      },
+      {
+        "month": "2021-10",
+        "captures": 1,
+        "distinct": 1
+      },
+      {
+        "month": "2022-01",
+        "captures": 1,
+        "distinct": 1
+      },
+      {
+        "month": "2022-04",
+        "captures": 1,
+        "distinct": 1
+      },
+      {
+        "month": "2022-07",
+        "captures": 1,
+        "distinct": 1
+      },
+      {
+        "month": "2022-10",
+        "captures": 1,
+        "distinct": 1
+      }
+    ],
+    "cdxFetchedAt": "2026-01-01T00:00:00.000Z",
+    "historyFetchedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "resolution": [
+    {
+      "from": "2020-01",
+      "to": "2022-10",
+      "screenshotStep": "quarterly",
+      "tokenStep": "quarterly"
+    }
+  ],
+  "months": [
+    {
+      "month": "2019-10",
+      "capture": "outside",
+      "tokens": "none",
+      "inEra": null,
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2019-11",
+      "capture": "outside",
+      "tokens": "none",
+      "inEra": null,
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2019-12",
+      "capture": "outside",
+      "tokens": "none",
+      "inEra": null,
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2020-01",
+      "capture": "ok",
+      "tokens": "measured",
+      "inEra": "2020-01",
+      "inBand": null,
+      "inRepresentative": true,
+      "hasReference": false,
+      "markerRefs": [],
+      "renderedAt": "2026-01-02T00:00:00.000Z",
+      "ts": "20200115120000",
+      "coherence": {
+        "maxStylesheetDriftDays": 0,
+        "stylesheets": 1,
+        "incoherent": false
+      },
+      "damage": {
+        "links": 2,
+        "failed": 0,
+        "damaged": false
+      },
+      "assets": {
+        "hero": true,
+        "full": true,
+        "fullHeight": 3200,
+        "fullCapped": false
+      },
+      "heroHash": "0000000000000000",
+      "roles": {
+        "primary": "#C2410C",
+        "cta": "#C2410C",
+        "accent": "#C2410C",
+        "surface": "#FFFFFF",
+        "text": "#1F2937"
+      },
+      "roleSource": {
+        "primary": "rule",
+        "cta": "rule",
+        "accent": "rule",
+        "surface": "rule",
+        "text": "style_pass"
+      },
+      "rolesBeforeStylePass": {
+        "text": "#000000"
+      },
+      "reading": {
+        "model": "claude-test-model"
+      },
+      "palette": [
+        {
+          "hex": "#C2410C",
+          "share": 0.4
+        },
+        {
+          "hex": "#FFFFFF",
+          "share": 0.5
+        },
+        {
+          "hex": "#1F2937",
+          "share": 0.1
+        }
+      ],
+      "faces": {
+        "heading": {
+          "key": "alphagrotesk",
+          "displayName": "Alpha Grotesk",
+          "fileStem": null,
+          "resolved": true
+        },
+        "body": {
+          "key": "alphagrotesk",
+          "displayName": "Alpha Grotesk",
+          "fileStem": null,
+          "resolved": true
+        }
+      },
+      "radius": "small",
+      "radiusPx": 4,
+      "depth": 2,
+      "motion": null,
+      "icons": null,
+      "style": {
+        "class": "Minimalism",
+        "keywords": [
+          "calm"
+        ]
+      },
+      "logo": {
+        "tier": null,
+        "hash": null,
+        "file": null,
+        "captured": false
+      }
+    },
+    {
+      "month": "2020-02",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2020-01",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2020-03",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2020-01",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2020-04",
+      "capture": "ok",
+      "tokens": "reused",
+      "inEra": "2020-01",
+      "inBand": null,
+      "inRepresentative": true,
+      "hasReference": false,
+      "markerRefs": [],
+      "renderedAt": "2026-01-02T00:00:00.000Z",
+      "ts": "20200415120000",
+      "coherence": {
+        "maxStylesheetDriftDays": 0,
+        "stylesheets": 1,
+        "incoherent": false
+      },
+      "damage": {
+        "links": 2,
+        "failed": 0,
+        "damaged": false
+      },
+      "assets": {
+        "hero": true,
+        "full": true,
+        "fullHeight": 3200,
+        "fullCapped": false
+      },
+      "heroHash": "0000000000000000",
+      "reusedFrom": "2020-01",
+      "roles": {
+        "primary": "#C2410C",
+        "cta": "#C2410C",
+        "accent": "#C2410C",
+        "surface": "#FFFFFF",
+        "text": "#1F2937"
+      },
+      "roleSource": {
+        "primary": "rule",
+        "cta": "rule",
+        "accent": "rule",
+        "surface": "rule",
+        "text": "style_pass"
+      },
+      "rolesBeforeStylePass": {
+        "text": "#000000"
+      },
+      "reading": {
+        "model": "claude-test-model"
+      },
+      "palette": [
+        {
+          "hex": "#C2410C",
+          "share": 0.4
+        },
+        {
+          "hex": "#FFFFFF",
+          "share": 0.5
+        },
+        {
+          "hex": "#1F2937",
+          "share": 0.1
+        }
+      ],
+      "faces": {
+        "heading": {
+          "key": "alphagrotesk",
+          "displayName": "Alpha Grotesk",
+          "fileStem": null,
+          "resolved": true
+        },
+        "body": {
+          "key": "alphagrotesk",
+          "displayName": "Alpha Grotesk",
+          "fileStem": null,
+          "resolved": true
+        }
+      },
+      "radius": "small",
+      "radiusPx": 4,
+      "depth": 2,
+      "motion": null,
+      "icons": null,
+      "style": {
+        "class": "Minimalism",
+        "keywords": [
+          "calm"
+        ]
+      },
+      "logo": {
+        "tier": null,
+        "hash": null,
+        "file": null,
+        "captured": false
+      },
+      "score": 0,
+      "components": {
+        "type": 0,
+        "primary": 0,
+        "surface": 0,
+        "text": 0,
+        "cta": 0,
+        "accent": 0,
+        "shape": 0,
+        "hero": 0,
+        "logo": 0,
+        "texture": 0
+      }
+    },
+    {
+      "month": "2020-05",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2020-01",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2020-06",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2020-01",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2020-07",
+      "capture": "gap",
+      "tokens": "none",
+      "inEra": null,
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": [],
+      "gapReason": "blank_page",
+      "retryable": false,
+      "renderedAt": "2026-01-02T00:00:00.000Z"
+    },
+    {
+      "month": "2020-08",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2020-01",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2020-09",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2020-01",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2020-10",
+      "capture": "ok",
+      "tokens": "measured",
+      "inEra": "2020-01",
+      "inBand": null,
+      "inRepresentative": true,
+      "hasReference": false,
+      "markerRefs": [],
+      "renderedAt": "2026-01-02T00:00:00.000Z",
+      "ts": "20201015120000",
+      "coherence": {
+        "maxStylesheetDriftDays": 0,
+        "stylesheets": 1,
+        "incoherent": false
+      },
+      "damage": {
+        "links": 2,
+        "failed": 0,
+        "damaged": false
+      },
+      "assets": {
+        "hero": true,
+        "full": true,
+        "fullHeight": 3200,
+        "fullCapped": false
+      },
+      "heroHash": "0000000000000000",
+      "roles": {
+        "primary": "#C2410C",
+        "cta": "#C2410C",
+        "accent": "#C2410C",
+        "surface": "#FFFFFF",
+        "text": "#1F2937"
+      },
+      "roleSource": {
+        "primary": "rule",
+        "cta": "rule",
+        "accent": "rule",
+        "surface": "rule",
+        "text": "style_pass"
+      },
+      "rolesBeforeStylePass": {
+        "text": "#000000"
+      },
+      "reading": {
+        "model": "claude-test-model"
+      },
+      "palette": [
+        {
+          "hex": "#C2410C",
+          "share": 0.4
+        },
+        {
+          "hex": "#FFFFFF",
+          "share": 0.5
+        },
+        {
+          "hex": "#1F2937",
+          "share": 0.1
+        }
+      ],
+      "faces": {
+        "heading": {
+          "key": "alphagrotesk",
+          "displayName": "Alpha Grotesk",
+          "fileStem": null,
+          "resolved": true
+        },
+        "body": {
+          "key": "alphagrotesk",
+          "displayName": "Alpha Grotesk",
+          "fileStem": null,
+          "resolved": true
+        }
+      },
+      "radius": "small",
+      "radiusPx": 4,
+      "depth": 2,
+      "motion": null,
+      "icons": null,
+      "style": {
+        "class": "Minimalism",
+        "keywords": [
+          "calm"
+        ]
+      },
+      "logo": {
+        "tier": null,
+        "hash": null,
+        "file": null,
+        "captured": false
+      },
+      "score": 0,
+      "components": {
+        "type": 0,
+        "primary": 0,
+        "surface": 0,
+        "text": 0,
+        "cta": 0,
+        "accent": 0,
+        "shape": 0,
+        "hero": 0,
+        "logo": 0,
+        "texture": 0
+      }
+    },
+    {
+      "month": "2020-11",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2020-01",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2020-12",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2020-01",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2021-01",
+      "capture": "ok",
+      "tokens": "measured",
+      "inEra": "2020-01",
+      "inBand": null,
+      "inRepresentative": true,
+      "hasReference": false,
+      "markerRefs": [],
+      "renderedAt": "2026-01-02T00:00:00.000Z",
+      "ts": "20210115120000",
+      "coherence": {
+        "maxStylesheetDriftDays": 0,
+        "stylesheets": 1,
+        "incoherent": false
+      },
+      "damage": {
+        "links": 2,
+        "failed": 0,
+        "damaged": false
+      },
+      "assets": {
+        "hero": true,
+        "full": true,
+        "fullHeight": 3200,
+        "fullCapped": false
+      },
+      "heroHash": "0000000000000000",
+      "roles": {
+        "primary": "#C2410C",
+        "cta": "#C2410C",
+        "accent": "#C2410C",
+        "surface": "#FFFFFF",
+        "text": "#1F2937"
+      },
+      "roleSource": {
+        "primary": "rule",
+        "cta": "rule",
+        "accent": "rule",
+        "surface": "rule",
+        "text": "style_pass"
+      },
+      "rolesBeforeStylePass": {
+        "text": "#000000"
+      },
+      "reading": {
+        "model": "claude-test-model"
+      },
+      "palette": [
+        {
+          "hex": "#C2410C",
+          "share": 0.4
+        },
+        {
+          "hex": "#FFFFFF",
+          "share": 0.5
+        },
+        {
+          "hex": "#1F2937",
+          "share": 0.1
+        }
+      ],
+      "faces": {
+        "heading": {
+          "key": "alphagrotesk",
+          "displayName": "Alpha Grotesk",
+          "fileStem": null,
+          "resolved": true
+        },
+        "body": {
+          "key": "alphagrotesk",
+          "displayName": "Alpha Grotesk",
+          "fileStem": null,
+          "resolved": true
+        }
+      },
+      "radius": "small",
+      "radiusPx": 4,
+      "depth": 2,
+      "motion": null,
+      "icons": null,
+      "style": {
+        "class": "Minimalism",
+        "keywords": [
+          "calm"
+        ]
+      },
+      "logo": {
+        "tier": null,
+        "hash": null,
+        "file": null,
+        "captured": false
+      },
+      "score": 0,
+      "components": {
+        "type": 0,
+        "primary": 0,
+        "surface": 0,
+        "text": 0,
+        "cta": 0,
+        "accent": 0,
+        "shape": 0,
+        "hero": 0,
+        "logo": 0,
+        "texture": 0
+      }
+    },
+    {
+      "month": "2021-02",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": null,
+      "inBand": "b:2021-04",
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2021-03",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": null,
+      "inBand": "b:2021-04",
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2021-04",
+      "capture": "ok",
+      "tokens": "measured",
+      "inEra": "2021-04",
+      "inBand": null,
+      "inRepresentative": true,
+      "hasReference": false,
+      "markerRefs": [],
+      "renderedAt": "2026-01-02T00:00:00.000Z",
+      "ts": "20210415120000",
+      "coherence": {
+        "maxStylesheetDriftDays": 0,
+        "stylesheets": 1,
+        "incoherent": false
+      },
+      "damage": {
+        "links": 2,
+        "failed": 0,
+        "damaged": false
+      },
+      "assets": {
+        "hero": true,
+        "full": true,
+        "fullHeight": 3200,
+        "fullCapped": false
+      },
+      "heroHash": "ffffffffffffffff",
+      "roles": {
+        "primary": "#1D4ED8",
+        "cta": "#1D4ED8",
+        "accent": "#1D4ED8",
+        "surface": "#FFFFFF",
+        "text": "#1F2937"
+      },
+      "roleSource": {
+        "primary": "rule",
+        "cta": "rule",
+        "accent": "rule",
+        "surface": "rule",
+        "text": "style_pass"
+      },
+      "rolesBeforeStylePass": {
+        "text": "#000000"
+      },
+      "reading": {
+        "model": "claude-test-model"
+      },
+      "palette": [
+        {
+          "hex": "#1D4ED8",
+          "share": 0.4
+        },
+        {
+          "hex": "#FFFFFF",
+          "share": 0.5
+        },
+        {
+          "hex": "#1F2937",
+          "share": 0.1
+        }
+      ],
+      "faces": {
+        "heading": {
+          "key": "betaserif",
+          "displayName": "Beta Serif",
+          "fileStem": null,
+          "resolved": true
+        },
+        "body": {
+          "key": "betaserif",
+          "displayName": "Beta Serif",
+          "fileStem": null,
+          "resolved": true
+        }
+      },
+      "radius": "small",
+      "radiusPx": 4,
+      "depth": 2,
+      "motion": null,
+      "icons": null,
+      "style": {
+        "class": "Minimalism",
+        "keywords": [
+          "calm"
+        ]
+      },
+      "logo": {
+        "tier": null,
+        "hash": null,
+        "file": null,
+        "captured": false
+      },
+      "score": 0.64,
+      "components": {
+        "type": 1,
+        "primary": 1,
+        "surface": 0,
+        "text": 0,
+        "cta": 1,
+        "accent": 1,
+        "shape": 0,
+        "hero": 1,
+        "logo": 0,
+        "texture": 0
+      }
+    },
+    {
+      "month": "2021-05",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2021-04",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2021-06",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2021-04",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2021-07",
+      "capture": "ok",
+      "tokens": "measured",
+      "inEra": "2021-04",
+      "inBand": null,
+      "inRepresentative": true,
+      "hasReference": false,
+      "markerRefs": [],
+      "renderedAt": "2026-01-02T00:00:00.000Z",
+      "ts": "20210715120000",
+      "coherence": {
+        "maxStylesheetDriftDays": 0,
+        "stylesheets": 1,
+        "incoherent": false
+      },
+      "damage": {
+        "links": 2,
+        "failed": 0,
+        "damaged": false
+      },
+      "assets": {
+        "hero": true,
+        "full": true,
+        "fullHeight": 3200,
+        "fullCapped": false
+      },
+      "heroHash": "ffffffffffffffff",
+      "roles": {
+        "primary": "#1D4ED8",
+        "cta": "#1D4ED8",
+        "accent": "#1D4ED8",
+        "surface": "#FFFFFF",
+        "text": "#1F2937"
+      },
+      "roleSource": {
+        "primary": "rule",
+        "cta": "rule",
+        "accent": "rule",
+        "surface": "rule",
+        "text": "style_pass"
+      },
+      "rolesBeforeStylePass": {
+        "text": "#000000"
+      },
+      "reading": {
+        "model": "claude-test-model"
+      },
+      "palette": [
+        {
+          "hex": "#1D4ED8",
+          "share": 0.4
+        },
+        {
+          "hex": "#FFFFFF",
+          "share": 0.5
+        },
+        {
+          "hex": "#1F2937",
+          "share": 0.1
+        }
+      ],
+      "faces": {
+        "heading": {
+          "key": "betaserif",
+          "displayName": "Beta Serif",
+          "fileStem": null,
+          "resolved": true
+        },
+        "body": {
+          "key": "betaserif",
+          "displayName": "Beta Serif",
+          "fileStem": null,
+          "resolved": true
+        }
+      },
+      "radius": "small",
+      "radiusPx": 4,
+      "depth": 2,
+      "motion": null,
+      "icons": null,
+      "style": {
+        "class": "Minimalism",
+        "keywords": [
+          "calm"
+        ]
+      },
+      "logo": {
+        "tier": null,
+        "hash": null,
+        "file": null,
+        "captured": false
+      },
+      "score": 0,
+      "components": {
+        "type": 0,
+        "primary": 0,
+        "surface": 0,
+        "text": 0,
+        "cta": 0,
+        "accent": 0,
+        "shape": 0,
+        "hero": 0,
+        "logo": 0,
+        "texture": 0
+      }
+    },
+    {
+      "month": "2021-08",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2021-04",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2021-09",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2021-04",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2021-10",
+      "capture": "ok",
+      "tokens": "measured",
+      "inEra": "2021-04",
+      "inBand": null,
+      "inRepresentative": true,
+      "hasReference": false,
+      "markerRefs": [],
+      "renderedAt": "2026-01-02T00:00:00.000Z",
+      "ts": "20211015120000",
+      "coherence": {
+        "maxStylesheetDriftDays": 0,
+        "stylesheets": 1,
+        "incoherent": false
+      },
+      "damage": {
+        "links": 2,
+        "failed": 0,
+        "damaged": false
+      },
+      "assets": {
+        "hero": true,
+        "full": true,
+        "fullHeight": 3200,
+        "fullCapped": false
+      },
+      "heroHash": "ffffffffffffffff",
+      "roles": {
+        "primary": "#1D4ED8",
+        "cta": "#1D4ED8",
+        "accent": "#1D4ED8",
+        "surface": "#FFFFFF",
+        "text": "#1F2937"
+      },
+      "roleSource": {
+        "primary": "rule",
+        "cta": "rule",
+        "accent": "rule",
+        "surface": "rule",
+        "text": "style_pass"
+      },
+      "rolesBeforeStylePass": {
+        "text": "#000000"
+      },
+      "reading": {
+        "model": "claude-test-model"
+      },
+      "palette": [
+        {
+          "hex": "#1D4ED8",
+          "share": 0.4
+        },
+        {
+          "hex": "#FFFFFF",
+          "share": 0.5
+        },
+        {
+          "hex": "#1F2937",
+          "share": 0.1
+        }
+      ],
+      "faces": {
+        "heading": {
+          "key": "betaserif",
+          "displayName": "Beta Serif",
+          "fileStem": null,
+          "resolved": true
+        },
+        "body": {
+          "key": "betaserif",
+          "displayName": "Beta Serif",
+          "fileStem": null,
+          "resolved": true
+        }
+      },
+      "radius": "small",
+      "radiusPx": 4,
+      "depth": 2,
+      "motion": null,
+      "icons": null,
+      "style": {
+        "class": "Minimalism",
+        "keywords": [
+          "calm"
+        ]
+      },
+      "logo": {
+        "tier": null,
+        "hash": null,
+        "file": null,
+        "captured": false
+      },
+      "score": 0,
+      "components": {
+        "type": 0,
+        "primary": 0,
+        "surface": 0,
+        "text": 0,
+        "cta": 0,
+        "accent": 0,
+        "shape": 0,
+        "hero": 0,
+        "logo": 0,
+        "texture": 0
+      }
+    },
+    {
+      "month": "2021-11",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2021-04",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2021-12",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2021-04",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2022-01",
+      "capture": "ok",
+      "tokens": "measured",
+      "inEra": "2021-04",
+      "inBand": null,
+      "inRepresentative": true,
+      "hasReference": false,
+      "markerRefs": [],
+      "renderedAt": "2026-01-02T00:00:00.000Z",
+      "ts": "20220115120000",
+      "coherence": {
+        "maxStylesheetDriftDays": 0,
+        "stylesheets": 1,
+        "incoherent": false
+      },
+      "damage": {
+        "links": 2,
+        "failed": 0,
+        "damaged": false
+      },
+      "assets": {
+        "hero": true,
+        "full": true,
+        "fullHeight": 3200,
+        "fullCapped": false
+      },
+      "heroHash": "ffffffffffffffff",
+      "roles": {
+        "primary": "#1D4ED8",
+        "cta": "#1D4ED8",
+        "accent": "#1D4ED8",
+        "surface": "#FFFFFF",
+        "text": "#1F2937"
+      },
+      "roleSource": {
+        "primary": "rule",
+        "cta": "rule",
+        "accent": "rule",
+        "surface": "rule",
+        "text": "style_pass"
+      },
+      "rolesBeforeStylePass": {
+        "text": "#000000"
+      },
+      "reading": {
+        "model": "claude-test-model"
+      },
+      "palette": [
+        {
+          "hex": "#1D4ED8",
+          "share": 0.4
+        },
+        {
+          "hex": "#FFFFFF",
+          "share": 0.5
+        },
+        {
+          "hex": "#1F2937",
+          "share": 0.1
+        }
+      ],
+      "faces": {
+        "heading": {
+          "key": "betaserif",
+          "displayName": "Beta Serif",
+          "fileStem": null,
+          "resolved": true
+        },
+        "body": {
+          "key": "betaserif",
+          "displayName": "Beta Serif",
+          "fileStem": null,
+          "resolved": true
+        }
+      },
+      "radius": "small",
+      "radiusPx": 4,
+      "depth": 2,
+      "motion": null,
+      "icons": null,
+      "style": {
+        "class": "Minimalism",
+        "keywords": [
+          "calm"
+        ]
+      },
+      "logo": {
+        "tier": null,
+        "hash": null,
+        "file": null,
+        "captured": false
+      },
+      "score": 0,
+      "components": {
+        "type": 0,
+        "primary": 0,
+        "surface": 0,
+        "text": 0,
+        "cta": 0,
+        "accent": 0,
+        "shape": 0,
+        "hero": 0,
+        "logo": 0,
+        "texture": 0
+      }
+    },
+    {
+      "month": "2022-02",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2021-04",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2022-03",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2021-04",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2022-04",
+      "capture": "ok",
+      "tokens": "measured",
+      "inEra": "2021-04",
+      "inBand": null,
+      "inRepresentative": true,
+      "hasReference": false,
+      "markerRefs": [],
+      "renderedAt": "2026-01-02T00:00:00.000Z",
+      "ts": "20220415120000",
+      "coherence": {
+        "maxStylesheetDriftDays": 0,
+        "stylesheets": 1,
+        "incoherent": false
+      },
+      "damage": {
+        "links": 2,
+        "failed": 0,
+        "damaged": false
+      },
+      "assets": {
+        "hero": true,
+        "full": true,
+        "fullHeight": 3200,
+        "fullCapped": false
+      },
+      "heroHash": "ffffffffffffffff",
+      "roles": {
+        "primary": "#1D4ED8",
+        "cta": "#1D4ED8",
+        "accent": "#1D4ED8",
+        "surface": "#FFFFFF",
+        "text": "#1F2937"
+      },
+      "roleSource": {
+        "primary": "rule",
+        "cta": "rule",
+        "accent": "rule",
+        "surface": "rule",
+        "text": "style_pass"
+      },
+      "rolesBeforeStylePass": {
+        "text": "#000000"
+      },
+      "reading": {
+        "model": "claude-test-model"
+      },
+      "palette": [
+        {
+          "hex": "#1D4ED8",
+          "share": 0.4
+        },
+        {
+          "hex": "#FFFFFF",
+          "share": 0.5
+        },
+        {
+          "hex": "#1F2937",
+          "share": 0.1
+        }
+      ],
+      "faces": {
+        "heading": {
+          "key": "betaserif",
+          "displayName": "Beta Serif",
+          "fileStem": null,
+          "resolved": true
+        },
+        "body": {
+          "key": "betaserif",
+          "displayName": "Beta Serif",
+          "fileStem": null,
+          "resolved": true
+        }
+      },
+      "radius": "small",
+      "radiusPx": 4,
+      "depth": 2,
+      "motion": null,
+      "icons": null,
+      "style": {
+        "class": "Minimalism",
+        "keywords": [
+          "calm"
+        ]
+      },
+      "logo": {
+        "tier": null,
+        "hash": null,
+        "file": null,
+        "captured": false
+      },
+      "score": 0,
+      "components": {
+        "type": 0,
+        "primary": 0,
+        "surface": 0,
+        "text": 0,
+        "cta": 0,
+        "accent": 0,
+        "shape": 0,
+        "hero": 0,
+        "logo": 0,
+        "texture": 0
+      }
+    },
+    {
+      "month": "2022-05",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2021-04",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2022-06",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2021-04",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2022-07",
+      "capture": "ok",
+      "tokens": "measured",
+      "inEra": "2021-04",
+      "inBand": null,
+      "inRepresentative": true,
+      "hasReference": false,
+      "markerRefs": [],
+      "renderedAt": "2026-01-02T00:00:00.000Z",
+      "ts": "20220715120000",
+      "coherence": {
+        "maxStylesheetDriftDays": 0,
+        "stylesheets": 1,
+        "incoherent": false
+      },
+      "damage": {
+        "links": 2,
+        "failed": 0,
+        "damaged": false
+      },
+      "assets": {
+        "hero": true,
+        "full": true,
+        "fullHeight": 3200,
+        "fullCapped": false
+      },
+      "heroHash": "ffffffffffffffff",
+      "roles": {
+        "primary": "#1D4ED8",
+        "cta": "#1D4ED8",
+        "accent": "#1D4ED8",
+        "surface": "#FFFFFF",
+        "text": "#1F2937"
+      },
+      "roleSource": {
+        "primary": "rule",
+        "cta": "rule",
+        "accent": "rule",
+        "surface": "rule",
+        "text": "style_pass"
+      },
+      "rolesBeforeStylePass": {
+        "text": "#000000"
+      },
+      "reading": {
+        "model": "claude-test-model"
+      },
+      "palette": [
+        {
+          "hex": "#1D4ED8",
+          "share": 0.4
+        },
+        {
+          "hex": "#FFFFFF",
+          "share": 0.5
+        },
+        {
+          "hex": "#1F2937",
+          "share": 0.1
+        }
+      ],
+      "faces": {
+        "heading": {
+          "key": "betaserif",
+          "displayName": "Beta Serif",
+          "fileStem": null,
+          "resolved": true
+        },
+        "body": {
+          "key": "betaserif",
+          "displayName": "Beta Serif",
+          "fileStem": null,
+          "resolved": true
+        }
+      },
+      "radius": "small",
+      "radiusPx": 4,
+      "depth": 2,
+      "motion": null,
+      "icons": null,
+      "style": {
+        "class": "Minimalism",
+        "keywords": [
+          "calm"
+        ]
+      },
+      "logo": {
+        "tier": null,
+        "hash": null,
+        "file": null,
+        "captured": false
+      },
+      "score": 0,
+      "components": {
+        "type": 0,
+        "primary": 0,
+        "surface": 0,
+        "text": 0,
+        "cta": 0,
+        "accent": 0,
+        "shape": 0,
+        "hero": 0,
+        "logo": 0,
+        "texture": 0
+      }
+    },
+    {
+      "month": "2022-08",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2021-04",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2022-09",
+      "capture": "unsampled",
+      "tokens": "none",
+      "inEra": "2021-04",
+      "inBand": null,
+      "inRepresentative": false,
+      "hasReference": false,
+      "markerRefs": []
+    },
+    {
+      "month": "2022-10",
+      "capture": "ok",
+      "tokens": "measured",
+      "inEra": "2021-04",
+      "inBand": null,
+      "inRepresentative": true,
+      "hasReference": false,
+      "markerRefs": [],
+      "renderedAt": "2026-01-02T00:00:00.000Z",
+      "ts": "20221015120000",
+      "coherence": {
+        "maxStylesheetDriftDays": 0,
+        "stylesheets": 1,
+        "incoherent": false
+      },
+      "damage": {
+        "links": 2,
+        "failed": 0,
+        "damaged": false
+      },
+      "assets": {
+        "hero": true,
+        "full": true,
+        "fullHeight": 3200,
+        "fullCapped": false
+      },
+      "heroHash": "ffffffffffffffff",
+      "roles": {
+        "primary": "#1D4ED8",
+        "cta": "#1D4ED8",
+        "accent": "#1D4ED8",
+        "surface": "#FFFFFF",
+        "text": "#1F2937"
+      },
+      "roleSource": {
+        "primary": "rule",
+        "cta": "rule",
+        "accent": "rule",
+        "surface": "rule",
+        "text": "style_pass"
+      },
+      "rolesBeforeStylePass": {
+        "text": "#000000"
+      },
+      "reading": {
+        "model": "claude-test-model"
+      },
+      "palette": [
+        {
+          "hex": "#1D4ED8",
+          "share": 0.4
+        },
+        {
+          "hex": "#FFFFFF",
+          "share": 0.5
+        },
+        {
+          "hex": "#1F2937",
+          "share": 0.1
+        }
+      ],
+      "faces": {
+        "heading": {
+          "key": "betaserif",
+          "displayName": "Beta Serif",
+          "fileStem": null,
+          "resolved": true
+        },
+        "body": {
+          "key": "betaserif",
+          "displayName": "Beta Serif",
+          "fileStem": null,
+          "resolved": true
+        }
+      },
+      "radius": "small",
+      "radiusPx": 4,
+      "depth": 2,
+      "motion": null,
+      "icons": null,
+      "style": {
+        "class": "Minimalism",
+        "keywords": [
+          "calm"
+        ]
+      },
+      "logo": {
+        "tier": null,
+        "hash": null,
+        "file": null,
+        "captured": false
+      },
+      "score": 0,
+      "components": {
+        "type": 0,
+        "primary": 0,
+        "surface": 0,
+        "text": 0,
+        "cta": 0,
+        "accent": 0,
+        "shape": 0,
+        "hero": 0,
+        "logo": 0,
+        "texture": 0
+      }
+    }
+  ],
+  "eras": [
+    {
+      "id": "e:2020-01",
+      "number": 1,
+      "start": "2020-01",
+      "end": "2021-01",
+      "lastListedMonth": "2021-01",
+      "months": [
+        "2020-01",
+        "2020-04",
+        "2020-10",
+        "2021-01"
+      ],
+      "monthsUsed": {
+        "renders": 4,
+        "measured": 3,
+        "reused": 1,
+        "imageOnly": 0,
+        "suspect": 0,
+        "gaps": 1,
+        "unsampled": 8,
+        "calendar": 13
+      },
+      "durationToNextMonths": 15,
+      "firstTs": "20200115120000",
+      "lastTs": "20210115120000",
+      "plateMonth": "2021-01",
+      "changeType": null,
+      "confidence": null,
+      "representative": {
+        "tokens": {
+          "colors": {
+            "primary": "#C2410C",
+            "cta": "#C2410C",
+            "accent": "#C2410C",
+            "surface": "#FFFFFF",
+            "text": "#1F2937",
+            "palette": [
+              {
+                "hex": "#C2410C",
+                "share": 0.4
+              },
+              {
+                "hex": "#FFFFFF",
+                "share": 0.5
+              },
+              {
+                "hex": "#1F2937",
+                "share": 0.1
+              }
+            ]
+          },
+          "type": {
+            "heading": {
+              "family": "Alpha Grotesk"
+            },
+            "body": {
+              "family": "Alpha Grotesk"
+            }
+          },
+          "shape": {
+            "radius": "small",
+            "radiusPx": 4
+          },
+          "elevation": {
+            "shadowDepth": 2,
+            "shadowLevels": 3
+          },
+          "style": {
+            "primary": "Minimalism",
+            "keywords": [
+              "calm"
+            ],
+            "textures": [
+              "flat"
+            ]
+          }
+        },
+        "spread": {
+          "primary": {
+            "share": 1,
+            "distinct": 1
+          },
+          "cta": {
+            "share": 1,
+            "distinct": 1
+          },
+          "accent": {
+            "share": 1,
+            "distinct": 1
+          },
+          "surface": {
+            "share": 1,
+            "distinct": 1
+          },
+          "text": {
+            "share": 1,
+            "distinct": 1
+          },
+          "heading": {
+            "share": 1,
+            "distinct": 1
+          },
+          "body": {
+            "share": 1,
+            "distinct": 1
+          },
+          "radius": {
+            "share": 1,
+            "distinct": 1
+          },
+          "depth": {
+            "share": 1,
+            "distinct": 1
+          },
+          "style": {
+            "share": 1,
+            "distinct": 1
+          }
+        },
+        "basis": {
+          "weighting": "by month",
+          "months": 4
+        },
+        "evidenceBy": {
+          "primary": {
+            "month": "2021-01",
+            "rule": "rule",
+            "evidence": "chromatic: most used chromatic palette colour"
+          },
+          "cta": {
+            "month": "2021-01",
+            "rule": "rule"
+          },
+          "accent": {
+            "month": "2021-01",
+            "rule": "rule"
+          },
+          "surface": {
+            "month": "2021-01",
+            "rule": "rule"
+          },
+          "text": {
+            "month": "2021-01",
+            "rule": "style_pass",
+            "evidence": "swapped #000000 -> #1F2937"
+          },
+          "heading": {
+            "month": "2021-01",
+            "rule": "rule"
+          },
+          "body": {
+            "month": "2021-01",
+            "rule": "rule"
+          },
+          "radius": {
+            "month": "2021-01",
+            "rule": "rule"
+          },
+          "depth": {
+            "month": "2021-01",
+            "rule": "rule"
+          },
+          "style": {
+            "month": "2021-01",
+            "rule": "rule"
+          }
+        },
+        "reading": {
+          "model": "claude-test-model"
+        }
+      },
+      "reading": {
+        "model": "claude-test-model",
+        "abstained": false,
+        "voice": {
+          "tone": [
+            "plain",
+            "calm"
+          ],
+          "person": "you",
+          "sentence_length": "short",
+          "jargon": "low",
+          "cta_verb": "start",
+          "category_phrase": "small tools",
+          "audience": "smb",
+          "one_line": "Short and plain."
+        },
+        "voiceBasis": "headline",
+        "voiceDrift": null
+      },
+      "insights": null,
+      "caveats": [],
+      "titleDraft": {
+        "text": "Make small things well",
+        "month": "2020-01",
+        "rule": "modal",
+        "continued": false,
+        "checked": false
+      }
+    },
+    {
+      "id": "e:2021-04",
+      "number": 2,
+      "start": "2021-04",
+      "end": "2022-10",
+      "lastListedMonth": "2022-10",
+      "months": [
+        "2021-04",
+        "2021-07",
+        "2021-10",
+        "2022-01",
+        "2022-04",
+        "2022-07",
+        "2022-10"
+      ],
+      "monthsUsed": {
+        "renders": 7,
+        "measured": 7,
+        "reused": 0,
+        "imageOnly": 0,
+        "suspect": 0,
+        "gaps": 0,
+        "unsampled": 12,
+        "calendar": 19
+      },
+      "durationToNextMonths": null,
+      "firstTs": "20210415120000",
+      "lastTs": "20221015120000",
+      "plateMonth": "2022-10",
+      "changeType": "rebrand",
+      "confidence": "high",
+      "representative": {
+        "tokens": {
+          "colors": {
+            "primary": "#1D4ED8",
+            "cta": "#1D4ED8",
+            "accent": "#1D4ED8",
+            "surface": "#FFFFFF",
+            "text": "#1F2937",
+            "palette": [
+              {
+                "hex": "#1D4ED8",
+                "share": 0.4
+              },
+              {
+                "hex": "#FFFFFF",
+                "share": 0.5
+              },
+              {
+                "hex": "#1F2937",
+                "share": 0.1
+              }
+            ]
+          },
+          "type": {
+            "heading": {
+              "family": "Beta Serif"
+            },
+            "body": {
+              "family": "Beta Serif"
+            }
+          },
+          "shape": {
+            "radius": "small",
+            "radiusPx": 4
+          },
+          "elevation": {
+            "shadowDepth": 2,
+            "shadowLevels": 3
+          },
+          "style": {
+            "primary": "Minimalism",
+            "keywords": [
+              "calm"
+            ],
+            "textures": [
+              "flat"
+            ]
+          }
+        },
+        "spread": {
+          "primary": {
+            "share": 1,
+            "distinct": 1
+          },
+          "cta": {
+            "share": 1,
+            "distinct": 1
+          },
+          "accent": {
+            "share": 1,
+            "distinct": 1
+          },
+          "surface": {
+            "share": 1,
+            "distinct": 1
+          },
+          "text": {
+            "share": 1,
+            "distinct": 1
+          },
+          "heading": {
+            "share": 1,
+            "distinct": 1
+          },
+          "body": {
+            "share": 1,
+            "distinct": 1
+          },
+          "radius": {
+            "share": 1,
+            "distinct": 1
+          },
+          "depth": {
+            "share": 1,
+            "distinct": 1
+          },
+          "style": {
+            "share": 1,
+            "distinct": 1
+          }
+        },
+        "basis": {
+          "weighting": "by month",
+          "months": 7
+        },
+        "evidenceBy": {
+          "primary": {
+            "month": "2022-10",
+            "rule": "rule",
+            "evidence": "chromatic: most used chromatic palette colour"
+          },
+          "cta": {
+            "month": "2022-10",
+            "rule": "rule"
+          },
+          "accent": {
+            "month": "2022-10",
+            "rule": "rule"
+          },
+          "surface": {
+            "month": "2022-10",
+            "rule": "rule"
+          },
+          "text": {
+            "month": "2022-10",
+            "rule": "style_pass",
+            "evidence": "swapped #000000 -> #1F2937"
+          },
+          "heading": {
+            "month": "2022-10",
+            "rule": "rule"
+          },
+          "body": {
+            "month": "2022-10",
+            "rule": "rule"
+          },
+          "radius": {
+            "month": "2022-10",
+            "rule": "rule"
+          },
+          "depth": {
+            "month": "2022-10",
+            "rule": "rule"
+          },
+          "style": {
+            "month": "2022-10",
+            "rule": "rule"
+          }
+        },
+        "reading": {
+          "model": "claude-test-model"
+        }
+      },
+      "reading": {
+        "model": "claude-test-model",
+        "abstained": false,
+        "voice": {
+          "tone": [
+            "plain",
+            "calm"
+          ],
+          "person": "you",
+          "sentence_length": "short",
+          "jargon": "low",
+          "cta_verb": "start",
+          "category_phrase": "small tools",
+          "audience": "smb",
+          "one_line": "Short and plain."
+        },
+        "voiceBasis": "headline",
+        "voiceDrift": null
+      },
+      "insights": null,
+      "caveats": [],
+      "titleDraft": {
+        "text": "Make small things well for everyone",
+        "month": "2021-04",
+        "rule": "modal",
+        "continued": true,
+        "checked": false
+      }
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "b:2021-04",
+      "eraStart": "2021-04",
+      "number": 1,
+      "prevMonth": "2021-01",
+      "firstMonth": "2021-04",
+      "baseMonth": "2021-01",
+      "thenMonth": "2021-01",
+      "nowMonth": "2021-04",
+      "tsPrev": "20210115120000",
+      "tsFirst": "20210415120000",
+      "days": 90,
+      "band": {
+        "months": [
+          "2021-02",
+          "2021-03"
+        ]
+      },
+      "skipped": [],
+      "afterReadableLagMonths": 0,
+      "unreadable": {
+        "k": 0,
+        "n": 0
+      },
+      "between": [
+        "2021-02",
+        "2021-04"
+      ],
+      "openingScore": 0.64,
+      "openedBy": "total",
+      "margin": 0.34,
+      "openingComponents": {
+        "type": 1,
+        "primary": 1,
+        "surface": 0,
+        "text": 0,
+        "cta": 1,
+        "accent": 1,
+        "shape": 0,
+        "hero": 1,
+        "logo": 0,
+        "texture": 0
+      },
+      "changeType": "rebrand",
+      "sustainedScore": 0.64,
+      "seenKind": "rebrand",
+      "kindsDisagree": false,
+      "chips": [
+        {
+          "component": "type",
+          "before": "Alpha Grotesk",
+          "after": "Beta Serif",
+          "contribution": 0.26
+        },
+        {
+          "component": "primary",
+          "before": "#C2410C",
+          "after": "#1D4ED8",
+          "contribution": 0.19,
+          "deltaE": 0.3662
+        },
+        {
+          "component": "cta",
+          "before": "#C2410C",
+          "after": "#1D4ED8",
+          "contribution": 0.07,
+          "deltaE": 0.3662
+        }
+      ],
+      "kept": [
+        {
+          "component": "surface",
+          "value": "#FFFFFF",
+          "deltaE": 0
+        },
+        {
+          "component": "text",
+          "value": "#1F2937",
+          "deltaE": 0
+        },
+        {
+          "component": "shape",
+          "value": "4 px, depth 2"
+        }
+      ],
+      "signatureChanges": [],
+      "signatureLabels": null,
+      "reading": {
+        "model": "claude-test-model",
+        "verdict": {
+          "verdict": "rebranded",
+          "layout": "redesigned",
+          "changes": [
+            "new face and colour"
+          ],
+          "confidence": "high",
+          "imagery": "typographic",
+          "note": "A new face and a blue primary."
+        }
+      },
+      "pairSeen": {
+        "then": "2021-01",
+        "now": "2021-04",
+        "thenReadable": true,
+        "nowReadable": true
+      },
+      "verdictStruck": false,
+      "confirmation": {
+        "status": "ok",
+        "source": "cache"
+      },
+      "confidence": "high",
+      "confidenceParts": {
+        "score": {
+          "rule": "total",
+          "value": 0.64,
+          "threshold": 0.3
+        },
+        "margin": 0.34,
+        "vision": {
+          "verdict": "rebranded",
+          "confidence": "high",
+          "struck": false
+        },
+        "sustained": {
+          "checked": true,
+          "rule": "total",
+          "value": 0.64,
+          "threshold": 0.24,
+          "total": 0.64
+        },
+        "readability": {
+          "thenReadable": true,
+          "nowReadable": true,
+          "afterReadableLagMonths": 0
+        },
+        "confirmation": "ok"
+      },
+      "provisional": false,
+      "suspectCapture": false,
+      "ownerChange": false,
+      "why": {
+        "status": "not_run"
+      }
+    }
+  ],
+  "markers": {
+    "transients": [],
+    "minor": [],
+    "repositionings": [],
+    "broken": []
+  },
+  "dna": {
+    "strict": {
+      "colors": [
+        "#FFFFFF",
+        "#1F2937"
+      ],
+      "fonts": []
+    },
+    "drawn": false
+  },
+  "survival": [
+    {
+      "trackId": "t:colour:brand-c2410c",
+      "kind": "colour",
+      "role": "accent",
+      "roles": [
+        "accent",
+        "cta",
+        "primary"
+      ],
+      "pool": "brand",
+      "shades": [
+        {
+          "hex": "#C2410C",
+          "from": "2020-01",
+          "to": "2021-01"
+        }
+      ],
+      "since": "2020-01",
+      "until": "2021-01",
+      "eras": {
+        "n": 1,
+        "of": 2
+      },
+      "eraStarts": [
+        "2020-01"
+      ],
+      "neutral": false,
+      "alias": null,
+      "heirloom": false,
+      "headline": false,
+      "provisional": false
+    },
+    {
+      "trackId": "t:colour:brand-1d4ed8",
+      "kind": "colour",
+      "role": "accent",
+      "roles": [
+        "accent",
+        "cta",
+        "primary"
+      ],
+      "pool": "brand",
+      "shades": [
+        {
+          "hex": "#1D4ED8",
+          "from": "2021-04",
+          "to": "2022-10"
+        }
+      ],
+      "since": "2021-04",
+      "until": "2022-10",
+      "eras": {
+        "n": 1,
+        "of": 2
+      },
+      "eraStarts": [
+        "2021-04"
+      ],
+      "neutral": false,
+      "alias": null,
+      "heirloom": false,
+      "headline": false,
+      "provisional": false
+    },
+    {
+      "trackId": "t:colour:surface-ffffff",
+      "kind": "colour",
+      "role": "surface",
+      "roles": [
+        "surface"
+      ],
+      "pool": "surface",
+      "shades": [
+        {
+          "hex": "#FFFFFF",
+          "from": "2020-01",
+          "to": "2022-10"
+        }
+      ],
+      "since": "2020-01",
+      "until": "2022-10",
+      "eras": {
+        "n": 2,
+        "of": 2
+      },
+      "eraStarts": [
+        "2020-01",
+        "2021-04"
+      ],
+      "neutral": true,
+      "alias": null,
+      "heirloom": true,
+      "headline": false,
+      "provisional": false
+    },
+    {
+      "trackId": "t:colour:text-1f2937",
+      "kind": "colour",
+      "role": "text",
+      "roles": [
+        "text"
+      ],
+      "pool": "text",
+      "shades": [
+        {
+          "hex": "#1F2937",
+          "from": "2020-01",
+          "to": "2022-10"
+        }
+      ],
+      "since": "2020-01",
+      "until": "2022-10",
+      "eras": {
+        "n": 2,
+        "of": 2
+      },
+      "eraStarts": [
+        "2020-01",
+        "2021-04"
+      ],
+      "neutral": true,
+      "alias": null,
+      "heirloom": true,
+      "headline": false,
+      "provisional": false
+    },
+    {
+      "trackId": "t:face:heading-alphagrotesk",
+      "kind": "face",
+      "role": "heading",
+      "roles": [
+        "heading"
+      ],
+      "pool": "heading",
+      "shades": [],
+      "face": {
+        "key": "alphagrotesk",
+        "displayName": "Alpha Grotesk",
+        "basis": "name"
+      },
+      "since": "2020-01",
+      "until": "2021-01",
+      "eras": {
+        "n": 1,
+        "of": 2
+      },
+      "eraStarts": [
+        "2020-01"
+      ],
+      "neutral": false,
+      "alias": null,
+      "heirloom": false,
+      "headline": false,
+      "provisional": false
+    },
+    {
+      "trackId": "t:face:heading-betaserif",
+      "kind": "face",
+      "role": "heading",
+      "roles": [
+        "heading"
+      ],
+      "pool": "heading",
+      "shades": [],
+      "face": {
+        "key": "betaserif",
+        "displayName": "Beta Serif",
+        "basis": "name"
+      },
+      "since": "2021-04",
+      "until": "2022-10",
+      "eras": {
+        "n": 1,
+        "of": 2
+      },
+      "eraStarts": [
+        "2021-04"
+      ],
+      "neutral": false,
+      "alias": null,
+      "heirloom": false,
+      "headline": false,
+      "provisional": false
+    }
+  ],
+  "cadence": {
+    "intervals": [],
+    "n": 0,
+    "breaks": [
+      "2021-04"
+    ],
+    "now": "2022-10",
+    "monthsSinceLastBreak": 18,
+    "biggestBreak": {
+      "start": "2021-04",
+      "score": 0.64,
+      "margin": 0.34
+    }
+  },
+  "quality": {
+    "confirmation": {
+      "requested": 1,
+      "judged": 1,
+      "failed": 0
+    },
+    "partial": false,
+    "cost": {
+      "usd": 0,
+      "calls": 0
+    },
+    "droppedMarkers": [],
+    "referenceAgreement": null,
+    "excludedMonths": [
+      {
+        "month": "2020-07",
+        "reason": "gap: blank_page"
+      }
+    ],
+    "noBase": [],
+    "headlines": {
+      "status": "ok",
+      "signal": 0,
+      "pairs": 10,
+      "empty": 0
+    },
+    "method": {
+      "chips": "the boundary's own score on its base month → first month, smoothed series, top 3 without no-ops",
+      "kept": "colour roles within the representative cluster radius; type, shape and logo at component score 0",
+      "keptColourDeltaE": 0.05,
+      "survivalLinkDeltaE": 0.08,
+      "survivalPresenceShare": 0.3333,
+      "survivalHueGuardDeg": 15,
+      "survivalHueGuardChroma": 0.04,
+      "headlineFoldMinWords": 3,
+      "chapterModalMinShare": 0.5,
+      "incoherentDriftDays": 180,
+      "damagedCssShare": 0.5,
+      "representativeWeighting": "by month",
+      "now": "the latest readable month in the file"
+    }
+  },
+  "next": {
+    "status": "not_run"
+  },
+  "lore": {
+    "status": "not_run"
+  }
+}

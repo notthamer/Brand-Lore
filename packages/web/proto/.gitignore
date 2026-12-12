@@ -1,0 +1,11 @@
+# Generated from data/ by build/build.sh. Captures, logos and specimen images stay local, like data/.
+data.json
+brand.json
+hero.json
+fixtures.json
+shelf.json
+img/
+atlas-spec/
+work/
+b/
+dist/

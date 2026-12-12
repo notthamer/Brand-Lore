@@ -1,0 +1,17 @@
+{
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "data/**": true,
+    "packages/web/proto/img/**": true,
+    "packages/web/proto/work/**": true,
+    "packages/web/proto/atlas-spec/**": true
+  },
+  "search.exclude": {
+    "data/**": true,
+    "packages/web/proto/img/**": true,
+    "packages/web/proto/work/**": true,
+    "packages/web/proto/atlas-spec/**": true,
+    "packages/web/proto/vendor/**": true,
+    "packages/web/proto/{data,brand,hero,fixtures,shelf}.json": true
+  }
+}

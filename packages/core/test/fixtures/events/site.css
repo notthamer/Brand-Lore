@@ -1,0 +1,9 @@
+body { font-family: "Gamma Grotesk", sans-serif; }
+@font-face { font-family: "Gamma Grotesk"; src: url("../fonts/Gamma-Grotesk.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Hashy Face"; src: url("/web/20200115120000im_/https://static.cdnhost.test/media/0a1b2c3d4e.woff2") format("woff2"); }
+@font-face { font-family: "Weighty Face"; src: url(https://static.cdnhost.test/fonts/700-bold-italic.woff2); }
+@font-face { font-family: "Glyph Set"; src: url(https://static.cdnhost.test/fonts/site-icons.woff2); }
+@font-face { font-family: "Data Face"; src: url(data:font/woff2;base64,AAAA); }
+@font-face { font-family: "House Sans"; src: url("../fonts/Epsilon-Grotesk.woff2") format("woff2"); }
+@font-face { font-family: __Example_Fallback_abc123; src: local("Arial"); ascent-override: 90%; size-adjust: 107%; }
+@font-face { font-family: "Local First"; src: local("Local First"), url(https://static.cdnhost.test/fonts/Local-First.woff2) format("woff2"); }

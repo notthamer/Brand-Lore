@@ -1,0 +1,88 @@
+{
+  "host": "linear.app",
+  "labelledAt": "2026-10-29",
+  "method": "Eyeballed monthly hero screenshots from Stage 1 (quarterly contact sheet, then the months around each change).",
+  "coverage": {
+    "from": "2019-04",
+    "to": "2026-10",
+    "step": "monthly"
+  },
+  "eras": [
+    {
+      "start": "2019-04",
+      "end": "2020-11",
+      "label": "Flat near-black page, centred 'The issue tracking tool you'll enjoy using', small app screenshot",
+      "style": "Dark Mode Tech",
+      "styleAlt": "Minimalism"
+    },
+    {
+      "start": "2020-12",
+      "end": "2022-09",
+      "label": "Same headline over the blue-to-magenta gradient glow with grid, release badge above the title",
+      "style": "Dark Mode Tech",
+      "styleAlt": "Gradient / Aurora"
+    },
+    {
+      "start": "2022-10",
+      "end": "2024-05",
+      "label": "'Linear is a better way to build products', lighter type weight, large app mockup, purple glow",
+      "style": "Dark Mode Tech",
+      "styleAlt": "Gradient / Aurora"
+    },
+    {
+      "start": "2024-06",
+      "end": "2026-01",
+      "label": "'Linear is a purpose-built tool for planning and building products', left-aligned, 3D app mockup, flatter dark surface",
+      "style": "Dark Mode Tech",
+      "styleAlt": "Swiss / International"
+    },
+    {
+      "start": "2026-02",
+      "end": "2026-10",
+      "label": "'The product development system for teams and agents', smaller left-aligned headline, flat app screenshot, no 3D tilt",
+      "style": "Dark Mode Tech",
+      "styleAlt": "Swiss / International"
+    }
+  ],
+  "rebrands": [
+    {
+      "month": "2020-12",
+      "confidence": "exact",
+      "note": "2020-11 is still flat black; 2020-12 introduces the gradient glow."
+    },
+    {
+      "month": "2022-10",
+      "confidence": "exact",
+      "note": "2022-09 still has the old headline and gradient."
+    },
+    {
+      "month": "2024-06",
+      "confidence": "exact",
+      "note": "2024-05 is the 'better way' design; 2024-06 is the new one. Months 2024-07..2025-01 first rendered dark (playback shim bug), fixed by re-rendering; the detector should see one era here."
+    },
+    {
+      "month": "2026-02",
+      "confidence": "exact",
+      "note": "2026-01 is still 'purpose-built tool'; 2026-02 introduces the new headline and flat layout. Found only after the tuning task made 2026 render."
+    }
+  ],
+  "notRebrands": [
+    {
+      "month": "2020-07",
+      "note": "Background lightened slightly and an app screenshot appeared below the fold. Same type, layout and palette."
+    },
+    {
+      "months": "2019-04..2022-09",
+      "note": "Headline copy identical across two visual rebrands. Copy is not the signal; the palette and glow are."
+    },
+    {
+      "months": "2023-04, 2024-04",
+      "note": "App mockup rendered as an empty dark box (lazy image or animation not finished). Render noise, not a design change."
+    },
+    {
+      "months": "2024-06..2026-01",
+      "note": "Hero copy constant; the right-hand chip ('Introducing Linear for Agents', 'New: Product Intelligence') changes monthly. Noise."
+    }
+  ],
+  "styleMethod": "Hand label per era from the hero screenshots, in Taste's style vocabulary; styleAlt is the second reading a designer could defend."
+}
