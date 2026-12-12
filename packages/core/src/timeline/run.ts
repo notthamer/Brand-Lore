@@ -1,5 +1,5 @@
 /**
- * `brandlore timeline <url>`: the company timeline from web search (task 2 of docs/company-timeline-plan.md).
+ * `brandlore timeline <url>`: the company timeline from web search.
  * Runs the four passes in parallel, puts every candidate through the verify gate, merges, and writes
  * data/<host>/timeline/timeline.json with every rejection and the receipts. Spend goes to ledger.json as "timeline".
  * Exit 0 done, 1 failed (no pass produced an answer), 3 partial (a pass failed or a cap stopped one).
@@ -12,7 +12,7 @@ import { mergeLedger, emptyLedger, recordSpend } from "../extract/ledger.js";
 import { writeIfChanged } from "../history/run.js";
 import { normaliseTarget } from "../util/slug.js";
 import { log } from "../util/log.js";
-import { defaultClient, type ClientFactory } from "../brandstart/judge.js";
+import { defaultClient, type ClientFactory } from "../util/claude.js";
 import { pageFetcher } from "./fetch.js";
 import { mergeVerified } from "./merge.js";
 import { PASSES, searchShare, type Pass } from "./passes.js";

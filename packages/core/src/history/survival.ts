@@ -1,5 +1,5 @@
 /**
- * Survival spans (pre-registered, DECISIONS 2026-10-31): what each era kept, chained era to era.
+ * Survival spans: what each era kept, chained era to era.
  * - A shade is a cluster of one pool's role colours within the representative cluster radius; it counts for an era
  *   when present in at least a third of that era's ok token months.
  * - Shades of consecutive eras link within ΔE_OK 0.08. Hue guard: a link is refused when the candidate's hue is more

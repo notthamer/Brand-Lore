@@ -141,7 +141,7 @@ for host in HOSTS:
         "reading": h["brand"].get("reading"), "ownerChange": h["brand"].get("ownerChange"), "prologue": h["brand"].get("prologue"), "archive": {k: (h.get("archive") or {}).get(k) for k in ["firstCapture", "monthsEverCaptured"]},
         "perMonthCaptures": (h.get("archive") or {}).get("perMonth"),
         "months": months, "eras": eras, "boundaries": bnds, "markers": h.get("markers"), "dna": h.get("dna"), "survival": surv,
-        "cadence": h.get("cadence"), "quality": {k: h["quality"].get(k) for k in ["confirmation", "referenceAgreement", "headlines", "noBase", "excludedMonths", "partial"]},
+        "cadence": h.get("cadence"), "quality": {k: h["quality"].get(k) for k in ["confirmation", "headlines", "noBase", "excludedMonths", "partial"]},
         "strip": strip, "lanes": lane, "identityRename": cand.get("identityRename"),
         "ledger": ledger.get("providers"), "ingest": {k: ing.get(k) for k in ["months", "ok", "gaps", "durationMs", "estimateMs", "step", "from", "to"]},
         "next": h.get("next"), "lore": h.get("lore"),

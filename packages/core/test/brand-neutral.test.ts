@@ -1,6 +1,7 @@
 /**
- * Held-out guard: no host, brand name or label string from eval/labels/ may appear in the Stage 4 code, the schema
- * or the Stage 4 fixtures (and the company timeline's code, fixtures and tests), so nothing in them can be tuned to the development brands by name.
+ * No brand is named in the code that writes the history, the events or the company timeline, nor in its schema and
+ * fixtures: a rule that only works for one brand is not a rule. The scan looks for the brands the rules were first
+ * written on.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -48,7 +49,6 @@ export function scanText(text: string, deny: DenyList): { line: number; term: st
 }
 
 const core = fileURLToPath(new URL("..", import.meta.url));
-const repo = join(core, "..", "..");
 const files = (dir: string, ext: RegExp): string[] => {
   let out: string[] = [];
   let names: string[] = [];
@@ -60,7 +60,10 @@ const files = (dir: string, ext: RegExp): string[] => {
   return out;
 };
 
-describe("held-out guard scanner", () => {
+/** The brands the rules were first written on. */
+const FIRST_BRANDS = ["stripe.com", "linear.app", "vercel.com", "airbnb.com"].map((host) => ({ host }));
+
+describe("brand-neutral scanner", () => {
   const deny = buildDenyList([{ host: "acme.test", eras: [{ label: "Blue hero, 'Build better things', big type" }], rebrands: [{ note: "Acme's new look" }] }]);
   it("builds hosts, capitalised cores and quoted spans", () => {
     expect(deny).toEqual({ hosts: ["acme.test"], words: ["Acme"], spans: ["Build better things"] });
@@ -71,24 +74,20 @@ describe("held-out guard scanner", () => {
   });
 });
 
-describe("held-out guard", () => {
-  it("finds no development brand in Stage 4 code, the schema or the Stage 4 fixtures", () => {
-    const labelDir = join(repo, "eval", "labels");
-    const labels = files(labelDir, /\.json$/).map((f) => JSON.parse(readFileSync(f, "utf8")) as unknown);
-    expect(labels.length).toBeGreaterThan(0);
-    const deny = buildDenyList(labels);
+describe("brand-neutral code", () => {
+  it("finds none of them in the history, events and timeline code, the schema or the fixtures", () => {
+    const deny = buildDenyList(FIRST_BRANDS);
     const scanned = [
       ...files(join(core, "src", "history"), /\.ts$/),
       ...files(join(core, "src", "lib"), /\.ts$/),
       ...files(join(core, "src", "events"), /\.ts$/),
-      ...files(join(core, "src", "explain"), /\.ts$/),
       ...files(join(core, "schema"), /\.json$/),
       ...files(join(core, "test", "fixtures"), /^brand-history.*\.json$/),
       join(core, "test", "helpers", "history-synthetic.ts"),
-      // Stage 4 B1: the events fixtures (every file) and the events tests.
+      // The events fixtures (every file) and the events tests.
       ...files(join(core, "test", "fixtures", "events"), /./),
       ...files(join(core, "test"), /^events.*\.test\.ts$/).filter((f) => !relative(join(core, "test"), f).includes("/")),
-      // Company timeline: the code, its fixtures and its tests (empty until task 2 lands).
+      // Company timeline: the code, its fixtures and its tests.
       ...files(join(core, "src", "timeline"), /\.ts$/),
       ...files(join(core, "test", "fixtures", "timeline"), /./),
       ...files(join(core, "test"), /^timeline.*\.test\.ts$/).filter((f) => !relative(join(core, "test"), f).includes("/")),
@@ -101,19 +100,4 @@ describe("held-out guard", () => {
     expect(hits).toEqual([]);
   });
 
-  it("finds no labelled host or brand name in the brand-start code", () => {
-    // Both label sets: the brand-start domains and the era labels. Host cores under three letters are skipped (they match ordinary words).
-    const brandStart = JSON.parse(readFileSync(join(repo, "eval", "brand-start", "labels.json"), "utf8")) as { domains: unknown[] };
-    const eraLabels = files(join(repo, "eval", "labels"), /\.json$/).map((f) => JSON.parse(readFileSync(f, "utf8")) as unknown);
-    expect(brandStart.domains.length).toBeGreaterThan(10);
-    const full = buildDenyList([...brandStart.domains, ...eraLabels]);
-    const longCore = (h: string) => h.replace(/^www\./, "").split(".")[0].length >= 3;
-    const deny: DenyList = { hosts: full.hosts.filter(longCore), words: full.words.filter((w) => w.length >= 3), spans: full.spans };
-    expect(deny.hosts.length).toBeGreaterThan(10);
-    const scanned = files(join(core, "src", "brandstart"), /\.ts$/);
-    expect(scanned.length).toBeGreaterThanOrEqual(8);
-    const hits: string[] = [];
-    for (const f of scanned) for (const h of scanText(readFileSync(f, "utf8"), deny)) hits.push(`${relative(core, f)}:${h.line} ${h.term}`);
-    expect(hits).toEqual([]);
-  });
 });

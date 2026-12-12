@@ -29,7 +29,7 @@ describe("folding and quotes", () => {
   });
 });
 
-describe("page dates in the pre-registered order", () => {
+describe("page dates in a fixed order", () => {
   it("prefers article:published_time, then JSON-LD, then <time>, then the URL path", () => {
     const meta = '<meta property="article:published_time" content="2015-03-10T08:00:00Z">', ld = '<script type="application/ld+json">{"datePublished":"2015-04-01"}</script>', time = '<time datetime="2015-05-02">';
     expect(pageDate(`${ld}${meta}${time}`, "https://x.example/2016/01/a")).toEqual({ date: "2015-03-10", source: "page" });

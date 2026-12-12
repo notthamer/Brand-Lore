@@ -45,7 +45,6 @@ export interface HistoryInputs {
   logoSources: ReadonlyMap<string, string>;
   copy: RawCopy[];
   confirm: ConfirmRecord[];
-  referenceAgreement: BrandHistory["quality"]["referenceAgreement"];
   /** The company timeline, when `brandlore timeline` has run. */
   timeline?: TimelineFileT | null;
 }
@@ -210,7 +209,7 @@ export function assembleHistory(input: HistoryInputs): Assembled {
   const repMonths = new Map<string, string>();
   for (const e of E.eras) for (const m of e.months) repMonths.set(m, e.start);
   const months: MonthRecordT[] = [...capture.keys()].map((m) => {
-    const inp: MonthInput = inputBy.get(m) ?? { month: m, meta: null, styleIndex: null, extraction: null, logo: null, hasReference: false, files: { hero: false, full: false } };
+    const inp: MonthInput = inputBy.get(m) ?? { month: m, meta: null, styleIndex: null, extraction: null, logo: null, files: { hero: false, full: false } };
     const slot = slots.get(m) ?? { inEra: null, inBand: null };
     const c = capture.get(m)!;
     const s = scoreBy.get(m);
@@ -308,7 +307,6 @@ export function assembleHistory(input: HistoryInputs): Assembled {
       partial: Boolean(E.partial),
       cost: E.cost,
       droppedMarkers: dropped,
-      referenceAgreement: input.referenceAgreement,
       excludedMonths: E.excludedMonths ?? [],
       noBase: E.noBase ?? [],
       headlines: E.headlines as unknown as BrandHistory["quality"]["headlines"],

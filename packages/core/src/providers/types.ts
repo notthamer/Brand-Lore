@@ -16,7 +16,6 @@ export interface ExtractOutput {
   raw: unknown;
   cost: Cost;
   ms: number;
-  submissionId?: string;
   model?: string;
   /** Steps that did not run or failed (#8); the month is still ok, and extract retries them later. */
   degraded?: Degradation[];

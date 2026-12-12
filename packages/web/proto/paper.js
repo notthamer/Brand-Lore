@@ -1,4 +1,4 @@
-// Brand Lore paper: a turning leaf as a physical sheet (DECISIONS "the paper leaf", owner 2026-12-10 after the press reference).
+// Brand Lore paper: a turning leaf as a physical sheet.
 // Pure: no DOM, so the reader draws it (leaf.js) and the unit tests (checks/paper.mjs) run it in Node.
 //
 //   the turn   a plate hinged at the spine under gravity, as before: short of upright it falls back, past it it falls over; air drag

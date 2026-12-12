@@ -84,7 +84,7 @@ export interface RecheckFailure {
  * recheck also records its verdict as the old pick's attempt. A suspect month whose alternatives all
  * fail keeps its old capture (the vision pass only suspected it); a rechecked month becomes a gap.
  * A rerender (--rerender-unsettled) renders the same capture again and keeps the old one if that fails: the old one was
- * readable, only shot too early, and a slow archive must not turn it into a gap (tastelabs.com 2026-08, 2026-12-10).
+ * readable, only shot too early, and a slow archive must not turn it into a gap (2026-08, 2026-12-10).
  */
 export function redoPlan(
   month: string,

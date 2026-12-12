@@ -1,7 +1,7 @@
 /**
  * Rule-based style classes. Every class is a weighted signature over the measured features; each month gets a
- * score per class, the top class and the features that drove it. Names are Taste's vocabulary so the two agree
- * on words, and the model pass is only a confirmation.
+ * score per class, the top class and the features that drove it. Names are the style pass's closed vocabulary, so
+ * the two agree on words, and the model pass is only a confirmation.
  */
 import type { StyleFeatures } from "./stylefeatures.js";
 
@@ -35,7 +35,6 @@ const unknownOr = (f: StyleFeatures, v: number) => (f.headingClass === "unknown"
 
 const grotesk = (f: StyleFeatures) => unknownOr(f, yes(f.headingClass === "sans-grotesk" || f.headingClass === "system"));
 const humanist = (f: StyleFeatures) => unknownOr(f, yes(f.headingClass === "sans-humanist"));
-const geometric = (f: StyleFeatures) => unknownOr(f, yes(f.headingClass === "sans-geometric"));
 const serif = (f: StyleFeatures) => unknownOr(f, yes(f.headingClass === "serif" || f.headingClass === "slab"));
 const flat = (f: StyleFeatures) => (f.shadowDepth === 0 ? 1 : f.shadowDepth === 1 ? 0.7 : 0);
 const noGradient = (f: StyleFeatures) => ((f.gradientArea ?? 0) >= 0.08 ? 0 : f.gradientCount === 0 ? 1 : f.gradientCount <= 2 ? 0.4 : 0);

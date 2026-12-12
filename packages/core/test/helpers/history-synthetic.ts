@@ -74,7 +74,6 @@ export function syntheticInputs(over: SyntheticOptions = {}): HistoryInputs {
     extraction: m === GAP_MONTH ? null : { kind: m === "2020-04" ? "reused" : "run", ...(m === "2020-04" ? { from: "2020-01" } : {}), model: MODEL, brand: brandOf(m) },
     logo: null,
     heroHash: heroOf(m),
-    hasReference: false,
     files: { hero: m !== GAP_MONTH, full: m !== GAP_MONTH },
     ...(m !== GAP_MONTH ? { fullHeight: 3200 } : {}),
   }));
@@ -95,6 +94,6 @@ export function syntheticInputs(over: SyntheticOptions = {}): HistoryInputs {
     first: { capture: { timestamp: "20170310000000", original: "http://example.test/", digest: "OLD" } },
     months, series, logoSources: new Map(),
     copy: all.filter((m) => m !== GAP_MONTH).map((m) => ({ month: m, headline: headlineOf(m), subhead: "One line under it", title: "Make small things | Example" })),
-    confirm: [], referenceAgreement: null,
+    confirm: [],
   };
 }

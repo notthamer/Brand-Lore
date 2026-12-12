@@ -1,5 +1,5 @@
 /**
- * From verified candidates to events (pre-registered 2026-11-04): the people rule, then a merge of the same class
+ * From verified candidates to events: the people rule, then a merge of the same class
  * within 31 days and a matching subject; corroboration counts distinct publishers; dates more than 7 days apart inside
  * one event go to review.
  */

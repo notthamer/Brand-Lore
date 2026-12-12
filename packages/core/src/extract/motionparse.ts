@@ -1,7 +1,5 @@
 /**
- * Shared motion parsers (WP0). Our motion module, the Taste mapping and the raw Dembrandt baseline all read times,
- * easings and keyframe names through these, so a benchmark difference is an extractor difference, never a parser
- * one. Pure.
+ * Shared motion parsers (WP0). The motion module reads times, easings and keyframe names through these. Pure.
  */
 import type { Bezier, EasingFamily } from "./signatures.js";
 

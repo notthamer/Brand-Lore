@@ -1,5 +1,5 @@
 /**
- * Windows in days from picked capture timestamps (pre-registered, Stage 4): the core window C = (tsPrev, tsFirst]
+ * Windows in days from picked capture timestamps: the core window C = (tsPrev, tsFirst]
  * and the search window S = C ± 91 days, both half-open the same way. One `windowFor` builds them for era
  * boundaries and for C2's synthetic quiet windows alike; nothing downstream knows which kind it was given.
  */

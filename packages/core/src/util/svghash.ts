@@ -1,6 +1,5 @@
 /**
- * SVG identity by geometry (#107), shared by the logo hash (detect/run.ts), our icon families and the Taste
- * normaliser. Only the geometry counts: path data, polygon points and the rect/circle/ellipse/line attributes,
+ * SVG identity by geometry (#107), shared by the logo hash (detect/run.ts) and the icon families. Only the geometry counts: path data, polygon points and the rect/circle/ellipse/line attributes,
  * numbers rounded to two decimals; viewBox, ids, hrefs, fills, classes and data-* are build churn and are ignored.
  * An SVG with no geometry (an <image> or <use>) hashes its stripped markup. Moved verbatim from logoHash, so a
  * stored logo hash and its chips are unchanged.

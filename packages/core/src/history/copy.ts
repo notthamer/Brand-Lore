@@ -1,7 +1,7 @@
 /**
  * The monthly copy series: headline, subhead and title for every rendered month, entities decoded, with a headline
  * key that ignores case, width, spacing and trailing punctuation, collapses a doubled heading and folds a headline
- * that only grew a suffix into the earlier one (pre-registered: the fold needs at least 3 shared words).
+ * that only grew a suffix into the earlier one (the fold needs at least 3 shared words).
  */
 import { decodeEntities } from "../util/entities.js";
 import { countWords, fuzzyEqual } from "../detect/voice.js";

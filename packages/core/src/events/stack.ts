@@ -158,7 +158,7 @@ export interface LaneMonth {
  * Runs of consecutive sightings over the readable months, in order. Months outside the list (gaps, unsampled) and
  * suspect months bridge; in CSS-flagged months a missing face or host bridges; a GTM id's absence never ends its run.
  * Held at HELD_AT sightings; a run with fewer that is still open at the series end is censored. Runs after the item's
- * first held run are `returned` (pre-registered: the first held run can be a candidate, later held runs are returned);
+ * first held run are `returned` (the first held run can be a candidate, later held runs are returned);
  * unheld runs before it are not, so an item first seen once or twice in passing still has its first held run.
  */
 export function laneRuns(kind: StackKindT, months: readonly LaneMonth[]): Omit<LaneRunT, "factId">[] {

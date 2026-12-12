@@ -547,9 +547,6 @@
               "type": "string"
             }
           },
-          "hasReference": {
-            "type": "boolean"
-          },
           "coherence": {
             "type": "object",
             "properties": {
@@ -929,7 +926,6 @@
           "inEra",
           "inBand",
           "inRepresentative",
-          "hasReference",
           "markerRefs"
         ]
       }
@@ -2731,51 +2727,6 @@
             ]
           }
         },
-        "referenceAgreement": {
-          "anyOf": [
-            {
-              "type": "object",
-              "properties": {
-                "reference": {
-                  "type": "string"
-                },
-                "meanScore": {
-                  "type": [
-                    "number",
-                    "null"
-                  ]
-                },
-                "months": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "month": {
-                        "type": "string",
-                        "pattern": "^\\d{4}-\\d{2}$"
-                      },
-                      "score": {
-                        "type": "number"
-                      }
-                    },
-                    "required": [
-                      "month",
-                      "score"
-                    ]
-                  }
-                }
-              },
-              "required": [
-                "reference",
-                "meanScore",
-                "months"
-              ]
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
         "excludedMonths": {
           "type": "array",
           "items": {
@@ -2832,7 +2783,6 @@
         "partial",
         "cost",
         "droppedMarkers",
-        "referenceAgreement",
         "excludedMonths",
         "noBase",
         "headlines",

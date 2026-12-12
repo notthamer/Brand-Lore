@@ -1,6 +1,6 @@
 // Has the first screen finished arriving? An archived page's assets all come through the Wayback Machine, which on a slow day
 // serves a hero video, a logo or a web font long after the HTML. A screenshot taken before they arrive compares blank heroes and
-// finds "nothing changed" (tastelabs.com 2026-12-10: 2 of 5 months shot black before the hero video played; 16 of 28 hero-video
+// finds "nothing changed" (2026-12-10: 2 of 5 months shot black before the hero video played; 16 of 28 hero-video
 // months across 14 brands). The renderer waits for the first screen's media, then until two frames in a row barely differ.
 import { PNG } from "pngjs";
 import type { RenderFacts } from "./types.js";

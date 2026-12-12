@@ -1,7 +1,7 @@
 /**
  * Stage 4 B1 output files under data/<host>/events/: pages/<month>.json, facts.json, lanes.json, candidates.json.
  * Every value here comes from the cached homepages and brand-history.json: no network, no model. Field names follow
- * docs/brand-history-contract.md §8 (boundaryRef, sources[]{name, silent}, readable k of n).
+ * the history schema (boundaryRef, sources[]{name, silent}, readable k of n).
  */
 import { z } from "zod";
 
@@ -29,8 +29,6 @@ export const Relation = z.enum(RELATIONS);
 /** Rules a listed rejection can carry. */
 export const REJECT_RULES = ["outside_window", "returned", "run_not_held", "run_censored", "chip_restated", "headline_unavailable"] as const;
 export const RejectRule = z.enum(REJECT_RULES);
-/** Rules that are counted per window, never listed. */
-export const COUNTED_RULES = ["seen_before", "warmup"] as const;
 
 export const PageLink = z.object({
   /** The full original URL, archive prefix removed. */

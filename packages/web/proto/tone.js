@@ -1,5 +1,5 @@
-// Brand Lore shelf tone: any brand colour mapped to a bookcloth the way a press binds books (DESIGN.md "The press shelf",
-// DECISIONS "the press cloth rule"). Pure: no DOM, so the shelf check and unit tests run it in Node.
+// Brand Lore shelf tone: any brand colour mapped to a bookcloth the way a press binds books (DESIGN.md "The press shelf").
+// Pure: no DOM, so the shelf check and unit tests run it in Node.
 //   cloth  the brand's hue kept, on one of four tracks, never the dusty half-saturated middle:
 //          pigment (vivid brands: near the hue's own strongest chroma), dye (mid-saturated: deep), bookcloth (muted: quiet,
 //          chroma 0.02 to 0.07), and for hueless brands warm ink, stone or linen

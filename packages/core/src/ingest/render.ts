@@ -14,7 +14,7 @@ const MAX_FULL_HEIGHT = 12000;
 const NAV_TIMEOUT_MS = 45_000;
 const IDLE_TIMEOUT_MS = 15_000;
 /** Extra wait for a page the archive is serving slowly: every asset of an archived page comes through the archive, and on a slow
- * day a Webflow homepage's ~190 requests took 85 s to reach DOMContentLoaded (tastelabs.com, 2026-12-10), past NAV_TIMEOUT_MS. */
+ * day a Webflow homepage's ~190 requests took 85 s to reach DOMContentLoaded (2026-12-10), past NAV_TIMEOUT_MS. */
 const SLOW_ARCHIVE_EXTRA_MS = 75_000;
 /** Visible characters that make a page that never finished loading still worth rendering: its HTML is parsed and painting. */
 const SLOW_PAGE_MIN_TEXT = 80;
@@ -141,7 +141,7 @@ async function settleFirstScreen(page: Page): Promise<NonNullable<RenderFacts["s
 
 /**
  * Stylesheets the browser could not get from a slow archive, fetched again here (paced, 45 s, one retry) and added to the page,
- * so a readable capture is not judged unstyled for one sheet the archive was slow to send (tastelabs.com 2026-08 failed twice on
+ * so a readable capture is not judged unstyled for one sheet the archive was slow to send (2026-08 failed twice on
  * one stylesheet, 2026-12-10). Only archive URLs; the archive rewrites a sheet's own url() references to absolute archive paths,
  * so the added sheet's fonts and images still resolve. A sheet recovered this way counts as loaded.
  * A throttled archive (429, 5xx) is waited out: two tries a second apart both met the same refusal and lost three sheets of four

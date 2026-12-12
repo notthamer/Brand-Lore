@@ -10,7 +10,7 @@ out="$here/dist"
 rm -rf "$out"; mkdir -p "$out/img" "$out/b"
 cp "$here"/index.html "$here"/tone.js "$here"/mosaic.js "$here"/wall.js "$here"/spine.js "$here"/book3d.js "$here"/leaf.js "$here"/paper.js "$here"/reel.js "$here"/recap.js "$here"/shelf.json "$here"/hero.json "$out/"
 cp -R "$here/vendor" "$here/assets" "$out/"
-rm -rf "$out/assets/owner" "$out/assets/pd"   # working pictures and unused public-domain art, not the site
+rm -rf "$out/assets/owner"   # working pictures, not the site
 for f in "$here"/b/*.json; do case "$f" in *.example.json) ;; *) cp "$f" "$out/b/" ;; esac; done
 for d in "$here"/img/*/; do
   h=$(basename "$d"); case "$h" in *.example) continue ;; esac
@@ -37,7 +37,7 @@ if [ -n "${ONLY:-}" ]; then
   sed -i.bak "s#<meta name=\"bl-share\" content=\"books\">#<meta name=\"bl-share\" content=\"books\"><meta name=\"bl-only\" content=\"$ONLY\">#" "$out/index.html" && rm "$out/index.html.bak"
   grep -q 'name="bl-only"' "$out/index.html" || { echo "could not mark the page for one brand" >&2; exit 1; }
 fi
-# Until the credit and takedown review is done (PRD gate), the site asks search engines not to index it.
+# Until the credit and takedown review is done, the site asks search engines not to index it.
 cat > "$out/vercel.json" <<'EOF'
 {
   "cleanUrls": true,

@@ -5,9 +5,7 @@ import { detectEras, smoothPrimaries, THRESHOLDS, type MonthBrand } from "../src
 import { pairScore, topChanges, WEIGHTS, type Component } from "../src/detect/score.js";
 import { chroma, deltaE, fontKey, type BrandSystem } from "../src/extract/schema.js";
 import type { Typography } from "../src/extract/typography.js";
-import { BROKEN_REASONS_FOR_TEST } from "./helpers/reasons.js";
 import { chipsForPair, comparePair, displayValue, keptForPair } from "../src/lib/compare.js";
-import { formatDay, formatMonth, GAP_LINES, gapLine } from "../src/lib/copy.js";
 import { decodeEntities } from "../src/util/entities.js";
 import { foldSeries, headlineKey, titleKey } from "../src/history/copy.js";
 import { titleDrafts } from "../src/history/chapters.js";
@@ -268,19 +266,6 @@ describe("resolution", () => {
   });
 });
 
-describe("lib copy", () => {
-  it("has one plain line per gap reason, each naming the archive or the site", () => {
-    expect(Object.keys(GAP_LINES).sort()).toEqual([...BROKEN_REASONS_FOR_TEST].sort());
-    for (const line of Object.values(GAP_LINES)) expect(line).toMatch(/\b(archive|site)\b/i);
-    expect(gapLine("not_a_reason")).toMatch(/archive/);
-  });
-  it("formats days and months", () => {
-    expect(formatDay("20140716082709")).toBe("16 Jul 2014");
-    expect(formatDay("2014-07-16")).toBe("16 Jul 2014");
-    expect(formatMonth("2016-10")).toBe("Oct 2016");
-  });
-});
-
 describe("schema", () => {
   it("matches the committed JSON Schema", () => {
     expect(readFileSync(new URL("../schema/brand-history.v0.schema.json", import.meta.url), "utf8")).toBe(schemaFileText());
@@ -381,7 +366,7 @@ describe("a suspect first month", () => {
 });
 
 describe("the Now side's readability chain", () => {
-  const rec = (month: string, capture: CaptureStateT, extra: Partial<MonthRecordT> = {}): MonthRecordT => ({ month, capture, tokens: capture === "ok" ? "measured" : "none", inEra: null, inBand: null, inRepresentative: false, hasReference: false, markerRefs: [], ...(capture === "ok" || capture === "suspect" ? { ts: ts(month) } : {}), ...extra });
+  const rec = (month: string, capture: CaptureStateT, extra: Partial<MonthRecordT> = {}): MonthRecordT => ({ month, capture, tokens: capture === "ok" ? "measured" : "none", inEra: null, inBand: null, inRepresentative: false, markerRefs: [], ...(capture === "ok" || capture === "suspect" ? { ts: ts(month) } : {}), ...extra });
   const boundaryOn = (captures: Record<string, CaptureStateT>, o: { prev: string; first: string; to: string; broken?: Record<string, string>; reasons?: Record<string, string> }) => {
     const months = new Map(calendar(o.prev, o.to).map((m) => [m, rec(m, captures[m] ?? "unsampled", captures[m] === "gap" ? { gapReason: o.reasons?.[m] ?? "blank_page" } : {})]));
     const seriesMonths = Object.keys(captures).filter((m) => captures[m] === "ok" || captures[m] === "suspect").sort();
@@ -591,7 +576,7 @@ describe("pinned chapter and honesty rules", () => {
   const input = (o: { drift?: string; links?: number; failed?: number }): MonthInput => {
     const meta = okMeta("2020-01");
     meta.attempts[0].facts = { ...meta.attempts[0].facts!, stylesheetLinks: o.links ?? 2, cssFailed: o.failed ?? 0 };
-    return { month: "2020-01", meta, styleIndex: o.drift ? [{ url: `https://web.archive.org/web/${o.drift}cs_/https://x.test/a.css` }] : null, extraction: null, logo: null, hasReference: false, files: { hero: true, full: true } };
+    return { month: "2020-01", meta, styleIndex: o.drift ? [{ url: `https://web.archive.org/web/${o.drift}cs_/https://x.test/a.css` }] : null, extraction: null, logo: null, files: { hero: true, full: true } };
   };
   const month = (o: Parameters<typeof input>[0]) => monthRecord(input(o), { capture: "ok", inEra: null, inBand: null, inRepresentative: false, markerRefs: [] });
   it("flags stylesheets more than 180 days from the capture as incoherent", () => {

@@ -14,7 +14,7 @@ export function expandRange(from, to, step = "monthly") {
 
 const median = (xs) => { const s = xs.filter((x) => Number.isFinite(x) && x > 0).sort((a, b) => a - b); if (!s.length) return null; const k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
 
-/** What this machine's past runs say a month costs. Defaults are the 13 brands of 2026-12 (DECISIONS). */
+/** What this machine's past runs say a month costs. Defaults are the 13 brands of 2026-12. */
 export const DEFAULT_RATES = { ingestSec: 45, extractSec: 25, lookUsd: 0.0143, changesPerMonth: 0.12, changeUsd: 0.025, eraUsd: 0.0003, detectSecPerChange: 5, buildSec: 150, timelineUsd: [0.33, 1.0], timelineSec: 90, loreUsd: [0.01, 0.05], loreSec: 20 };
 
 /**

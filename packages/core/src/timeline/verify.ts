@@ -1,5 +1,5 @@
 /**
- * The verify gate (pre-registered 2026-11-04): every candidate from a search pass is checked in code before it can
+ * The verify gate: every candidate from a search pass is checked in code before it can
  * become an event. Its URL must have appeared in that pass; we fetch the page ourselves; its folded quote must be on
  * the page; its date is read from the quote or the page, else it stays the model's and caps the event at C.
  */
@@ -42,7 +42,7 @@ export function urlKey(u: string): string {
 const iso = (y: number, m = 1, d = 1) => `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 const validYmd = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`));
 
-/** The page's own publication date, in the pre-registered order: article:published_time, JSON-LD datePublished, <time datetime>, a dated URL path. */
+/** The page's own publication date, in a fixed order: article:published_time, JSON-LD datePublished, <time datetime>, a dated URL path. */
 export function pageDate(html: string, url: string): { date: string; source: "page" | "url" } | null {
   const meta = html.match(/<meta[^>]+(?:property|name|itemprop)=["']article:published_time["'][^>]*>/i)?.[0];
   const mc = meta?.match(/content=["']([^"']+)["']/i)?.[1];

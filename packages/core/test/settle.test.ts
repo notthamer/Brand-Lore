@@ -57,7 +57,7 @@ import { dembrandtLogoBytesOrFetch } from "../src/providers/brandlore/dembrandt.
 
 describe("dembrandtLogoBytesOrFetch", () => {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
-  const url = "https://web.archive.org/web/20260722202307im_/https://cdn.example.com/taste_Logo.svg";
+  const url = "https://web.archive.org/web/20260722202307im_/https://cdn.example.com/acme_Logo.svg";
   const res = (body: string, type: string, status = 200) => new Response(body, { status, headers: { "content-type": type } });
   it("fetches a logo Dembrandt found but could not read", async () => {
     const got = await dembrandtLogoBytesOrFetch({ logo: { url } } as never, "", async () => res(svg, "image/svg+xml"));

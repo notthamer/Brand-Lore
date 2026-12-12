@@ -295,7 +295,7 @@ export function normaliseDembrandt(raw: DembrandtResult, hints: NormaliseHints =
   });
 
   // Radius: the main call-to-action's corners when a CTA button was found (what a designer reads as the brand's
-  // shape, and what Taste reports), else the most common confident radius on the page.
+  // shape), else the most common confident radius on the page.
   const common = [...(raw.borderRadius?.values ?? [])].filter((v) => v.confidence !== "low").sort((a, c) => (c.count ?? 0) - (a.count ?? 0))[0];
   const measured = ctaBtn?.origin === "capture";
   const ctaRadius = ctaBtn?.radius ? (measured && pillByProportion(ctaBtn.radius, ctaBtn.height) ? { bucket: "full" as const, px: parseFloat(ctaBtn.radius) } : radiusBucket(ctaBtn.radius)) : undefined;
@@ -418,7 +418,7 @@ const LOGO_TYPES: Record<string, string> = { "image/svg+xml": "svg", "image/png"
 
 /**
  * dembrandtLogoBytes, and when Dembrandt found the logo's URL but could not read its bytes (the archive served it too slowly:
- * tastelabs.com 2026-07, an <img> of an SVG), the logo fetched from the archive itself: paced, 60 s, one retry. Only an archive
+ * 2026-07, an <img> of an SVG), the logo fetched from the archive itself: paced, 60 s, one retry. Only an archive
  * URL is fetched, so a capture never reaches the live site.
  */
 export async function dembrandtLogoBytesOrFetch(raw: DembrandtResult, html = "", fetchImpl: (url: string) => Promise<Response> = (u) => pacedFetch(u, { timeoutMs: 60_000 })): Promise<ReturnType<typeof dembrandtLogoBytes>> {

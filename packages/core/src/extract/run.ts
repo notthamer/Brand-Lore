@@ -7,7 +7,7 @@ import { DEFAULT_STEP } from "../ingest/plan.js";
 import { expandRange } from "../ingest/months.js";
 import type { SnapshotMeta, Step } from "../ingest/types.js";
 import { normaliseTarget } from "../util/slug.js";
-import { loadEnv, requireEnv } from "../util/env.js";
+import { loadEnv } from "../util/env.js";
 import { log } from "../util/log.js";
 import { acquireLock } from "../util/pace.js";
 import { brandAnchors, cachedFingerprintFresh, FINGERPRINT_VERSION, fingerprintSnapshot, hamming, isUnchanged, missingAnchors, tokenSimilarity, type CachedFingerprint, type Fingerprint } from "./fingerprint.js";
@@ -15,14 +15,11 @@ import { staleExtraction } from "./stale.js";
 import type { BrandSystem, Cost, Degradation, MonthExtraction, ProviderName } from "./schema.js";
 import { emptyLedger, mergeLedger, readLedger, recordFailed, recordReused, recordRun, recordSpend } from "./ledger.js";
 import type { BrandProvider } from "../providers/types.js";
-import { TasteProvider, DEFAULT_CREDIT_USD, normaliseTaste, type TasteResult } from "../providers/taste.js";
 import { BrandLoreProvider } from "../providers/brandlore/index.js";
 import { dembrandtLogoBytes, dembrandtLogoBytesOrFetch, type DembrandtResult } from "../providers/brandlore/dembrandt.js";
 import { assembleBrand, cachedLogoRecords, cachedStyle, degradationFromRaw, readSnapshotInputs, type BrandLoreRaw, type SnapshotInputs } from "../providers/brandlore/assemble.js";
 import { enrich } from "../providers/brandlore/enrich.js";
 import { StyleGate, STYLE_MAX_TRIES } from "../providers/brandlore/stylegate.js";
-import { dembrandtBaseline } from "../providers/brandlore/baseline.js";
-import { aggregate, compareMonth, formatComparison, type MonthComparison } from "./compare.js";
 import type Anthropic from "@anthropic-ai/sdk";
 
 export { restyleStopReason } from "../providers/brandlore/stylegate.js";
@@ -36,7 +33,7 @@ export interface ExtractOptions {
   to?: string;
   step?: Step;
   out?: string;
-  /** Explicit months instead of the range. Required for taste. */
+  /** Explicit months instead of the range. */
   months?: string[];
   concurrency?: number;
   /** Max new provider runs this invocation. */
@@ -46,8 +43,6 @@ export interface ExtractOptions {
   source?: "local" | "archive";
   llm?: boolean;
   model?: string;
-  /** taste only: full extraction (default) or a section list */
-  sections?: string[] | null;
   /** brandlore: reuse the chain root for months whose fingerprint and anchors are unchanged (default true). `--no-reuse` sets false. */
   reuse?: boolean;
   /** Tests: this provider instead of the one --provider builds. */
@@ -74,13 +69,6 @@ const CORE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 function makeProvider(opts: ExtractOptions, store: BrandStore): BrandProvider {
   if (opts.providerImpl) return opts.providerImpl;
   loadEnv();
-  if (opts.provider === "taste") {
-    return new TasteProvider({
-      apiKey: requireEnv("TASTE_API_KEY"),
-      creditUsd: Number(process.env.TASTE_CREDIT_USD ?? DEFAULT_CREDIT_USD),
-      sections: opts.sections ?? null,
-    });
-  }
   return new BrandLoreProvider({ bundleDir: store.bundleDir, cwd: CORE_DIR, source: opts.source, llm: opts.llm, model: opts.model });
 }
 
@@ -163,13 +151,12 @@ function withoutDegraded(rec: MonthExtraction): MonthExtraction {
 
 const addCost = (a: Cost, b: Cost): Cost => ({
   usd: +((a.usd ?? 0) + (b.usd ?? 0)).toFixed(4),
-  ...(a.credits || b.credits ? { credits: (a.credits ?? 0) + (b.credits ?? 0) } : {}),
   ...(a.inputTokens || b.inputTokens ? { inputTokens: (a.inputTokens ?? 0) + (b.inputTokens ?? 0) } : {}),
   ...(a.outputTokens || b.outputTokens ? { outputTokens: (a.outputTokens ?? 0) + (b.outputTokens ?? 0) } : {}),
 });
 
 function styleStopError(stop: { month: string; kind: string; message: string }, what: string): Error {
-  const hint = stop.kind === "auth" ? "set ANTHROPIC_API_KEY in .env at the project root (see CLAUDE.md)" : "check the Anthropic account's credit balance and limits";
+  const hint = stop.kind === "auth" ? "set ANTHROPIC_API_KEY in .env at the project root" : "check the Anthropic account's credit balance and limits";
   return new Error(`style pass stopped at ${stop.month} (${stop.kind}): ${stop.message.replace(/\.$/, "")}. No later month was called: ${what} Fix: ${hint}, then rerun brandlore extract.`);
 }
 
@@ -179,10 +166,6 @@ export async function extractBrand(opts: ExtractOptions): Promise<ExtractSummary
   const store = new BrandStore(join(opts.out ?? "data", target.slug));
   const step = opts.step ?? DEFAULT_STEP;
   const label = providerLabel(opts);
-
-  if (opts.provider === "taste" && !opts.months?.length) {
-    throw new Error("The taste provider costs credits per month. Name the months explicitly with --months, e.g. --months 2019-04,2024-06.");
-  }
 
   // Every input of this stage is on disk, so the months come from disk too (#6): no plan, archive or clock.
   const metas = await snapshotMetas(store);
@@ -195,10 +178,9 @@ export async function extractBrand(opts: ExtractOptions): Promise<ExtractSummary
   log.info(`${target.host}: ${months.length} rendered months on disk in ${where} (${gaps} gaps${missing})`);
 
   const fps = await loadFingerprints(store, months);
-  // Taste never reuses: every named month is a deliberate paid run.
   const reuseAllowed = opts.provider === "brandlore" && opts.reuse !== false;
   const dry = Boolean(opts.dryRun);
-  const limit = opts.limit ?? (opts.provider === "taste" ? 4 : Infinity);
+  const limit = opts.limit ?? Infinity;
 
   const release = dry ? () => {} : acquireLock(opts.out ?? "data", `extract ${target.host} ${opts.provider}`);
   const provider = dry ? undefined : makeProvider(opts, store);
@@ -212,7 +194,7 @@ export async function extractBrand(opts: ExtractOptions): Promise<ExtractSummary
   const assetDir = store.extractDir(label);
 
   let cached = 0, reused = 0, ran = 0, failed = 0, skippedByLimit = 0, dispatched = 0, pending = 0, stale = 0, restyled = 0, restyling = 0, degradedWritten = 0;
-  const pl = pLimit(Math.max(1, opts.concurrency ?? (opts.provider === "taste" ? 4 : 2)));
+  const pl = pLimit(Math.max(1, opts.concurrency ?? 2));
   const inFlight: Promise<unknown>[] = [];
   const degradedNote = (d: Degradation[] | undefined) => (d?.length ? `  degraded: ${d.map((x) => `${x.step} (${x.reason})`).join(", ")}` : "");
 
@@ -226,7 +208,7 @@ export async function extractBrand(opts: ExtractOptions): Promise<ExtractSummary
       const rec: MonthExtraction = {
         month: d.month, provider: label, status: "ok",
         ...(out.degraded?.length ? { degraded: out.degraded } : {}),
-        source: { kind: "run", url: archiveUrl, timestamp, startedAt, ms: out.ms, cost: out.cost, submissionId: out.submissionId, model: out.model },
+        source: { kind: "run", url: archiveUrl, timestamp, startedAt, ms: out.ms, cost: out.cost, model: out.model },
         fingerprint: { tokenHash: fp.tokenHash, heroHash: fp.heroHash }, brand: out.brand,
       };
       await writeFile(store.rawPath(label, d.month), JSON.stringify(out.raw, null, 1));
@@ -235,7 +217,7 @@ export async function extractBrand(opts: ExtractOptions): Promise<ExtractSummary
       ran++;
       if (out.degraded?.length) degradedWritten++;
       const b = out.brand;
-      log.info(`${d.month} ${label} ok ${(out.ms / 1000).toFixed(0)}s  primary ${b.colors.primary} accent ${b.colors.accent} surface ${b.colors.surface} text ${b.colors.text}  ${b.type.heading.family} / ${b.type.body.family}  radius ${b.shape.radius} depth ${b.elevation.shadowDepth}${b.style.primary ? `  ${b.style.primary}` : ""}${out.cost.usd ? `  $${out.cost.usd}` : ""}${out.cost.credits ? `  ${out.cost.credits}cr` : ""}${degradedNote(out.degraded)}`);
+      log.info(`${d.month} ${label} ok ${(out.ms / 1000).toFixed(0)}s  primary ${b.colors.primary} accent ${b.colors.accent} surface ${b.colors.surface} text ${b.colors.text}  ${b.type.heading.family} / ${b.type.body.family}  radius ${b.shape.radius} depth ${b.elevation.shadowDepth}${b.style.primary ? `  ${b.style.primary}` : ""}${out.cost.usd ? `  $${out.cost.usd}` : ""}${degradedNote(out.degraded)}`);
       return rec;
     } catch (err) {
       const msg = (err as Error).message.split("\n")[0];
@@ -440,49 +422,43 @@ export async function renormalise(opts: { url: string; out?: string; provider: P
     try { raw = JSON.parse(await readFile(store.rawPath(opts.provider, month), "utf8")); } catch { skipped++; continue; }
     let brand = rec.brand!;
     let deg: Degradation[] | undefined = rec.degraded;
-    if (opts.provider === "taste") {
-      const ds = (raw as TasteResult).result?.design_system;
-      if (!ds) { skipped++; continue; }
-      brand = { ...normaliseTaste(ds), logo: rec.brand?.logo };
-    } else {
-      const r = raw as BrandLoreRaw;
-      if (!r.dembrandt) {
-        log.warn(`${month}: no cached Dembrandt output to rebuild from (a record from the removed css-analyzer fallback); delete ${store.extractPath(opts.provider, month)} and rerun brandlore extract`);
-        skipped++;
-        continue;
-      }
-      const snap = await readSnapshotInputs(store.monthDir(month), month);
-      const inputs: Parameters<typeof assembleBrand>[0] = { dembrandt: r.dembrandt, snapshot: snap, ...cachedLogoRecords(rec.brand, r.dembrandt) };
-      // a logo is rebuilt from the cached Dembrandt output and the stored page, so a fix to how it is saved (a sprite's
-      // <use> resolved, a data: src read, 2026-12-06) reaches months already extracted, including months that saved none
-      // the archive is asked for the logo only while the month has none saved (it was too slow when Dembrandt ran)
-      const lb = inputs.logo ? dembrandtLogoBytes(r.dembrandt, snap.html) : await dembrandtLogoBytesOrFetch(r.dembrandt, snap.html);
-      if (lb && inputs.logo?.tier === "markup" && inputs.logo.file.startsWith(month)) {
-        const path = join(store.extractDir(opts.provider), inputs.logo.file), old = await readFile(path).catch(() => null);
-        if (lb.format === inputs.logo.format && (!old || !old.equals(lb.bytes))) await writeFile(path, lb.bytes);
-      } else if (lb && !inputs.logo) {
-        const file = `${month}.logo.${lb.format}`;
-        await writeFile(join(store.extractDir(opts.provider), file), lb.bytes);
-        inputs.logo = { file, format: lb.format, tier: lb.tier, ...(lb.source ? { source: lb.source } : {}) };
-      }
-      let style = cachedStyle(r);
-      let styleDeg = style ? undefined : styleDegradation(rec) ?? degradationFromRaw(r);
-      if (opts.restyle && snap.heroPng && opts.provider === "brandlore" && !gate.stop) {
-        const g = await gate.run(month, snap.heroPng, assembleBrand(inputs), styleDeg?.tries ?? 0);
-        restyleUsd += g.cost.usd ?? 0;
-        if (g.style) {
-          style = g.style;
-          styleDeg = undefined;
-          r.style = g.style;
-          await writeFile(store.rawPath(opts.provider, month), JSON.stringify(r, null, 1));
-        } else {
-          if (!gate.stop) log.warn(`${month} restyle failed: ${g.degraded!.reason}; keeping the cached style`);
-          if (styleDeg) styleDeg = g.degraded;
-        }
-      }
-      brand = assembleBrand(inputs, style);
-      deg = styleDeg ? [styleDeg] : undefined;
+    const r = raw as BrandLoreRaw;
+    if (!r.dembrandt) {
+      log.warn(`${month}: no cached Dembrandt output to rebuild from (a record from the removed css-analyzer fallback); delete ${store.extractPath(opts.provider, month)} and rerun brandlore extract`);
+      skipped++;
+      continue;
     }
+    const snap = await readSnapshotInputs(store.monthDir(month), month);
+    const inputs: Parameters<typeof assembleBrand>[0] = { dembrandt: r.dembrandt, snapshot: snap, ...cachedLogoRecords(rec.brand, r.dembrandt) };
+    // a logo is rebuilt from the cached Dembrandt output and the stored page, so a fix to how it is saved (a sprite's
+    // <use> resolved, a data: src read, 2026-12-06) reaches months already extracted, including months that saved none
+    // the archive is asked for the logo only while the month has none saved (it was too slow when Dembrandt ran)
+    const lb = inputs.logo ? dembrandtLogoBytes(r.dembrandt, snap.html) : await dembrandtLogoBytesOrFetch(r.dembrandt, snap.html);
+    if (lb && inputs.logo?.tier === "markup" && inputs.logo.file.startsWith(month)) {
+      const path = join(store.extractDir(opts.provider), inputs.logo.file), old = await readFile(path).catch(() => null);
+      if (lb.format === inputs.logo.format && (!old || !old.equals(lb.bytes))) await writeFile(path, lb.bytes);
+    } else if (lb && !inputs.logo) {
+      const file = `${month}.logo.${lb.format}`;
+      await writeFile(join(store.extractDir(opts.provider), file), lb.bytes);
+      inputs.logo = { file, format: lb.format, tier: lb.tier, ...(lb.source ? { source: lb.source } : {}) };
+    }
+    let style = cachedStyle(r);
+    let styleDeg = style ? undefined : styleDegradation(rec) ?? degradationFromRaw(r);
+    if (opts.restyle && snap.heroPng && opts.provider === "brandlore" && !gate.stop) {
+      const g = await gate.run(month, snap.heroPng, assembleBrand(inputs), styleDeg?.tries ?? 0);
+      restyleUsd += g.cost.usd ?? 0;
+      if (g.style) {
+        style = g.style;
+        styleDeg = undefined;
+        r.style = g.style;
+        await writeFile(store.rawPath(opts.provider, month), JSON.stringify(r, null, 1));
+      } else {
+        if (!gate.stop) log.warn(`${month} restyle failed: ${g.degraded!.reason}; keeping the cached style`);
+        if (styleDeg) styleDeg = g.degraded;
+      }
+    }
+    brand = assembleBrand(inputs, style);
+    deg = styleDeg ? [styleDeg] : undefined;
     const next: MonthExtraction = { ...withoutDegraded(rec), ...(deg?.length ? { degraded: deg } : {}), brand };
     await writeFile(store.extractPath(opts.provider, month), JSON.stringify(next, null, 2));
     if (deg?.length) degraded.set(month, deg);
@@ -494,7 +470,7 @@ export async function renormalise(opts: { url: string; out?: string; provider: P
     if (!rec || rec.status !== "ok" || rec.source.kind !== "reused") continue;
     const root = fresh.get(rec.source.from) ?? (await readExtraction(store, opts.provider, rec.source.from));
     if (!root?.brand) { skipped++; continue; }
-    const brand = opts.provider !== "taste" ? await refreshReused(store, opts.provider, month, rec.source.from, root.brand) : root.brand;
+    const brand = await refreshReused(store, opts.provider, month, rec.source.from, root.brand);
     const next: MonthExtraction = { ...withoutDegraded(rec), ...(root.degraded?.length ? { degraded: root.degraded } : {}), brand };
     await writeFile(store.extractPath(opts.provider, month), JSON.stringify(next, null, 2));
     if (root.degraded?.length) degraded.set(month, root.degraded);
@@ -506,49 +482,10 @@ export async function renormalise(opts: { url: string; out?: string; provider: P
   if (opts.restyle) log.info(`${target.host}: restyle cost $${restyleUsd.toFixed(3)}`);
   const restyleStop = gate.stop;
   if (restyleStop) {
-    const hint = restyleStop.kind === "auth" ? "set ANTHROPIC_API_KEY in .env at the project root (see CLAUDE.md)" : "check the Anthropic account's credit balance and limits";
+    const hint = restyleStop.kind === "auth" ? "set ANTHROPIC_API_KEY in .env at the project root" : "check the Anthropic account's credit balance and limits";
     throw new Error(`restyle stopped at ${restyleStop.month} (${restyleStop.kind}): ${restyleStop.message.replace(/\.$/, "")}. No later month was called: months before it were restyled, ${restyleStop.month} and after kept their cached style, and all were renormalised. Fix: ${hint}, then rerun --renormalise --restyle.`);
   }
   return { rebuilt, reused, skipped, degraded: degradedMonths };
-}
-
-/** Write the raw-Dembrandt benchmark series (extract/dembrandt) from the cached brandlore raw output; no calls. */
-export async function writeBaseline(opts: { url: string; out?: string }): Promise<{ written: number; skipped: number }> {
-  const target = normaliseTarget(opts.url);
-  const store = new BrandStore(join(opts.out ?? "data", target.slug));
-  const months = (await readdir(store.extractDir("brandlore")).catch(() => [] as string[])).filter((f) => /^\d{4}-\d{2}\.json$/.test(f)).map((f) => f.slice(0, 7)).sort();
-  await mkdir(store.extractDir("dembrandt"), { recursive: true });
-  let written = 0, skipped = 0;
-  for (const month of months) {
-    const rec = await readExtraction(store, "brandlore", month);
-    if (!rec || rec.status !== "ok") { skipped++; continue; }
-    const root = rec.source.kind === "reused" ? rec.source.from : month;
-    const raw = await readJsonFile<{ dembrandt?: DembrandtResult }>(store.rawPath("brandlore", root));
-    if (!raw?.dembrandt) { skipped++; continue; }
-    const out: MonthExtraction = { month, provider: "dembrandt", status: "ok", source: rec.source.kind === "reused" ? rec.source : { kind: "run", url: `cache:${store.rawPath("brandlore", root)}`, startedAt: new Date().toISOString(), ms: 0, cost: { usd: 0 } }, fingerprint: rec.fingerprint, brand: dembrandtBaseline(raw.dembrandt) };
-    await writeFile(store.extractPath("dembrandt", month), JSON.stringify(out, null, 2));
-    written++;
-  }
-  log.info(`${target.host} dembrandt baseline: ${written} months written from the cache, ${skipped} skipped`);
-  return { written, skipped };
-}
-
-export async function compareProviders(opts: { url: string; out?: string; reference: ProviderName; candidate: ProviderName }): Promise<{ rows: MonthComparison[]; aggregate: ReturnType<typeof aggregate> }> {
-  const target = normaliseTarget(opts.url);
-  const store = new BrandStore(join(opts.out ?? "data", target.slug));
-  const refMonths = (await readdir(store.extractDir(opts.reference)).catch(() => [] as string[])).filter((f) => /^\d{4}-\d{2}\.json$/.test(f)).map((f) => f.slice(0, 7));
-  const rows: MonthComparison[] = [];
-  for (const month of refMonths.sort()) {
-    const ref = await readExtraction(store, opts.reference, month);
-    const cand = await readExtraction(store, opts.candidate, month);
-    if (ref?.status !== "ok" || !ref.brand || cand?.status !== "ok" || !cand.brand) continue;
-    rows.push(compareMonth(month, ref.brand, cand.brand));
-  }
-  const agg = aggregate(rows);
-  await mkdir(store.compareDir, { recursive: true });
-  await writeFile(join(store.compareDir, `${opts.candidate}-vs-${opts.reference}.json`), JSON.stringify({ reference: opts.reference, candidate: opts.candidate, comparedAt: new Date().toISOString(), aggregate: agg, months: rows }, null, 2));
-  for (const line of formatComparison(rows, agg, opts.reference, opts.candidate)) log.info(line);
-  return { rows, aggregate: agg };
 }
 
 export async function printLedger(opts: { url: string; out?: string }): Promise<void> {

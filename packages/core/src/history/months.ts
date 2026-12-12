@@ -51,7 +51,6 @@ export interface MonthInput {
   extraction: ExtractionInput | null;
   logo: LogoInput | null;
   heroHash?: string;
-  hasReference: boolean;
   files: { hero: boolean; full: boolean };
   fullHeight?: number;
 }
@@ -183,7 +182,6 @@ export function monthRecord(input: MonthInput, ctx: MonthContext): MonthRecordT 
     inEra: ctx.inEra,
     inBand: ctx.inBand,
     inRepresentative: ctx.inRepresentative,
-    hasReference: input.hasReference,
     markerRefs: ctx.markerRefs,
   };
   if (meta?.status === "gap") {

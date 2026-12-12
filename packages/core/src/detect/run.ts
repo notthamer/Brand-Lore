@@ -1,20 +1,18 @@
 import { realBrandName } from "../history/name.js";
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { BrandStore } from "../ingest/store.js";
 import type { Capture, Step } from "../ingest/types.js";
-import type { BrandSystem, MonthExtraction, ProviderName } from "../extract/schema.js";
+import type { ProviderName } from "../extract/schema.js";
 import { normaliseTarget } from "../util/slug.js";
 import { log } from "../util/log.js";
 import { createHash } from "node:crypto";
-import { svgGeometryHash } from "../util/svghash.js";
-import { cadence, classifyChange, detectEras, normaliseLogoSource, THRESHOLDS, type Era, type ErasResult, type LogoTier, type MonthBrand } from "./eras.js";
+import { cadence, classifyChange, detectEras, THRESHOLDS, type Era, type ErasResult, type MonthBrand } from "./eras.js";
 import { pairScore, WEIGHTS, type Chip } from "./score.js";
 import { audienceFromVoice, buildInsights, type Insights } from "./insights.js";
 import { heroCopy, readVoice, VOICE_ESCAPES, VOICE_MODEL, VOICE_SYSTEM, type Voice } from "./voice.js";
 import { loadSeries, monthAdmits } from "./series.js";
 import { brokenSide, classifyApiError, confirmBoundary, type Verdict } from "./confirm.js";
-import { formatScoreboard, formatStyleBoard, scoreBrand, scoreStyleEra, type BrandScore, type Labels, type StyleEraRow, type StyleLabelEra } from "./eval.js";
 import type { DembrandtResult } from "../providers/brandlore/dembrandt.js";
 import { attachSignatureChanges, signatureFieldLabel, type EraSignatures } from "./signatures.js";
 
@@ -141,8 +139,7 @@ export function settleBoundaries(input: ErasFile["eras"], ctx: { series: Pick<Mo
     }
     // A hero-opened boundary stands on an identity verdict, or on a redesigned layout: a new photo in the same
     // layout is a swap, a new page design behind unchanged tokens is a redesign era. The layout field is a model
-    // judgement with imagery ignored and unmeasured on its own; it needs held-out verification (docs/overfit-audit.md,
-    // protocol), so a low-confidence verdict cannot carry the boundary on it (#20).
+    // judgement with imagery ignored and unmeasured on its own; so a low-confidence verdict cannot carry the boundary on it (#20).
     const layoutRedesigned = e.verdict?.layout === "redesigned" && e.verdict.confidence !== "low";
     if (e.openedBy === "hero" && v !== "rebranded" && v !== "different_site" && !layoutRedesigned) { demote(e.verdict ? `${v}, layout ${e.verdict.layout ?? "unknown"}, ${e.verdict.confidence} confidence: ${e.verdict.note}` : "unconfirmed: hero moved, tokens quiet"); continue; }
     if (v === "same" && e.openingScore < T.VISION_SAME_DEMOTE_MAX) { sameAsBefore.push(e.start); demote(`${v}: ${e.verdict!.note}`); continue; }
@@ -379,60 +376,4 @@ export async function detectBrand(opts: DetectOptions): Promise<ErasFile> {
   await writeFile(join(store.root, provider === "brandlore" ? "eras.json" : `eras.${provider}.json`), JSON.stringify(file, null, 2));
   log.info(`wrote ${provider === "brandlore" ? "eras.json" : `eras.${provider}.json`}: ${eras.length} eras, ${result.transients.length} transients, confirmation ${confirmation.judged}/${confirmation.requested} judged${confirmation.failed ? `, ${confirmation.failed} failed` : ""}${partial ? " (partial)" : ""}, $${usd.toFixed(3)} in ${calls} calls`);
   return file;
-}
-
-export async function evalBrands(opts: { urls: string[]; out?: string; provider?: ProviderName; labelsDir?: string }): Promise<BrandScore[]> {
-  const rows: BrandScore[] = [];
-  for (const url of opts.urls) {
-    const target = normaliseTarget(url);
-    const store = new BrandStore(join(opts.out ?? "data", target.slug));
-    const provider = opts.provider ?? "brandlore";
-    const file = await readJson<ErasFile>(join(store.root, provider === "brandlore" ? "eras.json" : `eras.${provider}.json`));
-    const labels = await readJson<Labels>(join(opts.labelsDir ?? "eval/labels", `${target.host}.json`));
-    if (!file) { log.warn(`${target.host}: no eras file for ${provider}; run brandlore detect`); continue; }
-    if (!labels) { log.warn(`${target.host}: no labels at eval/labels/${target.host}.json`); continue; }
-    if (file.partial) log.warn(`${target.host}: eras file is partial (confirmation stopped early); scores reflect unconfirmed boundaries`);
-    rows.push(scoreBrand(target.host, provider, file.eras, labels, STEP_MONTHS[file.step]));
-  }
-  for (const line of formatScoreboard(rows)) log.info(line);
-  await mkdir(join(opts.out ?? "data", "eval"), { recursive: true });
-  await writeFile(join(opts.out ?? "data", "eval", `scoreboard.${opts.provider ?? "brandlore"}.json`), JSON.stringify({ scoredAt: new Date().toISOString(), rows }, null, 2));
-  return rows;
-}
-
-/** Agreement of the stored style class with the hand labels per era, and with Taste's class where a reference month exists. */
-export async function evalStyle(opts: { urls: string[]; out?: string; labelsDir?: string }): Promise<StyleEraRow[]> {
-  const rows: StyleEraRow[] = [];
-  const taste: string[] = [];
-  for (const url of opts.urls) {
-    const target = normaliseTarget(url);
-    const store = new BrandStore(join(opts.out ?? "data", target.slug));
-    const labels = await readJson<{ eras?: StyleLabelEra[] }>(join(opts.labelsDir ?? "eval/labels", `${target.host}.json`));
-    if (!labels?.eras?.some((e) => e.style)) { log.warn(`${target.host}: no style labels (eras[].style) in eval/labels/${target.host}.json`); continue; }
-    const files = (await readdir(store.extractDir("brandlore")).catch(() => [] as string[])).filter((f) => /^\d{4}-\d{2}\.json$/.test(f)).sort();
-    const months: { month: string; style: BrandSystem["style"] }[] = [];
-    for (const f of files) {
-      const rec = await readJson<MonthExtraction>(join(store.extractDir("brandlore"), f));
-      if (rec?.status === "ok" && rec.brand) months.push({ month: rec.month, style: rec.brand.style });
-    }
-    for (const era of labels.eras) { const row = scoreStyleEra(target.host, era, months); if (row) rows.push(row); }
-    const tasteFiles = (await readdir(store.extractDir("taste")).catch(() => [] as string[])).filter((f) => /^\d{4}-\d{2}\.json$/.test(f));
-    for (const f of tasteFiles) {
-      const t = await readJson<MonthExtraction>(join(store.extractDir("taste"), f));
-      const ours = months.find((m) => m.month === t?.month);
-      if (t?.brand?.style.primary && ours) taste.push(`${target.host} ${t.month}: ours ${ours.style.primary}, taste ${t.brand.style.primary}${ours.style.primary === t.brand.style.primary ? " ✓" : ""}`);
-    }
-  }
-  for (const line of formatStyleBoard(rows)) log.info(line);
-  for (const line of taste) log.info(line);
-  await mkdir(join(opts.out ?? "data", "eval"), { recursive: true });
-  await writeFile(join(opts.out ?? "data", "eval", "style.json"), JSON.stringify({ scoredAt: new Date().toISOString(), rows, taste }, null, 2));
-  return rows;
-}
-
-export async function listBrandUrls(out = "data"): Promise<string[]> {
-  const dirs = await readdir(out).catch(() => [] as string[]);
-  const urls: string[] = [];
-  for (const d of dirs) if (await readJson(join(out, d, "eras.json"))) urls.push(`https://${d}`);
-  return urls;
 }

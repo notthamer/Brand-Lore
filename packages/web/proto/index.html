@@ -1186,7 +1186,7 @@ const face = (t) => { let x = String(t || "").split(" (")[0].replace(/^_+/, "").
   if (x && x === x.toLowerCase()) x = x.replace(/\b\w/g, (c) => c.toUpperCase()); return x.charAt(0).toUpperCase() + x.slice(1); };
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-// film grain: a 200 px tile of our own noise (grey about 141, spread about 45), laid over the page at 5% (DECISIONS)
+// film grain: a 200 px tile of our own noise (grey about 141, spread about 45), laid over the page at 5%
 try { const c = document.createElement("canvas"); c.width = c.height = 200; const x = c.getContext("2d"), d = x.createImageData(200, 200); let sd = 7; const rn = () => (sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 4294967296;
   for (let i = 0; i < d.data.length; i += 4) { const g = Math.max(0, Math.min(255, 141 + (rn() + rn() + rn() - 1.5) * 90)); d.data[i] = d.data[i + 1] = d.data[i + 2] = g; d.data[i + 3] = 255; }
   x.putImageData(d, 0, 0); document.documentElement.style.setProperty("--grain", `url(${c.toDataURL()})`); } catch {}
@@ -1436,7 +1436,7 @@ function buildPages(b) {
     if (x.credit) right.push(h("div", { class: "credit" }, K("Who made it"), h("p", { class: "prose", text: x.credit })));
     if (x.retcon) right.push(K(`Retconned · lasted ${plural(x.retcon.lasted, "month")}`));
     // the pull quote and its caption are one block, and optional: when a long story leaves no room it is left out (the headline is
-    // in The details) rather than spilling a lone caption onto a page of its own (Taste Labs, 2026-12-10)
+    // in The details) rather than spilling a lone caption onto a page of its own (2026-12-10)
     if (x.title) right.push(h("div", { class: "opt" }, h("hr", { class: "rule", style: `margin-top:${x.lore && x.lore.story.length ? 48 : 120}px` }), h("p", { class: "quote", text: `“${x.title}”` }), h("span", { class: "k", style: "margin-top:14px;display:block", text: `The headline, ${fm(x.plate || x.start)}` })));
     for (const p of flow({ head: run(x) }, right)) push(p);
     if (k > 0 && x.bd && x.bd.then) { open(`v${x.n}-plate`, "Before and after", "sub"); for (const p of beforeAfterPages(x)) push(p); }
@@ -2625,7 +2625,7 @@ function sampleCells(img) {
 function alphaOfImg(img) { const S = 256, c = mkCanvas(S, S), x = c.getContext("2d", { willReadFrequently: true }), iw = img.naturalWidth || 300, ih = img.naturalHeight || 150, k = Math.min(S / iw, S / ih);
   x.drawImage(img, (S - iw * k) / 2, (S - ih * k) / 2, iw * k, ih * k); const d = x.getImageData(0, 0, S, S).data, a = new Float32Array(S * S); for (let i = 0; i < S * S; i++) a[i] = d[i * 4 + 3] / 255; return { a, S }; }
 // the brand's name set as its mark, for a book whose logo was never captured: an alpha field like alphaOfImg's, so the name takes
-// the logo's window on the cover instead of a "Mark not captured" note (tastelabs.com, 2026-12-10)
+// the logo's window on the cover instead of a "Mark not captured" note (2026-12-10)
 const NAME_FONT = (r) => `600 120px ${r.face ? `'${r.face}', ` : ""}'Instrument Sans', sans-serif`;
 function alphaOfName(r) { const S = 256, c = mkCanvas(S, S), x = c.getContext("2d", { willReadFrequently: true }); x.font = NAME_FONT(r); const w = x.measureText(r.brand).width || 1, k = Math.min((S * 0.96) / w, 1);
   x.translate(S / 2, S / 2); x.scale(k, k); x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(r.brand, 0, 0); const d = x.getImageData(0, 0, S, S).data, a = new Float32Array(S * S); for (let i = 0; i < S * S; i++) a[i] = d[i * 4 + 3] / 255; return { a, S }; }

@@ -9,7 +9,7 @@ def hosts(root):
     found = []
     for h in sorted(os.listdir(root)) if os.path.isdir(root) else []:
         d = os.path.join(root, h)
-        if h.startswith(".") or "." not in h or not os.path.isdir(d): continue  # skips eval/, .lock and other non-host entries
+        if h.startswith(".") or "." not in h or not os.path.isdir(d): continue  # skips .lock and other non-host entries
         if not (os.path.exists(os.path.join(d, "eras.json")) and os.path.exists(os.path.join(d, "brand-history.json"))): continue
         if want and h not in want: continue
         found.append(h)

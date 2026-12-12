@@ -3,8 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { attachSignatureChanges, iconLabel, MIN_GLYPHS_FOR_SET, motionLabel, signatureDrift, signatureFieldLabel } from "../src/detect/signatures.js";
-import { renderReview, signatureLine } from "../src/detect/review.js";
-import { cadence, detectEras, type MonthBrand } from "../src/detect/eras.js";
+import { detectEras, type MonthBrand } from "../src/detect/eras.js";
 import { WEIGHTS } from "../src/detect/score.js";
 import { detectBrand, type ErasFile } from "../src/detect/run.js";
 import type { BrandSystem } from "../src/extract/schema.js";
@@ -155,16 +154,7 @@ describe("attachSignatureChanges: the boundary pair the card shows, nothing else
     const bare = series.map((m) => ({ ...m, brand: { ...m.brand, motion: undefined, icons: undefined } }));
     expect(attachSignatureChanges(r.eras, bare)).toEqual(r.eras);
   });
-  it("puts a muted, unscored line on each review card, ? for not measured, not built for old files", () => {
-    const eras = attachSignatureChanges(r.eras, series);
-    const file = { ...r, eras, host: "example.test", provider: "brandlore", detectedAt: "", step: "quarterly", weights: WEIGHTS, cadence: cadence(eras, "2021-01"), minor: [], brokenMonths: [], confirmation: { requested: 1, judged: 0, failed: 0 }, cost: { usd: 0, calls: 0 } } as ErasFile;
-    const html = renderReview(file, (m) => `${m}.png`, false);
-    expect(html).toContain('<p class="sig">motion / icons (not scored): tempo moderate 200 ms → fast 120 ms · marquee absent → present · icon style outline → filled<br>2020-04: motion moderate 200 ms · ease-out · hover colour · sticky header?; icons outline svg-inline 16/24 px, 8 glyphs (4 distinct)<br>2020-07: motion fast 120 ms');
-    const old = renderReview({ ...file, eras: r.eras }, (m) => `${m}.png`, false);
-    expect(old).toContain('<p class="sig">motion / icons (not scored): not built</p>');
-    const still = attachSignatureChanges(r.eras, series.map((m) => ({ ...m, brand: { ...m.brand, motion: quiet, icons: icons([family()]) } })));
-    expect(signatureLine(still[1], "2020-04")).toContain("motion / icons (not scored): no change<br>");
-  });
+
 });
 
 describe("detectBrand writes signatureChanges into eras.json without touching the scores", () => {

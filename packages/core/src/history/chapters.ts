@@ -1,5 +1,5 @@
 /**
- * Draft chapter titles from the copy series (pre-registered): campaign months, which detection found as transients
+ * Draft chapter titles from the copy series: campaign months, which detection found as transients
  * with a campaign reason, are skipped; the modal headline is taken only when it holds at least half of the era's
  * snapshots; otherwise the era's opening headline; otherwise its title tag without the brand's own segments. When
  * the series' h1 is not a headline (detection's headline check), headline rules are off. Nothing here is checked

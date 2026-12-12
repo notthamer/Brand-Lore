@@ -1,7 +1,7 @@
 /**
- * The five search passes of a brand, run in parallel (four pre-registered 2026-11-04; E, who made the look, added 2026-12-10
+ * The five search passes of a brand, run in parallel (E, who made the look, added 2026-12-10
  * for the designers' edition of the books): each its own classes, caps and a
- * brand-neutral prompt. No brand, product or person from any development brand appears here; the held-out guard
+ * brand-neutral prompt. No brand, product or person appears here; the brand-neutral guard
  * scans this folder.
  */
 import type { EventClassT } from "./schema.js";

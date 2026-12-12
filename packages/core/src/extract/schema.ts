@@ -6,7 +6,7 @@ import type { IconSignature, MotionSignature } from "./signatures.js";
 export type RadiusBucket = "none" | "small" | "medium" | "large" | "full" | "unknown";
 export type ShadowDepth = 0 | 1 | 2 | 3;
 /** "brandlore-archive" is our provider pointed at the archive playback instead of the local bundle, kept apart so a check never overwrites real results. */
-export type ProviderName = "taste" | "brandlore" | "brandlore-archive" | "dembrandt";
+export type ProviderName = "brandlore" | "brandlore-archive";
 
 export interface FontSpec {
   family: string;
@@ -63,7 +63,6 @@ export interface BrandSystem {
 }
 
 export interface Cost {
-  credits?: number;
   usd?: number;
   inputTokens?: number;
   outputTokens?: number;
@@ -86,7 +85,7 @@ export interface MonthExtraction {
   degraded?: Degradation[];
   source:
     /** timestamp: the meta.json picked capture the run read; absent in records written before it was kept (#4). */
-    | { kind: "run"; url: string; timestamp?: string; startedAt: string; ms: number; cost: Cost; submissionId?: string; model?: string }
+    | { kind: "run"; url: string; timestamp?: string; startedAt: string; ms: number; cost: Cost; model?: string }
     | { kind: "reused"; from: string };
   fingerprint: { tokenHash: string; heroHash: string };
   brand?: BrandSystem;
@@ -126,7 +125,7 @@ export function chroma(hex: string): number {
 /** Near white, near black or grey: too little chroma to be an accent. */
 export const isNeutral = (hex: string) => chroma(hex) < 0.04;
 
-/** Tailwind's scale, which is also the vocabulary Taste reports: rounded-none, rounded-sm, rounded, rounded-md … */
+/** Tailwind's scale: rounded-none, rounded-sm, rounded, rounded-md … */
 const TAILWIND_RADIUS: [RegExp, number][] = [
   [/rounded-none|\bnone\b|sharp|square/, 0], [/rounded-sm|slightly rounded|subtle/, 2], [/rounded-3xl/, 24], [/rounded-2xl/, 16],
   [/rounded-xl/, 12], [/rounded-lg|large/, 8], [/rounded-md|medium/, 6], [/\brounded\b/, 4],
@@ -137,7 +136,7 @@ export function radiusBucket(value: string | number | null | undefined): { bucke
   if (typeof value === "string") {
     const v = value.trim().toLowerCase();
     if (/rounded-full|\bfull\b|9999px|50%|100%|pill|e\+0\d/.test(v)) return { bucket: "full" };
-    // Words, as Taste and Tailwind use them.
+    // Words, as Tailwind uses them.
     const word = TAILWIND_RADIUS.find(([re]) => re.test(v));
     if (word) return { ...radiusBucket(word[1]), px: word[1] };
     const m = /(-?\d*\.?\d+)\s*(px|rem|em)?/.exec(v);

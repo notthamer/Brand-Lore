@@ -10,16 +10,9 @@ import { log } from "./log.js";
 export const PACE_MS: Record<string, number> = {
   "web.archive.org": 1000,
   render: 2000,
-  /** The RDAP bootstrap, which redirects to the registry's own service. */
-  "rdap.org": 1000,
 };
 
 const sent = new Map<string, number>();
-/** Requests pacedFetch has sent to a host in this process; the brand-start bench reads differences for its cost columns. */
-export function requestCount(host: string): number {
-  return sent.get(host) ?? 0;
-}
-
 const last = new Map<string, number>();
 const queues = new Map<string, Promise<void>>();
 

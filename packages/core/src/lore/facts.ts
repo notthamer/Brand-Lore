@@ -123,7 +123,7 @@ export function headlineRuns(copy: CopyInput | null): { text: string; from: stri
   return runs.map(({ text, from, to, subhead }) => ({ text, from, to, ...(subhead ? { subhead } : {}) }));
 }
 
-/** A homepage's words as a reader sees them: no zero-width spacers or joiners (Taste Labs' h1 carried one), one space between words. */
+/** A homepage's words as a reader sees them: no zero-width spacers or joiners, one space between words. */
 export const visible = (s: string) => s.replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "").replace(/\s+/g, " ").trim();
 const sentence = (s: string) => { const t = s.replace(/\s+/g, " ").trim(); return t && !/[.!?]$/.test(t) ? `${t}.` : t; };
 

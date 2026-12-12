@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import { audience, audienceFromVoice, contrast, frameworkNames, htmlLang, jpegHeight, layoutFromHero, linkRoute, matchingClose, motion, navEntries, navLinks, socialProof, sprawl, techStack, velocity } from "../src/detect/insights.js";
 import { PNG } from "pngjs";
 import { CHROME_CLASS, countWords, fuzzyEqual, heroCopy, VOICE_SYSTEM, VoiceSchema } from "../src/detect/voice.js";
-import { matches, scoreBrand } from "../src/detect/eval.js";
-import type { Era } from "../src/detect/eras.js";
 
 const html = `<html><head><script>var x=1</script></head><body>
 <header><nav><a href="/">Home</a><a href="/products">Products</a><a href="/pricing">Pricing</a><a href="/docs">Docs</a><a href="/enterprise">Enterprise</a><a href="/contact">Contact sales</a></nav></header>
@@ -60,27 +58,6 @@ describe("contrast, layout, jpeg", () => {
     expect(jpegHeight(sof)).toBe(3000);
   });
 });
-
-describe("eval", () => {
-  const era = (start: string, between?: [string, string]): Era => ({ id: 2, start, end: start, months: [start], representative: {} as never, openingScore: 0.5, changes: [], between });
-  it("matches within one step and inside a gap range", () => {
-    expect(matches(era("2020-07"), "2020-07", 3)).toBe(true);
-    expect(matches(era("2020-07"), "2020-05", 3)).toBe(true);
-    expect(matches(era("2020-07"), "2020-01", 3)).toBe(false);
-    expect(matches(era("2026-04", ["2026-02", "2026-04"]), "2026-03", 3)).toBe(true);
-  });
-  it("scores recall and false alarms including labelled negatives", () => {
-    const eras = [era("2016-01"), era("2016-10"), era("2022-11"), era("2020-07")];
-    const labels = { host: "x", rebrands: [{ month: "2016-10" }, { month: "2020-07" }, { month: "2026-02" }], notRebrands: [{ month: "2022-11" }] };
-    const s = scoreBrand("x", "brandlore", eras, labels, 3);
-    expect(s.caught).toBe(2);
-    expect(s.missed).toEqual(["2026-02"]);
-    expect(s.false).toEqual(["2022-11"]);
-    expect(s.falsePerBrand).toBe(1);
-    expect(s.recall).toBeCloseTo(0.667, 2);
-  });
-});
-
 
 // ---- Audit fixes: #16 #105 #106 ----
 

@@ -1,6 +1,6 @@
 /**
  * Candidates in one window, by one pure function for era boundaries and C2's synthetic quiet windows alike: it never
- * learns which kind of window it was given. Windows: a stack run must start inside C (pre-registered); a headline or
+ * learns which kind of window it was given. Windows: a stack run must start inside C; a headline or
  * a link must first appear inside S, as inside, lead or lag. "Ceiling C" for links and headlines is their grade cap,
  * which C1 enforces (at most C, a lead only at B, no lag cite), not a window. Every fact the window looks at is either
  * a candidate or a rejection with one rule; returns (seen_before) and warm-up keys are counted per kind over that

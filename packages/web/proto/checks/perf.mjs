@@ -1,4 +1,4 @@
-// The home page's weight, so it cannot quietly get heavy again (owner: "laptop still heating", "optimise for lighter"; DECISIONS 2026-12-06).
+// The home page's weight, so it cannot quietly get heavy again (owner: "laptop still heating", "optimise for lighter").
 // Against the running prototype (npm run proto): what the home downloads on load, how many brand files it fetches (the shown brands only,
 // never the whole shelf), and the work it does in use and then left alone (after 30 s untouched the wall and the hero hold still).
 // Budgets are for a headless, software-drawn Chrome, which works harder than a laptop's GPU; a real browser sits well under them.

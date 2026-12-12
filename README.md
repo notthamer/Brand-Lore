@@ -27,7 +27,6 @@ you to say go. The book lands on your shelf when it is bound.
 - A Mac, for now: the step that lays a book out uses macOS's own image tool (`sips`)
 - Node 22, and Python 3 with the Pillow library
 - An Anthropic API key (required)
-- A Taste API key (optional: a second opinion on each look)
 
 ## What it costs
 

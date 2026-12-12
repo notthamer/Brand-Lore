@@ -128,12 +128,10 @@ export async function loadHistoryInputs(opts: { url: string; out?: string; provi
         logo = { tier: lm.tier, hash: logoHashes.get(file) ?? null, file, ...(lm.source ? { source: lm.source } : {}) };
       }
     }
-    const taste = await r.json<MonthExtraction>(store.extractPath("taste", m));
     const fullHead = meta?.status === "ok" ? await r.head(join(dir, "full.jpg")) : null;
     months.push({
       month: m, meta, styleIndex, extraction, logo,
       heroHash: fingerprints[m]?.heroHash,
-      hasReference: taste?.status === "ok",
       files: { hero: meta?.status === "ok" ? await r.exists(join(dir, "hero.png")) : false, full: Boolean(fullHead) },
       ...(fullHead ? { fullHeight: jpegHeight(fullHead) } : {}),
     });
@@ -149,15 +147,13 @@ export async function loadHistoryInputs(opts: { url: string; out?: string; provi
     const mm = /^(\d{4}-\d{2})(?:\.from-(\d{4}-\d{2}))?\.json$/.exec(f);
     if (c?.verdict && mm) confirm.push({ month: mm[1], ...(mm[2] ? { from: mm[2] } : {}), verdict: c.verdict, ...(c.model ? { model: c.model } : {}) });
   }
-  const cmp = await r.json<{ reference?: string; candidate?: string; aggregate?: { meanScore?: number }; months?: { month: string; score: number }[] }>(join(store.compareDir, `${provider}-vs-taste.json`));
-  const referenceAgreement = cmp?.months ? { reference: cmp.reference ?? "taste", meanScore: cmp.months.length && typeof cmp.aggregate?.meanScore === "number" ? +cmp.aggregate.meanScore.toFixed(4) : null, months: cmp.months.map((x) => ({ month: x.month, score: +x.score.toFixed(4) })) } : null;
   const inputs: HistoryInputs = {
     host: target.host, url: target.url, provider,
     generatedAt: (opts.now ?? new Date()).toISOString(),
     coreVersion: CORE_VERSION,
     inputsHash: "",
     eras, identity, ingest, cdx, history, first,
-    months, series: loaded.series, logoSources: loaded.logoSources, copy, confirm, referenceAgreement, timeline,
+    months, series: loaded.series, logoSources: loaded.logoSources, copy, confirm, timeline,
   };
   inputs.inputsHash = r.hash();
   return { inputs, store, reader: r, seriesLength: loaded.series.length };

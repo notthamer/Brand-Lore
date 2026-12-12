@@ -6,7 +6,7 @@ describe("the brand's name", () => {
     for (const p of ["unknown", "Unknown", "N/A", "n/a", "none", "null", "", "  ", "-", "?", "not found"]) expect(realBrandName(p)).toBeNull();
     expect(realBrandName(undefined)).toBeNull();
   });
-  it("a real name stands, trimmed", () => { expect(realBrandName("  Taste Labs ")).toBe("Taste Labs"); expect(realBrandName("Unknown Mortal Orchestra")).toBe("Unknown Mortal Orchestra"); });
+  it("a real name stands, trimmed", () => { expect(realBrandName("  Acme Labs ")).toBe("Acme Labs"); expect(realBrandName("Unknown Mortal Orchestra")).toBe("Unknown Mortal Orchestra"); });
   it("the web search's name stands in for a placeholder", () => {
     expect(brandNameOf("unknown", "Town")).toBe("Town");
     expect(brandNameOf("Stripe", "Stripe, Inc.")).toBe("Stripe");

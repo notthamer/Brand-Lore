@@ -1,4 +1,4 @@
-// Brand Lore hardcovers in WebGL (DESIGN.md "The shelf"), lit and moved the way stripe.press's are (measured 2026-12-05, DECISIONS):
+// Brand Lore hardcovers in WebGL (DESIGN.md "The shelf"), lit and moved the way stripe.press's are (measured 2026-12-05):
 // a real object per book (boards over a page block, a square back, a hinged front board), bookcloth with a soft sheen and almost no
 // gloss, foil that is a little shinier and pressed in, three warm and cool lights with no room reflection, a spot that follows the
 // pointer, and shadows on a wall behind the row. The DOM shelf stays the authority: its buttons hold focus, keys, clicks and state;

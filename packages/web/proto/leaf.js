@@ -1,4 +1,4 @@
-// The turning leaf, drawn by the GPU as one sheet of paper (DECISIONS "the paper leaf", owner 2026-12-10 after the press reference).
+// The turning leaf, drawn by the GPU as one sheet of paper.
 // The pages at rest are live DOM; while a page turns, its sheet is hidden and this canvas draws it: one mesh across the page, bent by
 // paper.js (never stretched, never in strips), its two sides baked to textures ahead of time. A strip-built curl came apart on the
 // GPU (Town: a picture floated off its strip mid-turn); one textured mesh cannot.

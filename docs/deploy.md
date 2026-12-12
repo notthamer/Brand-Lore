@@ -18,7 +18,7 @@ Build first: `npm run proto:build` (reads `data/`, writes the files below into `
 - `b/` (one file per brand, loaded when that brand is shown)
 - `img/`: the `.webp` captures, `.svg` logos and specimens. The `.jpg` files are the build's cache and need not be published when the build reports "images: WebP".
 
-Leave out: `serve.mjs`, `runner/`, `classic.html`, `fixtures.json` (example brands for the checks), `data.json` and `brand.json` (the whole shelf in one file, read by the checks and tools, never by the page), `checks/`, `build/`, `work/`, `atlas-spec/`.
+Leave out: `serve.mjs`, `runner/`, `fixtures.json` (example brands for the checks), `data.json` and `brand.json` (the whole shelf in one file, read by the checks and tools, never by the page), `checks/`, `build/`, `work/`, `atlas-spec/`.
 
 ## Before publishing
 

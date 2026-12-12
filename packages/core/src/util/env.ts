@@ -28,9 +28,3 @@ export function loadEnv(cwd: string = process.cwd()): Record<string, string> {
   for (const [k, v] of Object.entries(parsed)) if (process.env[k] === undefined || process.env[k] === "") process.env[k] = v;
   return parsed;
 }
-
-export function requireEnv(name: string): string {
-  const v = process.env[name];
-  if (!v) throw new Error(`${name} is not set. Add it to .env at the project root (see CLAUDE.md).`);
-  return v;
-}

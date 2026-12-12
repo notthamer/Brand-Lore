@@ -1,5 +1,5 @@
 /**
- * brand-history.json v0: the one file the web app reads (docs/brand-history-contract.md). Frozen: later stages add
+ * brand-history.json v0: the one file the web app reads (schema/brand-history.v0.schema.json). Frozen: later stages add
  * fields, never rename or remove one. Dates are UTC, months YYYY-MM, capture timestamps 14-digit strings. The JSON
  * Schema in schema/brand-history.v0.schema.json is generated from this file (writeJsonSchema) and committed.
  */
@@ -56,7 +56,6 @@ export const MonthRecord = z.object({
   renderedAt: z.string().optional(),
   reusedFrom: Month.optional(),
   degraded: z.array(z.string()).optional(),
-  hasReference: z.boolean(),
   coherence: z.object({ maxStylesheetDriftDays: z.number().nullable(), stylesheets: z.number(), incoherent: z.boolean() }).optional(),
   damage: z.object({ links: z.number(), failed: z.number(), damaged: z.boolean() }).optional(),
   roles: z.object({ primary: Hex, cta: Hex.optional(), accent: Hex, surface: Hex, text: Hex }).optional(),
@@ -311,7 +310,6 @@ export const BrandHistoryV0 = z.object({
     partial: z.boolean(),
     cost: z.object({ usd: z.number(), calls: z.number().int() }),
     droppedMarkers: z.array(z.object({ kind: z.string(), month: Month, capture: CaptureState })),
-    referenceAgreement: z.object({ reference: z.string(), meanScore: z.number().nullable(), months: z.array(z.object({ month: Month, score: z.number() })) }).nullable(),
     excludedMonths: z.array(z.object({ month: Month, reason: z.string() })),
     noBase: z.array(Month),
     headlines: z.looseObject({ status: z.string() }),

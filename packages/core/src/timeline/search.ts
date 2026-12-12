@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { usdOf, type ClientFactory } from "../brandstart/judge.js";
+import { usdOf, type ClientFactory } from "../util/claude.js";
 import { PassAnswer, type PassAnswerT } from "./schema.js";
 import { PROMPT_VERSION, SYSTEM, userPrompt, type Pass } from "./passes.js";
 import { seenUrls } from "./verify.js";

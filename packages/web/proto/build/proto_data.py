@@ -59,7 +59,7 @@ for host, b in F.items():
     months = [{"m": m["m"], "cap": m["cap"], "tok": m["tok"], "era": m["era"], "pal": m["pal"][:5], "head": m["head"]} for m in b["months"]]
     # cover: the newest capture whose content guard passes (a lazy page that never loaded shows about 2 of 10 bands)
     # the cover's homepage: the newest of the last four with content down the page (bands) whose first screen had arrived and is
-    # not one flat colour (a hero shot before its video played made a cover of headline text on black, tastelabs.com 2026-12-10);
+    # not one flat colour (a hero shot before its video played made a cover of headline text on black, 2026-12-10);
     # failing that, the least flat of them
     cs = b.get("covers") or []
     cover = next((c for c in cs if (c.get("bands") or 0) >= 3 and not c.get("unsettled") and (c.get("uniform") is None or c["uniform"] < 0.85)), None) \

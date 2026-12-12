@@ -96,7 +96,7 @@ describe("normaliseDembrandt with tokens and a CTA", () => {
 });
 
 describe("radiusBucket words", () => {
-  it("maps Taste's Tailwind vocabulary", () => {
+  it("maps Tailwind's words", () => {
     expect(radiusBucket("rounded").bucket).toBe("small");
     expect(radiusBucket("rounded-md").bucket).toBe("medium");
     expect(radiusBucket("rounded-lg").bucket).toBe("medium");
@@ -186,14 +186,8 @@ describe("accent by rendered area", async () => {
   });
 });
 
-describe("dembrandt baseline and button radius fallback", async () => {
-  const { dembrandtBaseline } = await import("../src/providers/brandlore/baseline.js");
-  it("takes Dembrandt's own roles verbatim", () => {
-    const b = dembrandtBaseline({ colors: { semantic: { background: "#FFFFFF", text: "#111111", primary: "#0A2540", accent: "#FF0000" }, palette: [{ normalized: "#0a2540", count: 3 }] }, typography: { styles: [{ context: "body", family: "Inter", size: "16px" }, { context: "display", family: "Söhne", size: "80px" }] }, borderRadius: { values: [{ value: "0px 0px 4px 4px", numericValue: 0, count: 1, confidence: "low" }] } });
-    expect(b.colors).toMatchObject({ primary: "#0A2540", accent: "#FF0000", surface: "#FFFFFF", text: "#111111" });
-    expect(b.type.heading.family).toBe("Söhne");
-    expect(b.shape.radius).toBe("none");
-  });
+describe("button radius fallback", () => {
+
   it("uses the measured buttons' radius mode when there is no CTA", () => {
     const raw: DembrandtResult = { colors: { semantic: { background: "#FFFFFF", text: "#000000" }, palette: [{ normalized: "#000000", count: 5 }] }, borderRadius: { values: [{ value: "8px", numericValue: 8, count: 40, confidence: "high" }] } };
     expect(normaliseDembrandt(raw, { buttonRadii: { full: 50000, small: 2000 } }).shape.radius).toBe("full");

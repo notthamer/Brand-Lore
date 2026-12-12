@@ -14,7 +14,7 @@ export const MODEL_PRICES: Record<string, { input: number; output: number }> = {
   "claude-haiku-5-5": { input: 0.1, output: 0.5 },
 };
 
-/** The closed vocabulary Taste uses for style_classification.primary_style, so the two are comparable. */
+/** The closed list of style names the style pass and the rules choose from. */
 export const STYLE_VOCAB = [
   "Flat Design", "Material Design", "Glassmorphism", "Neumorphism", "Skeuomorphism", "Brutalism", "Neo-Brutalism",
   "Minimalism", "Swiss / International", "Bauhaus", "Corporate", "Editorial", "Retro / Vintage", "Memphis",

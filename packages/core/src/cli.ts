@@ -1,6 +1,6 @@
 import { setDefaultResultOrder } from "node:dns";
 import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
-import { Argument, Command, Option } from "commander";
+import { Command, Option } from "commander";
 
 // web.archive.org resolves to IPv6 first here and those connections often time out (NAT64), which
 // turned a one-second "not archived" answer into 24 s of retries. Prefer IPv4.
@@ -20,22 +20,16 @@ import { findHomes } from "./ingest/homes.js";
 import { findFounded, FOUNDED_MODEL } from "./ingest/founded.js";
 import { LORE_MODEL, writeLore } from "./lore/run.js";
 import { recheckBrand } from "./ingest/recheck.js";
-import { compareProviders, writeBaseline, extractBrand, printLedger, renormalise } from "./extract/run.js";
-import { benchMotionIcons, BENCH_SEED, compareSignatures } from "./extract/compare-motion.js";
+import { extractBrand, printLedger, renormalise } from "./extract/run.js";
 import type { ProviderName } from "./extract/schema.js";
-import { detectBrand, evalBrands, evalStyle, listBrandUrls } from "./detect/run.js";
-import { writeReview } from "./detect/review.js";
+import { detectBrand } from "./detect/run.js";
 import { writeHistory } from "./history/run.js";
 import { writeEvents } from "./events/run.js";
 import { DEFAULT_MAX_SEARCHES, DEFAULT_MAX_USD, writeTimeline } from "./timeline/run.js";
-import { benchBrandStart } from "./brandstart/bench.js";
-import { formatResults, parseMethods, runBrandStart } from "./brandstart/run.js";
-import { acquireLock, keepAwake } from "./util/pace.js";
+import { keepAwake } from "./util/pace.js";
 import type { Step } from "./ingest/types.js";
 import { detectExitCode, EXIT, extractExitCode, formatFailure, ingestExitCode, StageError } from "./ingest/exit.js";
 import { log, logToStderr } from "./util/log.js";
-import { startLabelServer } from "./label/server.js";
-import { startSpotcheckServer } from "./label/spotcheck.js";
 
 const program = new Command()
   .name("brandlore")
@@ -197,87 +191,23 @@ withRangeOptions(
 withRangeOptions(
   program
     .command("extract")
-    .description("Stage 2: one brand system per rendered month. --provider brandlore is ours (free, local); taste is the paid reference and needs --months")
+    .description("Stage 2: one brand system per rendered month, measured on this machine, with a short Claude style pass")
     .argument("<url>", "site to extract, e.g. https://stripe.com"),
 )
-  .addOption(new Option("--provider <name>", "which extractor").choices(["brandlore", "taste"]).default("brandlore"))
-  .option("--months <list>", "explicit months, e.g. 2019-04,2024-06 or 2024-01..2024-06 (required for taste)", parseMonthList)
-  .option("--limit <n>", "max provider runs this invocation (taste default 4)", (v) => Number(v))
-  .option("--dry-run", "print which months would run, reuse or skip; no provider calls", false)
-  .addOption(new Option("--source <where>", "brandlore: render our local bundle or the archive URL").choices(["local", "archive"]).default("local"))
-  .option("--no-llm", "brandlore: skip the Claude style pass")
-  .option("--model <id>", "brandlore: Claude model for the style pass")
-  .option("--sections <list>", "taste: comma list of sections (default: full extraction)", (v) => v.split(",").map((s) => s.trim()).filter(Boolean))
-  .option("--renormalise", "rebuild normalised extractions from cached raw output; no provider calls", false)
+  .option("--months <list>", "explicit months, e.g. 2019-04,2024-06 or 2024-01..2024-06", parseMonthList)
+  .option("--limit <n>", "at most this many new months this run", (v) => Number(v))
+  .option("--dry-run", "print which months would run, reuse or skip; nothing is extracted", false)
+  .addOption(new Option("--source <where>", "read the saved page or the archive's own copy").choices(["local", "archive"]).default("local"))
+  .option("--no-llm", "skip the Claude style pass")
+  .option("--model <id>", "Claude model for the style pass")
+  .option("--renormalise", "rebuild every look from its cached measurements, free", false)
   .option("--restyle", "with --renormalise: re-run the Claude style pass on the cached Dembrandt output (about $0.015 a month)", false)
-  .option("--no-reuse", "brandlore: extract every uncached month; skip the fingerprint reuse (audit runs)")
-  .action(stage("extract", async (url: string, o: RangeOpts & { provider: ProviderName; months?: string[]; limit?: number; dryRun: boolean; source: "local" | "archive"; llm: boolean; model?: string; sections?: string[]; renormalise: boolean; restyle: boolean; reuse: boolean }) => {
-    if (o.renormalise) { await renormalise({ url, out: o.out, provider: o.provider, restyle: o.restyle, model: o.model }); return; }
+  .option("--no-reuse", "extract every month, even ones whose page did not change")
+  .action(stage("extract", async (url: string, o: RangeOpts & { months?: string[]; limit?: number; dryRun: boolean; source: "local" | "archive"; llm: boolean; model?: string; renormalise: boolean; restyle: boolean; reuse: boolean }) => {
+    if (o.renormalise) { await renormalise({ url, out: o.out, provider: "brandlore", restyle: o.restyle, model: o.model }); return; }
     keepAwake();
-    const concurrency = o.concurrency === 1 && o.provider === "taste" ? 4 : o.concurrency;
-    const summary = await extractBrand({ url, provider: o.provider, from: o.from, to: o.to, step: o.step, out: o.out, months: o.months, force: o.force, concurrency, limit: o.limit, dryRun: o.dryRun, source: o.source, llm: o.llm, model: o.model, sections: o.sections ?? null, reuse: o.reuse });
+    const summary = await extractBrand({ url, provider: "brandlore", from: o.from, to: o.to, step: o.step, out: o.out, months: o.months, force: o.force, concurrency: o.concurrency, limit: o.limit, dryRun: o.dryRun, source: o.source, llm: o.llm, model: o.model, reuse: o.reuse });
     process.exitCode = extractExitCode(summary);
-  }));
-
-program
-  .command("baseline")
-  .description("Write the raw-Dembrandt benchmark (extract/dembrandt) from the cached output, then `compare --candidate dembrandt`")
-  .argument("<url>")
-  .option("--out <dir>", "data directory", "data")
-  .action(stage("baseline", async (url: string, o: { out: string }) => { await writeBaseline({ url, out: o.out }); }));
-
-program
-  .command("compare")
-  .description("Score one provider's extractions against another's, month by month (both cached, no calls)")
-  .argument("<url>")
-  .option("--reference <name>", "provider treated as ground truth", "taste")
-  .option("--candidate <name>", "provider being judged", "brandlore")
-  .option("--out <dir>", "data directory", "data")
-  .addOption(new Option("--dimension <name>", "tokens (colours, type, shape: the headline score), motion or icons (recorded, never scored)").choices(["tokens", "motion", "icons"]).default("tokens"))
-  .action(stage("compare", async (url: string, o: { reference: ProviderName; candidate: ProviderName; out: string; dimension: "tokens" | "motion" | "icons" }) => {
-    if (o.dimension === "tokens") { await compareProviders({ url, out: o.out, reference: o.reference, candidate: o.candidate }); return; }
-    await compareSignatures({ url, out: o.out, reference: o.reference, candidate: o.candidate, dimension: o.dimension });
-  }));
-
-program
-  .command("bench")
-  .description("motion-icons: pool ours and raw Dembrandt against Taste over cached months (no calls), writes eval/bench-motion-icons.json under --out. brand-start: run (or read cached) every brand-start method on the labelled domains and score them, writes eval/bench-brand-start.json under --out")
-  .addArgument(new Argument("<suite>", "which benchmark").choices(["motion-icons", "brand-start"]))
-  .option("--out <dir>", "data directory", "data")
-  .option("--reference <name>", "provider the candidates are compared with", "taste")
-  .option("--candidates <list>", "comma list; the first two are paired", (v) => v.split(",").map((s) => s.trim()).filter(Boolean), ["brandlore", "dembrandt"])
-  .option("--adjudication <dir>", "adjudicated verdicts, <host>-<month>.json", "eval/adjudication")
-  .option("--seed <seed>", "seed for the bootstrap and the adjudication sample", BENCH_SEED)
-  .option("--iterations <n>", "bootstrap resamples", (v) => Number(v), 2000)
-  .option("--labels <file>", "brand-start: the cited labels", "eval/brand-start/labels.json")
-  .option("--methods <list>", "brand-start: comma list of identity, stat, stat-llm, content, hybrid, or all", "all")
-  .option("--refresh", "brand-start: ignore cached captures, reads and results", false)
-  .action(stage("bench", async (suite: string, o: { out: string; reference: ProviderName; candidates: ProviderName[]; adjudication: string; seed: string; iterations: number; labels: string; methods: string; refresh: boolean }) => {
-    if (suite === "brand-start") {
-      acquireLock(o.out, "bench brand-start");
-      keepAwake();
-      const r = await benchBrandStart({ labelsPath: o.labels, methods: parseMethods(o.methods), out: o.out, refresh: o.refresh });
-      for (const line of r.lines) console.log(line);
-      log.info(`wrote ${r.path}`);
-      process.exitCode = r.scores.some((s) => s.failure || s.partial) ? EXIT.partial : 0;
-      return;
-    }
-    await benchMotionIcons({ out: o.out, reference: o.reference, candidates: o.candidates, adjudicationDir: o.adjudication, seed: o.seed, iterations: o.iterations });
-  }));
-
-program
-  .command("brand-start")
-  .description("Where the brand's history on its domain begins, by up to five methods (identity, stat, stat-llm, content, hybrid); writes <out>/<host>/brandstart/<method>.json, never the pipeline's identity.json")
-  .argument("<url>")
-  .option("--method <id>", "identity, stat, stat-llm, content, hybrid, a comma list, or all", "all")
-  .option("--out <dir>", "data directory", "data")
-  .option("--refresh", "ignore cached captures, reads and results", false)
-  .action(stage("brand-start", async (url: string, o: { method: string; out: string; refresh: boolean }) => {
-    acquireLock(o.out, `brand-start ${url}`);
-    keepAwake();
-    const r = await runBrandStart({ url, methods: parseMethods(o.method), out: o.out, refresh: o.refresh });
-    for (const line of formatResults(r)) console.log(line);
-    process.exitCode = r.failures.length ? (r.results.length ? EXIT.partial : EXIT.failed) : r.results.some((x) => x.partial) ? EXIT.partial : 0;
   }));
 
 program
@@ -350,66 +280,11 @@ program
   }));
 
 program
-  .command("eval")
-  .description("Score detected eras against eval/labels/<host>.json; --all for every brand with an eras.json")
-  .argument("[url]")
-  .option("--all", "every brand under the data directory", false)
-  .option("--out <dir>", "data directory", "data")
-  .option("--provider <name>", "which series was detected", "brandlore")
-  .option("--style", "score the style class per labelled era (eras[].style) instead of boundaries", false)
-  .action(stage("eval", async (url: string | undefined, o: { all: boolean; out: string; provider: ProviderName; style: boolean }) => {
-    const urls = o.all || !url ? await listBrandUrls(o.out) : [url];
-    if (o.style) {
-      const rows = await evalStyle({ urls, out: o.out });
-      const n = rows.length || 1;
-      process.exitCode = rows.filter((r) => r.top1).length / n >= 0.7 && rows.filter((r) => r.top2).length / n >= 0.9 ? 0 : 1;
-      return;
-    }
-    const rows = await evalBrands({ urls, out: o.out, provider: o.provider });
-    process.exitCode = rows.length && rows.every((r) => r.targets.recall && r.targets.falseAlarms) ? 0 : 1;
-  }));
-
-program
-  .command("review")
-  .description("Write review.html with a card per boundary; --serve to confirm/reject into the label file")
-  .argument("<url>")
-  .option("--out <dir>", "data directory", "data")
-  .option("--serve", "serve the page and accept label writes", false)
-  .action(stage("review", async (url: string, o: { out: string; serve: boolean }) => { await writeReview({ url, out: o.out, serve: o.serve }); }));
-
-program
   .command("ledger")
-  .description("Runs, credits, dollars and seconds per provider for a brand")
+  .description("Runs, dollars and seconds per provider for a brand")
   .argument("<url>")
   .option("--out <dir>", "data directory", "data")
   .action(stage("ledger", async (url: string, o: { out: string }) => { await printLedger({ url, out: o.out }); }));
-
-
-program
-  .command("label")
-  .description("Blind labelling for one brand on 127.0.0.1: contact sheet (eras and change questions) or swatch picker (roles); writes eval/labels and eval/roles")
-  .argument("<url>")
-  .option("--sheet", "open the contact sheet (default)", false)
-  .option("--swatches", "open the swatch picker", false)
-  .option("--labeller <name>", "your name; names the file when <host>.json already exists")
-  .option("--months <n>", "seeded swatch months", (v) => parseInt(v, 10), 3)
-  .option("--port <n>", "0 = any free port", (v) => parseInt(v, 10), 0)
-  .option("--out <dir>", "data directory", "data")
-  .action(stage("label", async (url: string, o: { swatches: boolean; labeller?: string; months: number; port: number; out: string }) => {
-    const at = await startLabelServer({ host: url, out: o.out, labelsDir: "eval/labels", rolesDir: "eval/roles", port: o.port, labeller: o.labeller, page: o.swatches ? "swatches" : "sheet", swatchMonths: o.months });
-    log.info(`open ${at}  (Ctrl-C to stop)`);
-  }));
-
-program
-  .command("spotcheck")
-  .description("Blind human spot-check of the sampled motion and icon cells on 127.0.0.1 (eval/adjudication/rubric.md); writes eval/adjudication/spotcheck/<labeller>.json and each cell's human field")
-  .option("--labeller <name>", "your name; names the answers file")
-  .option("--port <n>", "0 = any free port", (v) => parseInt(v, 10), 0)
-  .option("--out <dir>", "data directory (snapshots and data/eval/adjudication-queue.motion-icons.json)", "data")
-  .action(stage("spotcheck", async (o: { labeller?: string; port: number; out: string }) => {
-    const at = await startSpotcheckServer({ out: o.out, adjudicationDir: "eval/adjudication", labeller: o.labeller, port: o.port });
-    log.info(`open ${at}  (Ctrl-C to stop)`);
-  }));
 
 program.parseAsync(process.argv).catch((err) => {
   console.error(formatFailure(err, process.env.BRANDLORE_DEBUG === "1"));

@@ -3,10 +3,6 @@
  * the month, so the core and the web derive them the same way. Asset paths are relative to brand-history.json.
  */
 
-export type AssetKind = "hero" | "full" | "page";
-
-const ASSET_FILES: Record<AssetKind, string> = { hero: "hero.png", full: "full.jpg", page: "page.html" };
-
 /** Templates written into the file so a reader without this library can still build the paths. */
 export const PATH_TEMPLATES = {
   hero: "snapshots/{month}/hero.png",
@@ -17,10 +13,6 @@ export const PATH_TEMPLATES = {
   archive: "https://web.archive.org/web/{ts}/{url}",
   archivePlayback: "https://web.archive.org/web/{ts}if_/{url}",
 } as const;
-
-export function assetPath(month: string, kind: AssetKind): string {
-  return `snapshots/${month}/${ASSET_FILES[kind]}`;
-}
 
 /** The archive's page for one capture; `playback` gives the frameless if_ view the renderer loads. */
 export function archiveUrl(ts: string, url: string, playback = false): string {

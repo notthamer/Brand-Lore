@@ -1,5 +1,5 @@
 /**
- * Placing the company timeline on the brand's history (pre-registered 2026-11-04). Every event belongs to the era
+ * Placing the company timeline on the brand's history. Every event belongs to the era
  * whose span holds its date (the gossip under each volume); a year-precision event is placed only when its whole year
  * lies in one era. Each change gets at most two "also at the time" events from its search window S, inside or leading
  * the core window, never after it. Date is not cause: nothing here says why.

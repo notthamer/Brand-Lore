@@ -1,7 +1,7 @@
 # Brand Lore — DESIGN.md
 
 > Instructions for any agent designing or building Brand Lore (the website and the open-source local tool).
-> Read this fully before writing UI. The why behind each choice is in `DECISIONS.md`.
+> Read this fully before writing UI.
 
 Version 10 (2026-12-06): **the press.** Every brand is a cloth hardcover in the manner of Stripe Press: a mosaic cover woven from the brand's own homepage with its captured logo in foil, a lore spine, real 3D books on a lit shelf, a page for each book, and a reader you turn page by page. The outside (home, shelf, book pages, run screens) is black with the brands carrying the colour; the inside of the book is paper. Built in `packages/web/proto/index.html` with `book3d.js` (WebGL books), `wall.js` (the woven wall), `mosaic.js` (covers), `spine.js` (spines) and `tone.js` (cloth and foil). `classic.html` keeps the older page for the old flow checks. The owner's bar: fluent paper, physical light, motion that answers the pointer, never grey, never "a cheap 3D knock-off".
 

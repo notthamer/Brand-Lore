@@ -1,4 +1,4 @@
-// The stages of a run from the browser, in the documented order (CLAUDE.md, the brandlore-cli skill): read the archive, extract each
+// The stages of a run from the browser, in the documented order (the brandlore-cli skill): read the archive, extract each
 // look, find the eras, write the lore and the events, optionally the company's story (then the lore again), then bind the book (the full
 // build: a one-host build rewrites the shelf with that host alone). Each stage is a command; exit codes follow the CLI (0 done, 1 failed,
 // 2 not archived, 3 partial and retryable). A partial stage carries on: the next stages work with what was read.
@@ -9,7 +9,7 @@ export function stagesFor({ host, step = "quarterly", from, to, timeline = false
     // --retry-gaps: carrying on after a slow archive day tries the months that would not load again (a fresh run has none)
     { key: "ingest", label: "Reading the archive", cli: ["ingest", url, ...range, "--retry-gaps"] },
     // the same window and step as ingest: without them extract read quarterly and skipped most of a monthly run's homepages
-    // (tastelabs.com 2026-12-10: 5 read, 2 extracted)
+    // (2026-12-10: 5 read, 2 extracted)
     { key: "extract", label: "Extracting each look", cli: ["extract", url, ...range] },
     { key: "detect", label: "Finding the eras", cli: ["detect", url] },
     { key: "history", label: "Gathering the facts", cli: ["history", url] },

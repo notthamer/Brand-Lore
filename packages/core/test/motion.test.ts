@@ -184,7 +184,7 @@ describe("the probe's thresholds", () => {
     expect(sig({ probe: probe({ header: header(() => 0) }) }).patterns.sticky_header).toMatchObject({ state: "present", confidence: "high" });
     expect(sig({ probe: probe({ header: header(() => 3.5) }) }).patterns.sticky_header.state).toBe("present");
     // Holding position is what sticky means: a floating nav held 16 px below the edge is sticky (changed 2026-10-31,
-    // the first rule measured distance from the edge and called it absent; recorded as post-hoc in the notes).
+    // the first rule measured distance from the edge and called it absent).
     expect(sig({ probe: probe({ header: header(() => 16) }) }).patterns.sticky_header.state).toBe("present");
     expect(sig({ probe: probe({ header: header((y) => ((y - 1800) / 900) * 12) }) }).patterns.sticky_header.state).toBe("absent"); // drifting 12 px a step, not held
     expect(sig({ probe: probe({ header: header(() => 400) }) }).patterns.sticky_header.state).toBe("absent"); // held mid-screen: not a header bar

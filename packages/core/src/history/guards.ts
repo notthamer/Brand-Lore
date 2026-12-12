@@ -1,5 +1,5 @@
 /**
- * The twelve assembly guards (docs/brand-history-contract.md §7). Any failure rejects the build: run.ts writes
+ * The twelve assembly guards. Any failure rejects the build: run.ts writes
  * brand-history.rejected.json with every failure and leaves brand-history.json untouched.
  */
 import { typeChip, WEIGHTS, type Component } from "../detect/score.js";

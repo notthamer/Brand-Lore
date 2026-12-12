@@ -1,5 +1,5 @@
 /**
- * The company timeline (Stage 4, docs/company-timeline-plan.md): the classes, what a search pass returns, what a
+ * The company timeline (Stage 4): the classes, what a search pass returns, what a
  * verified event looks like, and the file written to data/<host>/timeline/timeline.json. Additive to the contract.
  */
 import { z } from "zod";

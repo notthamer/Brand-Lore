@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-setDefaultAutoSelectFamilyAttemptTimeout(2000); // the archive's IPv4 connect is slower than Node's 250 ms default (DECISIONS 2026-12-10)
+setDefaultAutoSelectFamilyAttemptTimeout(2000); // the archive's IPv4 connect is slower than Node's 250 ms default
 
 const ROOT = fileURLToPath(new URL("../../../../", import.meta.url)), DATA = process.env.BL_DATA || join(ROOT, "data");
 const WORK = process.env.BL_WORK || join(ROOT, "packages/web/proto/work"), SPEC = join(WORK, "atlas", "specimens"), MANIFEST = join(SPEC, "manifest.json");

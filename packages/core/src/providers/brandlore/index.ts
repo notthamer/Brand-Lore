@@ -29,7 +29,7 @@ export interface BrandLoreOptions {
 
 /**
  * Our provider: our verified snapshot, bundled and served on localhost, read by Dembrandt for tokens and
- * roles, then one Claude call for the style layer. Zero archive traffic, zero credits. A Dembrandt failure
+ * roles, then one Claude call for the style layer. Zero archive traffic. A Dembrandt failure
  * fails the month (it retries on the next run); a missing style answer leaves the month ok but degraded (#8).
  */
 export class BrandLoreProvider implements BrandProvider {
