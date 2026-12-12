@@ -295,11 +295,11 @@ def chromatic(x):
     if not x or not HEX.match(x): return False
     L, C = oklch_c(x); return C > 0.06 and 0.3 < L < 0.92
 def signature(eras, spans):
-    """The brand's signature colour: the chromatic colour (primary, cta or accent) it kept longest, weighted by each era's months; ties go to the later one."""
+    """The brand's signature colour: the chromatic colour (primary, cta or accent) it kept longest, weighted by each era's months; ties go to the later one, then to the primary, the cta and the accent in that order, so every build agrees."""
     w = {}
     for i, e in enumerate(eras):
         c = e.get("colors") or {}
-        for x in {v.upper() for v in (c.get("primary"), c.get("cta"), c.get("accent")) if chromatic(v)}: w[x] = (w.get(x, (0, 0))[0] + spans[i]["months"], i)
+        for k, x in enumerate(dict.fromkeys(v.upper() for v in (c.get("primary"), c.get("cta"), c.get("accent")) if chromatic(v))): w[x] = (w.get(x, (0,))[0] + spans[i]["months"], i, -k)
     return max(w, key=lambda x: w[x]) if w else None
 def months_in(a, b): return (int(b[:4]) - int(a[:4])) * 12 + int(b[5:]) - int(a[5:]) + 1
 def book(b, ran):
