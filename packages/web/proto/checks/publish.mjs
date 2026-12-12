@@ -22,7 +22,7 @@ async function start(env = {}) {
   return { U, get, post, end, stop: () => new Promise((r) => { p.once("exit", r); p.kill("SIGTERM"); }) };
 }
 try {
-  ok("project names are safe for Vercel", ["notthamer.com", "a--b.co.uk", "xn--mnchen-3ya.de", `${"x".repeat(200)}.com`].every((h) => /^[a-z0-9](?!.*---)[a-z0-9-]{0,98}[a-z0-9]$/.test(projectName(h))) && projectName("notthamer.com") === "brandlore-notthamer-com");
+  ok("project names are safe for Vercel", ["my-brand.com", "a--b.co.uk", "xn--mnchen-3ya.de", `${"x".repeat(200)}.com`].every((h) => /^[a-z0-9](?!.*---)[a-z0-9-]{0,98}[a-z0-9]$/.test(projectName(h))) && projectName("my-brand.com") === "brandlore-my-brand-com");
   const shelf = has(WEB, "shelf.json") ? JSON.parse(text(WEB, "shelf.json")).filter((r) => !r.example && !r.binding && has(WEB, "b", `${r.host}.json`)).slice(0, 2) : [];
   if (shelf.length < 2) console.log("skip the rest: this machine has fewer than two books");
   else {
