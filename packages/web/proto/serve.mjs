@@ -23,7 +23,8 @@ import { stagesFor, stops, exitReason, parseKey, normHost, isHost } from "./runn
 import { trouble, worst, troubleOf } from "./runner/trouble.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = resolve(HERE, "../../.."), DATA = resolve(process.env.BL_DATA || join(ROOT, "data"));
-const PORT = +(process.env.PORT || 4173), BIND = "127.0.0.1";
+// 4173 unless PORT says otherwise; with no PORT given and 4173 taken, the next free one (listen, at the end of this file)
+const ASKED = process.env.PORT, BIND = "127.0.0.1"; let PORT = +(ASKED || 4173);
 // BL_CLI and BL_BUILD point the runner at stand-ins (checks/fake-cli.mjs) so the checks bind a book quickly and for free
 const CLI = process.env.BL_CLI ? resolve(process.env.BL_CLI) : join(ROOT, "packages/core/bin/brandlore.js");
 const BUILD = process.env.BL_BUILD ? resolve(process.env.BL_BUILD) : join(HERE, "build/build.sh");
@@ -118,8 +119,8 @@ async function apiKey() {
 async function claudeCheck() {
   if (process.env.BL_FAKE_CLAUDE) return troubleOf(process.env.BL_FAKE_CLAUDE); // the checks: claude_credit, claude_busy, ...
   if (process.env.BL_CLI) return null; // the stand-in CLI calls no model
-  if (CLAUDE_OK && Date.now() - CLAUDE_OK.at < (CLAUDE_OK.t ? 30_000 : 300_000)) return CLAUDE_OK.t;
-  const key = await apiKey(); let t = null;
+  const key = await apiKey(); let t = null; // a key just added or changed in .env is asked about at once
+  if (CLAUDE_OK && CLAUDE_OK.key === key && Date.now() - CLAUDE_OK.at < (CLAUDE_OK.t ? 30_000 : 300_000)) return CLAUDE_OK.t;
   if (!key) t = trouble("could not resolve authentication method");
   else {
     const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: AbortSignal.timeout(20_000),
@@ -127,7 +128,7 @@ async function claudeCheck() {
       body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 1, messages: [{ role: "user", content: "ok" }] }) }).catch((e) => ({ status: 0, text: async () => String(e && (e.cause && e.cause.code || e.message) || e) }));
     if (r.status !== 200) { const body = await r.text().catch(() => ""); t = trouble(`claude ${r.status} ${body}`) || (r.status === 0 ? trouble(`claude fetch failed ${body}`) : null) || { kind: "claude_other", who: "claude", stop: false, title: "Claude answered with an error", detail: `${r.status}: ${body.slice(0, 160)}` }; }
   }
-  CLAUDE_OK = { at: Date.now(), t }; return t;
+  CLAUDE_OK = { at: Date.now(), t, key }; return t;
 }
 
 // ---------- when the brand began: a quick web search (brandlore founded, about 8 s and 1-2 cents, cached in founded.json) ----------
@@ -264,10 +265,9 @@ function sameOrigin(req) {
 }
 // Reading /api/ can cost money too (quote, identity and founded ask Claude), so another website must not reach it: a browser says where
 // a request comes from (Sec-Fetch-Site), and a foreign name pointed at this machine shows in Host. curl and the checks send no Sec-Fetch-Site.
-const HOSTS = new Set([`${BIND}:${PORT}`, `localhost:${PORT}`]);
 function fromThisPage(req) {
   const site = req.headers["sec-fetch-site"];
-  return HOSTS.has(req.headers.host) && (!site || site === "same-origin" || site === "none") && sameOrigin(req);
+  return [`${BIND}:${PORT}`, `localhost:${PORT}`].includes(req.headers.host) && (!site || site === "same-origin" || site === "none") && sameOrigin(req);
 }
 function body(req) { return new Promise((ok) => { let b = ""; req.on("data", (d) => { b += d; if (b.length > 1e5) req.destroy(); }); req.on("end", () => { try { ok(JSON.parse(b || "{}")); } catch { ok(null); } }); }); }
 async function api(req, res, url) {
@@ -339,5 +339,15 @@ const server = http.createServer((req, res) => {
   go.catch((e) => { if (!res.headersSent) send(res, 500, { error: String(e && e.message || e) }); else res.end(); });
 });
 await restore();
-server.listen(PORT, BIND, () => console.log(`Brand Lore on http://${BIND}:${PORT}  (local runner on; data in ${DATA})`));
+const FIRST = PORT, badPort = () => { console.error(`Port ${ASKED} cannot be used. Pick a number from 1024 to 65535: PORT=4200 npm run proto`); process.exit(1); };
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) badPort();
+server.on("error", (e) => {
+  if (e.code === "EADDRINUSE" && !ASKED && PORT < FIRST + 20) { PORT++; return server.listen(PORT, BIND); }
+  if (e.code === "EACCES") badPort();
+  console.error(e.code === "EADDRINUSE" ? `Port ${PORT} is already in use by another program. Start Brand Lore on another one: PORT=${PORT + 1} npm run proto`
+    : `Brand Lore could not start: ${e.message}`);
+  process.exit(1);
+});
+server.on("listening", () => console.log(`${PORT !== FIRST ? `Port ${FIRST} is already in use, so Brand Lore moved to ${PORT}.\n` : ""}Brand Lore on http://${BIND}:${PORT}  (local runner on; data in ${DATA})`));
+server.listen(PORT, BIND);
 for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => { if (JOB) stopJob(JOB); setTimeout(() => process.exit(0), JOB ? 1500 : 0); });

@@ -47,7 +47,7 @@ cd brand-lore
 npm install
 npx dembrandt install-browser   # once: the browser that opens each archived page
 cp .env.example .env            # then add your ANTHROPIC_API_KEY
-npm run proto                   # open http://127.0.0.1:4173
+npm run proto                   # prints the address to open, usually http://127.0.0.1:4173
 ```
 
 Paste a website into the page. Brand Lore checks what the archive holds, shows the time and the cost, and waits for you to

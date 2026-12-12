@@ -10,9 +10,9 @@ const ARCHIVE = /\bCDX\b|archive|wayback|web\.archive\.org|availability|snapshot
 
 const KINDS = {
   claude_key: { who: "claude", stop: true, title: "Claude needs an API key",
-    detail: "No working ANTHROPIC_API_KEY was found. Put one in .env at the project root, restart npm run proto, then press go." },
+    detail: "No working ANTHROPIC_API_KEY was found. Put one in .env at the project root and save it, then press Check again." },
   claude_key_bad: { who: "claude", stop: true, title: "Claude did not accept the API key",
-    detail: "The ANTHROPIC_API_KEY in .env was refused. Check it at console.anthropic.com, restart npm run proto, then press go." },
+    detail: "The ANTHROPIC_API_KEY in .env was refused. Check it at console.anthropic.com, correct .env and save it, then press Check again." },
   claude_credit: { who: "claude", stop: true, title: "Claude is out of credit",
     detail: "The Anthropic account has no credit left, so Claude cannot read this brand's design. Add credit at console.anthropic.com (Billing), then press go: nothing read so far is lost." },
   claude_limit: { who: "claude", stop: true, title: "Claude has hit its spending limit",

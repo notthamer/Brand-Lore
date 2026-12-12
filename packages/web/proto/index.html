@@ -2132,7 +2132,7 @@ function tryOther() { location.hash = "#home"; setTimeout(() => { const u = $("u
 $("f-other").onclick = tryOther; $("lv-other").onclick = tryOther;
 function showCmds(host) {
   $("f-cmd").textContent = "# inside your copy of github.com/notthamer/Brand-Lore\n" + [`plan`, `ingest`, `extract`, `detect`, `history`, `events`].map((c) => `npx brandlore ${c} https://${host}`).join("\n")
-    + `\n# optional, about $1.00: the company's own story beside the design\nnpx brandlore timeline https://${host}\nnpx brandlore history https://${host}\nnpm run proto:build`; $("f-none").hidden = false; }
+    + `\n# optional, about $1.00: the company's own story beside the design\nnpx brandlore timeline https://${host}\nnpx brandlore history https://${host}\n# write the story, then bind the book\nnpx brandlore lore https://${host}\nnpm run proto:build`; $("f-none").hidden = false; }
 
 // ---------- the live run: everything on this screen moves only when the run does ----------
 let CAPS = null, LIVE = null; const RAIL = { ingest: "Archive", extract: "Looks", detect: "Eras", history: "Facts", events: "Pages", timeline: "Company", history2: "Refacts", lore: "Lore", build: "Bind" };
