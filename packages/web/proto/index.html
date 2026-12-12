@@ -2951,11 +2951,13 @@ addEventListener("hashchange", route);
 const SHARE = { js: null, bk: null, vid: null, ac: null };
 const reelJS = () => window.BLReel ? Promise.resolve(window.BLReel) : (SHARE.js || (SHARE.js = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "reel.js"; s.onload = () => res(window.BLReel); s.onerror = () => { SHARE.js = null; rej(new Error("reel.js did not load")); }; document.head.append(s); })));
 const pageURL = () => location.href.split("#")[0].split("?")[0];
+// a book on this computer has no link anyone else can open: the share window says so and leads with what does travel, the video and the card
+const onlyHere = () => /^(localhost|127\.|\[::1\])/.test(location.hostname) && !document.querySelector('meta[name="bl-share"]');
 const shareURL = (host) => document.querySelector('meta[name="bl-share"]') ? new URL(`books/${encodeURIComponent(host)}/`, pageURL()).href : `${pageURL()}#vol/${host}`;
 async function shareBook(host) {
   const b = brandOf(host) || await need(host), r = recOf(host); if (!b || !r) return null;
   const chs = chaptersOf(b), spans = r.spans || [], up = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-  return { host, brand: b.name || r.brand, url: shareURL(host), signature: r.signature || r.accent, logline: r.logline || ((b.lore && b.lore.overview) || [])[0] || "",
+  return { host, brand: b.name || r.brand, url: shareURL(host), shown: onlyHere() ? host : "", signature: r.signature || r.accent, logline: r.logline || ((b.lore && b.lore.overview) || [])[0] || "",
     eras: chs.map((x, j) => { const sp = spans.find((q) => q.start === x.start) || spans[j] || {}, m2 = /^(.+?) (?:is|are) out, (.+?) (?:is|are) in\.?$/i.exec(x.story || "");
       return { shot: sp.shot, colour: sp.colour || x.colour, when: fm(x.start), months: x.lasted || 1, title: x.name || x.story,
         change: m2 ? `${up(m2[1])} → ${up(m2[2])}` : x.story && x.story !== x.name ? x.story : "" }; }) };
@@ -2965,15 +2967,16 @@ const shNote = (t) => { $("sh-note").textContent = t; };
 async function openShare(host) {
   const d = $("share"), st = $("sh-stage"); if (SHARE.ac) SHARE.ac.abort();
   const [bk, R] = await Promise.all([shareBook(host), reelJS().catch(() => null)]); if (!bk || !R) { toast("Sharing could not open here"); return; }
-  SHARE.bk = bk; SHARE.vid = null; $("sh-t").textContent = bk.brand; $("sh-link").textContent = bk.url.replace(/^https?:\/\//, ""); $("sh-bar").hidden = true;
-  shNote("The card a chat or a feed shows when you paste the link."); st.classList.remove("tall");
+  SHARE.bk = bk; SHARE.vid = null; $("sh-t").textContent = bk.brand; const here = onlyHere(); $("sh-link").textContent = here ? "Not online yet" : bk.url.replace(/^https?:\/\//, ""); $("sh-bar").hidden = true;
+  shNote(here ? "This book is only on this computer, so nobody else can open its link. The video and the card are files you can send now." : "The card a chat or a feed shows when you paste the link.");
+  $("sh-copy").classList.toggle("main", !here); $("sh-reel").classList.toggle("main", here); $("sh-copy").style.order = here ? "1" : ""; $("sh-copy").lastElementChild.textContent = here ? "this computer only" : "↗"; st.classList.remove("tall");
   const cv = h("canvas", { "aria-label": `${bk.brand}'s share card` }); st.replaceChildren(cv);
   const rb = $("sh-reel"), secs = Math.round(R.plan(bk.eras.length).total / 1000); rb.disabled = !R.canRecord(); rb.replaceChildren("Save the time-lapse ", h("i", { text: R.canRecord() ? `${secs} s video` : "not in this browser" }));
-  $("sh-native").hidden = !navigator.share; $("sh-copy").firstChild.textContent = "Copy link ";
+  $("sh-native").hidden = !navigator.share || here; $("sh-copy").firstChild.textContent = "Copy link ";
   if (!d.open) d.showModal(); await R.card(bk, cv); }
 { const d = $("share");
   $("sh-x").onclick = () => d.close(); d.addEventListener("click", (e) => { if (e.target === d) d.close(); }); d.addEventListener("close", () => { if (SHARE.ac) SHARE.ac.abort(); });
-  $("sh-copy").onclick = async () => { const bk = SHARE.bk; if (!bk) return; try { await navigator.clipboard.writeText(bk.url); $("sh-copy").firstChild.textContent = "Copied "; shNote("Paste it anywhere: it opens on this book, its eras weaving first."); } catch { shNote(bk.url); } };
+  $("sh-copy").onclick = async () => { const bk = SHARE.bk; if (!bk) return; try { await navigator.clipboard.writeText(bk.url); $("sh-copy").firstChild.textContent = "Copied "; shNote(onlyHere() ? "This link opens only on this computer." : "Paste it anywhere: it opens on this book, its eras weaving first."); } catch { shNote(bk.url); } };
   $("sh-card").onclick = async () => { const bk = SHARE.bk, R = window.BLReel; if (!bk || !R) return; saveBlob(await R.card(bk), `brandlore-${bk.host}.png`); };
   $("sh-native").onclick = async () => { const bk = SHARE.bk; if (!bk) return; const data = { title: `${bk.brand} · Brand Lore`, text: bk.logline, url: bk.url };
     try { await navigator.share(SHARE.vid && navigator.canShare && navigator.canShare({ files: [SHARE.vid] }) ? { ...data, files: [SHARE.vid] } : data); } catch { /* closed */ } };
@@ -2983,7 +2986,7 @@ async function openShare(host) {
     try { const out = await R.record(bk, { signal: ac.signal, onFrame: (cv, p) => { if (cv.parentNode !== st) st.replaceChildren(cv); bar.firstChild.style.width = `${(p * 100).toFixed(1)}%`; btn.firstChild.textContent = `Recording · ${Math.round(p * 100)}% `; } });
       const name = `brandlore-${bk.host}.${out.ext}`, f = new File([out.blob], name, { type: out.type }); f.bk = bk; SHARE.vid = f;
       const v = h("video", { playsinline: "", loop: "", controls: "", "aria-label": `${bk.brand}'s time-lapse` }); v.muted = true; v.src = URL.createObjectURL(out.blob); st.replaceChildren(v); v.play().catch(() => {});
-      saveBlob(f, name); btn.firstChild.textContent = "Save it again "; shNote(`Saved ${name}. Post it anywhere: the book's address is on its last frame.`);
+      saveBlob(f, name); btn.firstChild.textContent = "Save it again "; shNote(`Saved ${name}. ${onlyHere() ? "You can send it to anyone." : "Post it anywhere: the book's address is on its last frame."}`);
     } catch (e) { btn.firstChild.textContent = "Save the time-lapse "; st.classList.remove("tall"); if (e.name !== "AbortError") shNote("This browser could not record the video. The card and the link still work."); }
     finally { SHARE.ac = null; btn.disabled = false; bar.hidden = true; } }; }
 // a shared link's arrival: the book's reel once, full screen, then the book's own page beneath; any key, a click or Skip ends it

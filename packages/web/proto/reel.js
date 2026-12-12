@@ -129,7 +129,7 @@
     }
     const ty = L.H - 92; strip(ctx, book.eras, M, ty, L.W - 2 * M, 14, outro ? -1 : k, !!outro);
     ctx.font = "400 22px 'Geist Mono'"; ctx.fillStyle = DIM; ctx.fillText(String(book.eras[0].when || "").slice(-4), M, ty + 52);
-    ctx.textAlign = "right"; ctx.fillStyle = outro ? CHALK : DIM; ctx.fillText(bare(book.url), L.W - M, ty + 52); ctx.textAlign = "left";
+    ctx.textAlign = "right"; ctx.fillStyle = outro ? CHALK : DIM; ctx.fillText(bare(book.shown || book.url), L.W - M, ty + 52); ctx.textAlign = "left";
   }
 
   // one era's homepage cover-fitted to w x h, from the top of the page; a missing capture says so
@@ -178,7 +178,7 @@
       ctx.font = "400 22px 'Geist Mono'"; ctx.fillStyle = "#B9B6AF"; ctx.fillText("OPEN IT TO READ WHY EACH ONE CHANGED", M, by + 232); ctx.globalAlpha = 1; }
     strip(ctx, book.eras, M, L.H - 100, L.W - 2 * M, 12, outro ? -1 : k, !!outro);
     ctx.font = "400 20px 'Geist Mono'"; ctx.fillStyle = DIM; ctx.fillText(String(book.eras[0].when || "").slice(-4), M, L.H - 50);
-    ctx.textAlign = "right"; ctx.fillStyle = outro ? CHALK : DIM; ctx.fillText(fitTail(ctx, bare(book.url), 560) || String(book.eras[n - 1].when || "").slice(-4), L.W - M, L.H - 50); ctx.textAlign = "left";
+    ctx.textAlign = "right"; ctx.fillStyle = outro ? CHALK : DIM; ctx.fillText(fitTail(ctx, bare(book.shown || book.url), 560) || String(book.eras[n - 1].when || "").slice(-4), L.W - M, L.H - 50); ctx.textAlign = "left";
   }
 
   // the wide arrival: the same telling on a laptop, the words on the left and the real homepage in its window on the right
@@ -286,7 +286,7 @@
       change(ctx, e.change, M, 994 + tl.length * 64 + 8, L.W - 2 * M, 24, 28); ctx.globalAlpha = 1; }
     else if (outro) { ctx.globalAlpha = outro; outroWords(ctx, book, M, 960, L.W - 2 * M, 54); ctx.globalAlpha = 1; }
     strip(ctx, book.eras, M, L.H - 104, L.W - 2 * M, 12, outro ? -1 : k, !!outro);
-    ctx.font = "400 22px 'Geist Mono'"; ctx.fillStyle = DIM; ctx.fillText(meta(book), M, L.H - 52); ctx.textAlign = "right"; ctx.fillStyle = outro ? CHALK : DIM; ctx.fillText(bare(book.url), L.W - M, L.H - 52); ctx.textAlign = "left";
+    ctx.font = "400 22px 'Geist Mono'"; ctx.fillStyle = DIM; ctx.fillText(meta(book), M, L.H - 52); ctx.textAlign = "right"; ctx.fillStyle = outro ? CHALK : DIM; ctx.fillText(bare(book.shown || book.url), L.W - M, L.H - 52); ctx.textAlign = "left";
   }
 
   // B, "strata": each era weaves its own band, top to bottom, so the history piles up like layers; the frame ends as the whole history
@@ -313,7 +313,7 @@
     if (!outro && k >= 0) { const e = book.eras[k]; ctx.globalAlpha = clamp((t - pl.starts[k] - 120) / 320); ctx.font = "500 44px Geist"; ctx.fillStyle = CHALK;
       wrap(ctx, `${e.title}`, L.W - 2 * M, 2).forEach((l, j) => ctx.fillText(l, M, y0 + 162 + j * 52)); ctx.globalAlpha = 1; }
     else if (outro) { ctx.globalAlpha = outro; outroWords(ctx, book, M, y0 + 162, L.W - 2 * M, 40); ctx.globalAlpha = 1; }
-    ctx.font = "400 20px 'Geist Mono'"; ctx.fillStyle = outro ? CHALK : DIM; ctx.textAlign = "right"; ctx.fillText(bare(book.url), L.W - M, L.H - 36); ctx.textAlign = "left";
+    ctx.font = "400 20px 'Geist Mono'"; ctx.fillStyle = outro ? CHALK : DIM; ctx.textAlign = "right"; ctx.fillText(bare(book.shown || book.url), L.W - M, L.H - 36); ctx.textAlign = "left";
   }
 
   // C, "year": the wall fills the frame and one big year turns over with each era, the chapter under it
@@ -334,7 +334,7 @@
       ctx.font = "500 50px Geist"; ctx.fillStyle = CHALK; wrap(ctx, e.title, L.W - 2 * M - 80, 2).forEach((l, j) => ctx.fillText(l, cx, 922 + j * 60)); ctx.globalAlpha = 1; }
     else if (outro) { ctx.globalAlpha = outro; outroWords(ctx, book, cx, 700, L.W - 2 * M - 60, 56, "center"); ctx.globalAlpha = 1; }
     ctx.textAlign = "left"; strip(ctx, book.eras, cx - 300, L.H - 112, 600, 12, outro ? -1 : k, !!outro);
-    ctx.textAlign = "center"; ctx.font = "400 22px 'Geist Mono'"; ctx.fillStyle = outro ? CHALK : DIM; ctx.fillText(bare(book.url), cx, L.H - 56); ctx.textAlign = "left";
+    ctx.textAlign = "center"; ctx.font = "400 22px 'Geist Mono'"; ctx.fillStyle = outro ? CHALK : DIM; ctx.fillText(bare(book.shown || book.url), cx, L.H - 56); ctx.textAlign = "left";
   }
   const REELS = { split: [REEL, draw], full: [TALL, drawFull], strata: [STRATA, drawStrata], year: [TALL, drawYear], pages: [PAGES, drawPages] };
 

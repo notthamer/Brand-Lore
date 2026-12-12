@@ -10,7 +10,7 @@
     "proto:build": "sh packages/web/proto/build/build.sh",
     "proto": "node packages/web/proto/serve.mjs",
     "proto:check:gpu": "node packages/web/proto/checks/gpu-book.mjs",
-    "proto:check": "for c in paper runner newcomer delete tone mosaic wall shelf chronicle run-live run-trouble perf; do node packages/web/proto/checks/$c.mjs || exit 1; done",
+    "proto:check": "for c in paper runner newcomer delete tone mosaic wall shelf share chronicle run-live run-trouble perf; do node packages/web/proto/checks/$c.mjs || exit 1; done",
     "proto:static": "python3 -m http.server 4173 --bind 127.0.0.1 --directory packages/web/proto"
   }
 }
