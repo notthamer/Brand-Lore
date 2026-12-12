@@ -401,7 +401,11 @@ html.snap #hero, html.snap #shelf, html.snap #dband, html.snap #s-home > .band-b
 .sh-acts button:focus-visible, .sh-x:focus-visible, .ar-skip:focus-visible { outline: 2px solid #EFEDE8; outline-offset: 2px; }
 .sh-bar { height: 2px; margin-top: 14px; background: #262627; border-radius: 1px; overflow: hidden; } .sh-bar i { display: block; height: 100%; width: 0; background: #EFEDE8; }
 .sh-note { margin: 14px 0 0; font: 400 13px/1.5 "Geist", sans-serif; color: #9A968F; }
-.sh-cmd { margin-top: 12px; } .sh-cmd .sh-acts { margin-top: 8px; } .sh-acts button[disabled] { opacity: .7; }
+.sh-cmd { margin: 0 0 18px; padding: 0 0 18px; border-bottom: 1px solid #262627; } .sh-cmd h3 { margin: 0 0 6px; font: 500 19px/1.25 "Geist", sans-serif; color: #EFEDE8; } .sh-cmd p { margin: 0 0 14px; font: 400 13px/1.5 "Geist", sans-serif; color: #9A968F; }
+.sh-cmd-c { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 14px 14px 16px; margin-bottom: 8px; border-radius: 12px; background: #161617; border: 1px solid #333335; } .sh-cmd-c:hover { border-color: #EFEDE8; } .sh-cmd-c:focus-visible { outline: 2px solid #EFEDE8; outline-offset: 2px; }
+.sh-cmd-c code { font: 14px/1.5 "Geist Mono", var(--mono); color: #EFEDE8; overflow-wrap: anywhere; } .sh-cmd-c code::before { content: "$ "; color: #9A968F; }
+.sh-clip { flex: none; display: flex; align-items: center; gap: 7px; color: #CFCDC7; font: 400 12px/1 "Geist Mono", monospace; } .sh-clip i { font-style: normal; } .sh-clip .tick, .sh-cmd-c.done .clip { display: none; } .sh-cmd-c.done .tick { display: inline; } .sh-cmd-c.done .sh-clip { color: #7BD88F; }
+.sh-cmd p.sh-cmd-e { margin: 10px 0 0; color: #F2B66D; } .sh-cmd p.sh-cmd-e:empty { display: none; } .sh-acts button[disabled] { opacity: .7; }
 .sh-x { all: unset; cursor: pointer; position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 17px; color: #9A968F; font: 14px "Geist Mono", monospace; } .sh-x:hover { color: #EFEDE8; background: #141415; }
 @media (max-width: 860px) { .sh-in { grid-template-columns: 1fr; gap: 20px; padding: 20px; width: calc(100vw - 24px); } .sh-stage.tall canvas, .sh-stage.tall video { height: min(54vh, 520px); } }
 .arrive { position: fixed; inset: 0; z-index: 990; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 14px; background: #000; transition: opacity .7s ease;
@@ -1150,9 +1154,11 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 999; pointer-even
 <dialog class="share" id="share" aria-labelledby="sh-t"><div class="sh-in">
   <div class="sh-stage" id="sh-stage"></div>
   <div class="sh-side"><p class="sh-k">Share this book</p><h2 id="sh-t"></h2><p class="sh-link" id="sh-link"></p>
+    <section class="sh-cmd" id="sh-cmd" aria-labelledby="sh-cmd-h" hidden><h3 id="sh-cmd-h"></h3><p id="sh-cmd-s">Run this in Terminal, then follow the page it opens.</p>
+      <button type="button" class="sh-cmd-c" id="sh-cmd-c" aria-label="Copy the command"><code id="sh-cmd-t"></code><span class="sh-clip"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path class="clip" d="M5.5 3H4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1h-1.5M6 1.8h4v2.4H6z"/><path class="tick" d="M3 8.5l3.2 3.2L13 4.8"/></svg><i id="sh-cmd-l">Copy</i></span></button>
+      <div class="sh-acts"><button type="button" class="main" id="sh-cmd-k">I have signed in <i>→</i></button></div><p class="sh-cmd-e" id="sh-cmd-e" role="status"></p></section>
     <div class="sh-acts"><button type="button" id="sh-pub" hidden><span></span><i></i></button><button type="button" class="main" id="sh-copy">Copy link <i>↗</i></button><button type="button" id="sh-reel">Save the time-lapse <i></i></button><button type="button" id="sh-card">Save the card <i>PNG</i></button><button type="button" id="sh-native" hidden>Share… <i>↗</i></button></div>
-    <div class="sh-bar" id="sh-bar" hidden><i></i></div><p class="sh-note" id="sh-note" aria-live="polite"></p>
-    <div class="sh-cmd" id="sh-cmd" hidden><pre class="run-cmd" id="sh-cmd-t"></pre><div class="sh-acts"><button type="button" id="sh-cmd-c">Copy the command</button><button type="button" id="sh-cmd-k">I have signed in</button></div></div></div>
+    <div class="sh-bar" id="sh-bar" hidden><i></i></div><p class="sh-note" id="sh-note" aria-live="polite"></p></div>
   <button type="button" class="sh-x" id="sh-x" aria-label="Close">✕</button></div></dialog>
 <dialog class="share" id="del" aria-labelledby="del-t"><div class="del-in"><p class="sh-k">On this computer</p><h2 id="del-t"></h2><p class="sh-note" id="del-say"></p>
   <p class="sh-note del-err" id="del-err" role="alert"></p><div class="sh-acts"><button type="button" class="main" id="del-no">Keep it</button><button type="button" id="del-yes">Delete it <i>to the Trash</i></button></div></div></dialog>
@@ -2978,11 +2984,13 @@ async function pubReady(host) {
   if (s.url) { pubOnline(s.url); pubSet("Publish again", "update it"); shNote("This book is online. Publish again after a new run to update it."); }
   else { $("sh-copy").hidden = true; $("sh-pub").classList.add("main"); pubSet("Publish a link", "on Vercel"); shNote("To send a link, put the book online with a Vercel account. The video and the card need no account."); }
   $("sh-pub").onclick = () => pubCheck(host); if (s.going && s.going.state === "going") pubWatch(host); }
-async function pubCheck(host) {
-  pubSet("Checking Vercel", "", false); const s = await pubAsk(host, true); if (!pubHere(host)) return; const v = s && s.vercel;
-  if (!v || v.state === "unreachable") { pubSet("Try again", "on Vercel"); $("sh-cmd").hidden = true; shNote(v ? "Vercel is not answering. Check your connection, then try again." : "Brand Lore did not answer. Is npm run proto still on?"); return; }
-  if (v.state !== "ready") { pubSet("Publish a link", v.state === "missing" ? "needs Vercel" : "sign in first"); $("sh-cmd").hidden = false; $("sh-cmd-t").textContent = v.command;
-    shNote(v.state === "missing" ? "Publishing uses Vercel, which is not on this computer yet. To install it and sign in, run this in Terminal:" : "You are not signed in to Vercel. Run this in Terminal and follow the page it opens:"); return; }
+async function pubCheck(host, pressed) {
+  const k = $("sh-cmd-k"), was = !$("sh-cmd").hidden; if (was) { k.disabled = true; k.firstChild.textContent = "Checking… "; $("sh-cmd-e").textContent = ""; } else pubSet("Checking Vercel", "", false);
+  const s = await pubAsk(host, true); k.disabled = false; k.firstChild.textContent = "I have signed in "; if (!pubHere(host)) return; const v = s && s.vercel;
+  if (!v || v.state === "unreachable") { const why = v ? "Vercel is not answering. Check your connection, then try again." : "Brand Lore did not answer. Is npm run proto still on?"; if (was) $("sh-cmd-e").textContent = why; else { pubSet("Try again", "on Vercel"); shNote(why); } return; }
+  // signing in is the one thing to do here, so it stands first and Publish steps aside until it is done
+  if (v.state !== "ready") { $("sh-pub").hidden = true; $("sh-cmd").hidden = false; $("sh-cmd-t").textContent = v.command; $("sh-cmd-h").textContent = v.state === "missing" ? "Install Vercel and sign in" : "Sign in to Vercel";
+    shNote("The video and the card need no account."); if (pressed) $("sh-cmd-e").textContent = "Not signed in yet. Finish in Terminal and in the page it opened, then press again."; if (!was) $("sh-cmd-c").focus(); return; }
   $("sh-cmd").hidden = true; pubSet("Yes, put it online", v.user || ""); shNote(`Anyone with the link will be able to see this book: its name, its story and its homepage pictures. It goes on your Vercel account${v.user ? `, ${v.user}` : ""}.`);
   $("sh-pub").onclick = async () => { pubSet("Publishing", "", false); const r = await fetch("/api/publish", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ host }) }).catch(() => null), j = r ? await r.json().catch(() => ({})) : {};
     if (!pubHere(host)) return; if (r && r.ok) return pubWatch(host); $("sh-pub").onclick = () => pubCheck(host); pubSet("Try again", "on Vercel"); shNote(j.error || "Brand Lore did not answer. Is npm run proto still on?"); }; }
@@ -2990,9 +2998,10 @@ async function pubWatch(host) {
   for (;;) { const s = await pubAsk(host); if (!pubHere(host)) return; const g = s && s.going;
     if (g && g.state === "going") { pubSet("Publishing", "about a minute", false); shNote(`${PUB_STEP[g.step] || "Publishing…"} You can close this window; it carries on.`); await new Promise((r) => setTimeout(r, 900)); continue; }
     await pubReady(host); if (g && g.state === "done") shNote("It is online. Paste the link anywhere: it opens on this book."); else if (g) { pubSet("Try again", "on Vercel"); shNote(g.error || "The book could not be published."); } else if (!s) shNote("Brand Lore did not answer. Is npm run proto still on?"); return; } }
-$("sh-cmd-c").onclick = async () => { try { await navigator.clipboard.writeText($("sh-cmd-t").textContent); $("sh-cmd-c").textContent = "Copied"; setTimeout(() => { $("sh-cmd-c").textContent = "Copy the command"; }, 1500); } catch { /* the command is on screen */ } };
-$("sh-cmd-k").onclick = () => SHARE.bk && pubCheck(SHARE.bk.host);
-addEventListener("focus", () => { if ($("share").open && !$("sh-cmd").hidden && SHARE.bk && !$("sh-pub").disabled) pubCheck(SHARE.bk.host); }); // back from signing in
+$("sh-cmd-c").onclick = async () => { const c = $("sh-cmd-c"), l = $("sh-cmd-l"); try { await navigator.clipboard.writeText($("sh-cmd-t").textContent); c.classList.add("done"); l.textContent = "Copied"; } catch { getSelection().selectAllChildren($("sh-cmd-t")); l.textContent = "Press ⌘C"; }
+  clearTimeout(c._t); c._t = setTimeout(() => { c.classList.remove("done"); l.textContent = "Copy"; }, 2000); };
+$("sh-cmd-k").onclick = () => SHARE.bk && pubCheck(SHARE.bk.host, true);
+addEventListener("focus", () => { if ($("share").open && !$("sh-cmd").hidden && SHARE.bk && !$("sh-cmd-k").disabled) pubCheck(SHARE.bk.host); }); // back from signing in
 async function openShare(host) {
   const d = $("share"), st = $("sh-stage"); if (SHARE.ac) SHARE.ac.abort();
   const [bk, R] = await Promise.all([shareBook(host), reelJS().catch(() => null)]); if (!bk || !R) { toast("Sharing could not open here"); return; }
