@@ -139,12 +139,12 @@ for (const [w, h, tag] of [[1440, 900, "d"], [390, 844, "m"]]) {
 }
 await b.close();
 
-// brand-neutral: the shelf's CSS and code and the tone name no brand (copy elsewhere, like the placeholder, may)
+// brand-neutral: the shelf's CSS and code and the tone name no brand (copy elsewhere, like the placeholder, may; Vercel, capitalised, is where Share publishes a book, not a brand on the shelf)
 {
   const html = readFileSync(new URL("index.html", ROOT), "utf8"), tone = readFileSync(new URL("tone.js", ROOT), "utf8") + readFileSync(new URL("mosaic.js", ROOT), "utf8") + readFileSync(new URL("wall.js", ROOT), "utf8") + readFileSync(new URL("spine.js", ROOT), "utf8");
   const css = html.slice(html.indexOf("/* ---------- home: the press shelf"), html.indexOf("/* ---------- home: the runs"));
   const js = html.slice(html.indexOf("// ---------- the press shelf:"), html.indexOf("// the prompt drives the headline"));
   if (css.length < 1000 || js.length < 1000) bad("could not find the shelf blocks to scan");
-  for (const [name, src] of [["shelf css", css], ["shelf js", js], ["tone.js, mosaic.js, wall.js and spine.js", tone]]) { const m = src.match(/\b(stripe|airbnb|linear\.app|vercel)\b/i); if (m) bad(`${name} names a brand: ${m[0]}`); }
+  for (const [name, src] of [["shelf css", css], ["shelf js", js.replace(/\bVercel\b|\b[sv]\.vercel\b/g, "")], ["tone.js, mosaic.js, wall.js and spine.js", tone]]) { const m = src.match(/\b(stripe|airbnb|linear\.app|vercel)\b/i); if (m) bad(`${name} names a brand: ${m[0]}`); }
 }
 console.log(failed ? `shelf: ${failed} failed` : "shelf: ok"); process.exitCode = failed ? 1 : 0;
