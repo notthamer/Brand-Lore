@@ -22,6 +22,7 @@ Leave out: `serve.mjs`, `runner/`, `fixtures.json` (example brands for the check
 
 ## Before publishing
 
+- The order of the public shelf: list the websites in `data/public-shelf.txt`, one a line, first book first. A minus in front (`-example.com`) keeps that book off the site. Books not on the list come after it, newest run first; with no file, the whole shelf is newest first. `build/dist.sh` applies it to the packaged copy only.
 - Share cards: `og:image` and `twitter:image` in `index.html` point at `assets/og.png` relatively, which works for a local preview; X and LinkedIn need an absolute URL, so set them to `https://<your domain>/assets/og.png` once the domain is chosen. `assets/og.png` is a 1200x630 capture of the hero (remake it with any hero you like).
 - Without the local runner (any published site) the page falls back on its own: a site not on the shelf shows the one command to bind it yourself, and a live-run link goes to that site's page.
 - Type specimens: `node packages/web/proto/build/specimens.mjs [host ...]` renders a specimen for every era that lacks one from the font its plate homepage loaded (fetched from that month's archived copy, held in memory only; no font file is stored or published), then `npm run proto:build`. It retries only the eras that failed; the archive rate-limits a heavy day, so run it again later if it says "archive refused".

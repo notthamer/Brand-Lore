@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from "no
 import { join, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const DIST = join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
+const DIST = process.env.DIST || join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
 const SITE = (process.env.SITE_URL || "").replace(/\/$/, "");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");

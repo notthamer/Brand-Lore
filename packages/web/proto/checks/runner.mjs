@@ -5,9 +5,13 @@ import { parseLine, lineSplitter } from "../runner/parse.mjs";
 import { expandRange, quote, ratesFrom, fmtMinutes, fmtUsd, DEFAULT_RATES } from "../runner/quote.mjs";
 import { stagesFor, stops, exitReason, normHost, isHost, parseKey } from "../runner/stages.mjs";
 import { trouble, worst, troubleOf, troubleKinds } from "../runner/trouble.mjs";
+import { arrange, parseOrder } from "../build/public-shelf.mjs";
 let n = 0; const ok = (name, fn) => { fn(); n++; };
 
 // ---------- parse: the lines ingest, extract and detect print (util/log.ts stamps every line) ----------
+ok("the public shelf follows the owner's list, hides a minus line, and puts the rest after in their order", () => {
+  const o = parseOrder("# order\nB.com\n\na.com  # first made\n-x.com\n"); assert.deepEqual(o, { order: ["b.com", "a.com"], hidden: ["x.com"] });
+  assert.deepEqual(arrange(["new.com", "a.com", "x.com", "old.com", "b.com"].map((host) => ({ host })), o).map((r) => r.host), ["b.com", "a.com", "new.com", "old.com"]); });
 ok("ingest month ok", () => assert.deepEqual(parseLine("ingest", "[  123.4s]  12/60 2019-04 ok  "), { kind: "month", n: 12, total: 60, m: "2019-04", ok: true, reason: null, cached: false }));
 ok("ingest month gap", () => assert.deepEqual(parseLine("ingest", "[  130.0s]  13/60 2019-07 gap blank_page"), { kind: "month", n: 13, total: 60, m: "2019-07", ok: false, reason: "blank_page", cached: false }));
 ok("ingest cached", () => { const e = parseLine("ingest", "[    1.0s]   1/60 2014-01 ok   (cached)"); assert.equal(e.cached, true); assert.equal(e.ok, true); });

@@ -5,7 +5,7 @@
 # ONLY=<host> packages one brand on its own: its book alone, no shelf and no other brand, opening on its recap.
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
-out="$here/dist"
+out="${DIST:-$here/dist}"; export DIST="$out"
 [ -f "$here/shelf.json" ] || { echo "no shelf.json: run npm run proto:build first" >&2; exit 1; }
 rm -rf "$out"; mkdir -p "$out/img" "$out/b"
 cp "$here"/index.html "$here"/tone.js "$here"/mosaic.js "$here"/wall.js "$here"/spine.js "$here"/book3d.js "$here"/leaf.js "$here"/paper.js "$here"/reel.js "$here"/recap.js "$here"/shelf.json "$here"/hero.json "$out/"
@@ -24,6 +24,8 @@ for d in "$here"/img/*/; do
     esac
   done
 done
+# the owner's order for the public shelf, and the books kept off it; a one-brand package has no shelf to order
+[ -n "${ONLY:-}" ] || node "$here/build/public-shelf.mjs" "$out" "${BL_DATA:-$here/../../../data}/public-shelf.txt"
 if [ -n "${SITE_URL:-}" ]; then
   sed -i.bak "s#content=\"assets/og.png\"#content=\"${SITE_URL%/}/assets/og.png\"#g" "$out/index.html" && rm "$out/index.html.bak"
 fi
