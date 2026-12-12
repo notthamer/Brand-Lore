@@ -64,7 +64,6 @@ export class BrandStore {
   rawPath(provider: string, month: string) { return join(this.rawDir(provider), `${month}.json`); }
   get fingerprintsPath() { return join(this.root, "extract", "fingerprints.json"); }
   get ledgerPath() { return join(this.root, "ledger.json"); }
-  get bundleDir() { return join(this.root, "extract", "bundles"); }
   /** Stage 3's output for a provider: eras.json for ours, eras.<provider>.json for the others. */
   erasPath(provider = "brandlore") { return join(this.root, provider === "brandlore" ? "eras.json" : `eras.${provider}.json`); }
   /** Stage 4's assembled file, the one the web app reads. Not history.json, which is the archive's month index. */

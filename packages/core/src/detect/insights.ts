@@ -1,7 +1,7 @@
 import { PNG } from "pngjs";
 import { contrastRatio, lightness, normaliseHex, type BrandSystem } from "../extract/schema.js";
 import type { Capture } from "../ingest/types.js";
-import type { DembrandtResult } from "../providers/brandlore/dembrandt.js";
+import type { PageReading } from "../providers/brandlore/reading.js";
 import { durationStats } from "../extract/motion.js";
 
 export interface Insights {
@@ -43,9 +43,9 @@ export function jpegHeight(buf: Buffer): number | undefined {
 /**
  * Transitions on the page and their median, through the one motion definition (extract/motion.ts durationStats):
  * count-weighted with no per-entry cap, a duration read from `ms` or else from its CSS value ("0.08s" is 80 ms),
- * non-positive entries dropped. Undefined when Dembrandt listed no durations.
+ * non-positive entries dropped. Undefined when the page reading listed no durations.
  */
-export function motion(raw?: DembrandtResult): Insights["motion"] | undefined {
+export function motion(raw?: PageReading): Insights["motion"] | undefined {
   const d = raw?.motion?.durations;
   if (!Array.isArray(d) || !d.length) return undefined;
   const s = durationStats(d);
@@ -168,13 +168,13 @@ const FINGERPRINTS: { name: string; markup: RegExp; asset: RegExp }[] = [
   { name: "Vue", markup: /data-v-[0-9a-f]{6,}|__vue__/i, asset: /vue[.-]|\/_nuxt\//i },
 ];
 
-/** Dembrandt reports frameworks as strings or objects ({ name, confidence, … }); keep the names. */
+/** The page reading reports frameworks as strings or objects ({ name, confidence, … }); keep the names. */
 export function frameworkNames(list: unknown): string[] {
   if (!Array.isArray(list)) return [];
   return list.map((f) => (typeof f === "string" ? f : (f as { name?: string; framework?: string })?.name ?? (f as { framework?: string })?.framework ?? "")).filter(Boolean);
 }
 
-export function techStack(html: string, dembrandtFrameworks: unknown = []): Insights["tech"] {
+export function techStack(html: string, readingFrameworks: unknown = []): Insights["tech"] {
   const signals: Record<string, number> = {};
   const frameworks: string[] = [];
   for (const fp of FINGERPRINTS) {
@@ -182,7 +182,7 @@ export function techStack(html: string, dembrandtFrameworks: unknown = []): Insi
     if (n) signals[fp.name] = n;
     if (n === 2) frameworks.push(fp.name);
   }
-  for (const f of frameworkNames(dembrandtFrameworks)) if (!frameworks.some((x) => x.toLowerCase() === f.toLowerCase())) frameworks.push(f);
+  for (const f of frameworkNames(readingFrameworks)) if (!frameworks.some((x) => x.toLowerCase() === f.toLowerCase())) frameworks.push(f);
   return { frameworks, signals };
 }
 
@@ -289,7 +289,7 @@ export function audience(navWords: string[], html: string): Insights["audience"]
   return { label, evidence: [...dev.slice(0, 4), ...ent.slice(0, 4), ...con.slice(0, 4)] };
 }
 
-export function typeScale(raw?: DembrandtResult): Insights["typeScale"] | undefined {
+export function typeScale(raw?: PageReading): Insights["typeScale"] | undefined {
   const styles = raw?.typography?.styles ?? [];
   let max = 0; let weight: string | undefined;
   const families = new Set<string>();
@@ -302,7 +302,7 @@ export function typeScale(raw?: DembrandtResult): Insights["typeScale"] | undefi
   return max ? { maxHeadingPx: Math.round(max), headingWeight: weight, families: families.size } : undefined;
 }
 
-export function systemisation(raw?: DembrandtResult): Insights["systemisation"] | undefined {
+export function systemisation(raw?: PageReading): Insights["systemisation"] | undefined {
   if (!raw) return undefined;
   const bps = (raw as { breakpoints?: unknown[] }).breakpoints;
   return { colors: raw.colors?.palette?.length ?? 0, radii: raw.borderRadius?.values?.length ?? 0, shadows: raw.shadows?.length ?? 0, breakpoints: Array.isArray(bps) ? bps.length : undefined };
@@ -340,7 +340,7 @@ export function layoutFromHero(png: Buffer, surfaceHex: string): Insights["layou
   return { composition, leftShare, rightShare, inkCoverage };
 }
 
-export function buildInsights(input: { html: string; brand: BrandSystem; raw?: DembrandtResult; captures?: Capture[]; month: string; styleIndex?: { bytes?: number }[]; ownBrand?: string; fullJpeg?: Buffer; heroPng?: Buffer }): Insights {
+export function buildInsights(input: { html: string; brand: BrandSystem; raw?: PageReading; captures?: Capture[]; month: string; styleIndex?: { bytes?: number }[]; ownBrand?: string; fullJpeg?: Buffer; heroPng?: Buffer }): Insights {
   const sp = sprawl(input.html);
   return {
     sprawl: sp,

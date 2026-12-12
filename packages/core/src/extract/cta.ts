@@ -1,5 +1,5 @@
 /**
- * One scorer for call-to-action candidates, shared by the normaliser (Dembrandt's buttons) and the buttons Stage 1
+ * One scorer for call-to-action candidates, shared by the normaliser (the page reading's buttons) and the buttons Stage 1
  * measured at capture (`facts.ctaCandidates`). Words are one signal among several and are read in the top web
  * languages; the language-independent signals (href, submit, framework classes, hero position) carry a label the
  * word lists do not know. `\b` is ASCII-only, so spaced scripts match with `(?<!\p{L})…(?!\p{L})` and CJK by substring.
@@ -21,7 +21,7 @@ export interface CtaCandidate {
   /** ΔE_OK between the background and the page surface, when the caller already has it. */
   contrastToSurface?: number;
   fontWeight?: number | string;
-  /** Dembrandt only: how often the button repeats and how sure its detector was. */
+  /** The page reading only: how often the button repeats and how sure its detector was. */
   count?: number;
   confidence?: string;
 }

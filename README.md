@@ -81,8 +81,8 @@ on where it left off, and finished work is not paid for twice.
 
 1. **Read.** It asks the [Wayback Machine](https://web.archive.org/) for the brand's homepage, four times a year by
    default, and opens each copy in a real browser. Blank, broken and parked pages are set aside.
-2. **Measure.** Colours, type, layout, motion and icons are read from each page with
-   [Dembrandt](https://www.npmjs.com/package/dembrandt) and Brand Lore's own rules. A short Claude pass names the style.
+2. **Measure.** Brand Lore opens each saved page offline and reads its colours, type, corners, shadows, motion, buttons and
+   logo as the browser drew them, with the screenshot to settle what was really on view. A short Claude pass names the style.
 3. **Find the eras.** It compares the looks over time and marks where the design changed for good. Claude compares the pages
    on each side of a change to confirm it.
 4. **Gather the facts.** Headlines, links and, if you ask for it, company events from the web, each checked against its source.
@@ -147,8 +147,8 @@ npm run typecheck
 
 Homepages come from the [Internet Archive](https://archive.org/), which makes all of this possible. Please consider
 [donating to them](https://archive.org/donate). Brand Lore is built with [Claude](https://www.anthropic.com/claude),
-[Dembrandt](https://www.npmjs.com/package/dembrandt), [Playwright](https://playwright.dev/) and
-[three.js](https://threejs.org/). The bundled typefaces are under the SIL Open Font License.
+[Playwright](https://playwright.dev/) and [three.js](https://threejs.org/). The books on the public shelf were measured with
+[Dembrandt](https://www.npmjs.com/package/dembrandt) before Brand Lore had a reader of its own. The bundled typefaces are under the SIL Open Font License.
 
 Brand names, logos and homepages belong to their owners. Brand Lore is not affiliated with, or endorsed by, any brand it
 reads. A brand can ask for its book to be corrected or removed from the public shelf at any time.

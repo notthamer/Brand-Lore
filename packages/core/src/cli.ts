@@ -197,16 +197,15 @@ withRangeOptions(
   .option("--months <list>", "explicit months, e.g. 2019-04,2024-06 or 2024-01..2024-06", parseMonthList)
   .option("--limit <n>", "at most this many new months this run", (v) => Number(v))
   .option("--dry-run", "print which months would run, reuse or skip; nothing is extracted", false)
-  .addOption(new Option("--source <where>", "read the saved page or the archive's own copy").choices(["local", "archive"]).default("local"))
   .option("--no-llm", "skip the Claude style pass")
   .option("--model <id>", "Claude model for the style pass")
   .option("--renormalise", "rebuild every look from its cached measurements, free", false)
-  .option("--restyle", "with --renormalise: re-run the Claude style pass on the cached Dembrandt output (about $0.015 a month)", false)
+  .option("--restyle", "with --renormalise: re-run the Claude style pass on the cached reading (about $0.015 a month)", false)
   .option("--no-reuse", "extract every month, even ones whose page did not change")
-  .action(stage("extract", async (url: string, o: RangeOpts & { months?: string[]; limit?: number; dryRun: boolean; source: "local" | "archive"; llm: boolean; model?: string; renormalise: boolean; restyle: boolean; reuse: boolean }) => {
+  .action(stage("extract", async (url: string, o: RangeOpts & { months?: string[]; limit?: number; dryRun: boolean; llm: boolean; model?: string; renormalise: boolean; restyle: boolean; reuse: boolean }) => {
     if (o.renormalise) { await renormalise({ url, out: o.out, provider: "brandlore", restyle: o.restyle, model: o.model }); return; }
     keepAwake();
-    const summary = await extractBrand({ url, provider: "brandlore", from: o.from, to: o.to, step: o.step, out: o.out, months: o.months, force: o.force, concurrency: o.concurrency, limit: o.limit, dryRun: o.dryRun, source: o.source, llm: o.llm, model: o.model, reuse: o.reuse });
+    const summary = await extractBrand({ url, provider: "brandlore", from: o.from, to: o.to, step: o.step, out: o.out, months: o.months, force: o.force, concurrency: o.concurrency, limit: o.limit, dryRun: o.dryRun, llm: o.llm, model: o.model, reuse: o.reuse });
     process.exitCode = extractExitCode(summary);
   }));
 

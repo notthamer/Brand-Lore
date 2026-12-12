@@ -1,6 +1,6 @@
 /**
  * Make a Stage 1 snapshot self-contained: inline the stored stylesheets so a local browser renders
- * it with zero archive traffic. Dembrandt is URL-in only, so this file is what we serve to it.
+ * it with zero archive traffic. measure.ts opens this one file.
  */
 export interface StyleIndexEntry { file: string; url: string }
 

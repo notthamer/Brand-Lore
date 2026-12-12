@@ -4,7 +4,7 @@
  */
 import { chroma, contrastRatio, isNeutral, lightness, maxBlurPx, type BrandSystem, type RadiusBucket } from "./schema.js";
 import type { Typography, FaceClass } from "./typography.js";
-import type { DembrandtResult } from "../providers/brandlore/dembrandt.js";
+import type { PageReading } from "../providers/brandlore/reading.js";
 import { durationStats } from "./motion.js";
 import { converter, parse } from "culori";
 
@@ -81,7 +81,7 @@ export interface StyleFeatures {
 
 export interface FeatureInput {
   brand: BrandSystem;
-  raw?: DembrandtResult;
+  raw?: PageReading;
   css?: string[];
   html?: string;
   typography?: Typography;
@@ -168,7 +168,7 @@ export function styleFeatures(input: FeatureInput): StyleFeatures {
 
   const backdrop = count(/backdrop-filter\s*:\s*(?!none)/gi, css);
   const translucent = count(/background(?:-color)?\s*:\s*rgba\([^)]*,\s*0?\.[1-9]\d*\s*\)/gi, css);
-  // Element usage from Dembrandt, never stylesheet inventory: a design system's CSS lists every gradient and
+  // Element usage from the page reading, never stylesheet inventory: a design system's CSS lists every gradient and
   // blur it can do, on every page, whether or not this page shows one.
   const gradientCount = raw?.gradients?.length ?? 0;
   const blur = count(/(?<!backdrop-)filter\s*:[^;]*blur\(/gi, css);
@@ -188,7 +188,7 @@ export function styleFeatures(input: FeatureInput): StyleFeatures {
   const photo = textures.has("photo") || photoSignals >= 3 || busyHero;
   const illustration = textures.has("illustration") || textures.has("3d");
 
-  // The one motion definition (durationStats): distinct durations keep the motion-rich meaning (Dembrandt lists one
+  // The one motion definition (durationStats): distinct durations keep the motion-rich meaning (the page reading lists one
   // entry per distinct value), and the median is count-weighted with "0.08s" read as 80 ms, as insights reads it.
   const motion = durationStats(raw?.motion?.durations);
   const medianDurationMs = motion.medianMs ?? undefined;

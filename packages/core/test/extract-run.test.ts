@@ -12,13 +12,12 @@ vi.mock("../src/ingest/plan.js", async (orig) => ({ ...(await orig<typeof import
 vi.mock("../src/util/env.js", async (orig) => ({ ...(await orig<typeof import("../src/util/env.js")>()), loadEnv: vi.fn(() => ({})) }));
 const { extractBrand, renormalise, selectMonths } = await import("../src/extract/run.js");
 const { BrandLoreProvider } = await import("../src/providers/brandlore/index.js");
-const { parseDembrandtOutput, runDembrandt } = await import("../src/providers/brandlore/dembrandt.js");
 const { classifyApiError } = await import("../src/detect/confirm.js");
 const { STYLE_MAX_TRIES } = await import("../src/providers/brandlore/stylegate.js");
-type DembrandtResult = import("../src/providers/brandlore/dembrandt.js").DembrandtResult;
+type PageReading = import("../src/providers/brandlore/reading.js").PageReading;
 
-const DEM: DembrandtResult = {
-  meta: { dembrandtVersion: "0.39.2", schemaVersion: "1.19.0" },
+const DEM: PageReading = {
+  meta: { schemaVersion: "brandlore-measure/1" },
   colors: {
     semantic: { background: "#FFFFFF", text: "#0A2540" },
     palette: [{ normalized: "#ffffff", count: 50 }, { normalized: "#0a2540", count: 30 }, { normalized: "#635bff", count: 10 }, { normalized: "#00d4ff", count: 5 }, { normalized: "#ff8000", count: 5 }],
@@ -27,7 +26,6 @@ const DEM: DembrandtResult = {
   logo: { markup: '<svg viewBox="0 0 10 10"><rect width="10" height="10"/></svg>', inline: true },
   favicons: [{ url: "https://example.com/favicon.png", dataUri: "data:image/png;base64,iVBORw0KGgo=" }],
 };
-const ERROR_JSON = JSON.stringify({ url: "http://127.0.0.1:9/2020-01.bundle.html", error: { code: "NAVIGATION_TIMEOUT", message: "page.goto: Timeout 30000ms exceeded." } }, null, 2);
 
 /** A hero with a blurple band (25%) and a cyan band (15%) on white: cyan is the accent by area. */
 const HERO = (() => {
@@ -84,59 +82,27 @@ async function brandDir(months: Record<string, "ok" | "gap">): Promise<{ out: st
   return { out, root };
 }
 
-/** Our provider with Dembrandt and Claude stood in for; the runner checks the bundle is on disk while Dembrandt reads it. */
-function provider(root: string, client: Anthropic, run: (url: string) => DembrandtResult = () => structuredClone(DEM)) {
-  const bundleDir = join(root, "extract", "bundles");
-  const seen: { url: string; bundleOnDisk: boolean }[] = [];
-  const impl = new BrandLoreProvider({
-    bundleDir, cwd: root, client,
-    dembrandt: async (url) => { seen.push({ url, bundleOnDisk: existsSync(join(bundleDir, url.split("/").pop()!)) }); return run(url); },
-  });
-  return { impl, seen, bundleDir };
+/** Our provider with the browser and Claude stood in for; `seen` holds the pages it was asked to measure. */
+function provider(root: string, client: Anthropic, run: () => PageReading = () => structuredClone(DEM)) {
+  const seen: string[] = [];
+  const impl = new BrandLoreProvider({ client, read: async (html) => { seen.push(html); return run(); } });
+  return { impl, seen };
 }
 
 const readRec = async (root: string, month: string) => JSON.parse(await readFile(join(root, "extract", "brandlore", `${month}.json`), "utf8"));
 
-describe("Dembrandt's error output fails the month (#4)", () => {
-  it("rejects error JSON, non-zero exits and output without tokens; keeps exit 3 (sync failed) with a whole result", () => {
-    expect(() => parseDembrandtOutput(67, ERROR_JSON, "✖ Failed")).toThrow(/NAVIGATION_TIMEOUT: page\.goto: Timeout 30000ms exceeded\. \(exit 67\)/);
-    expect(() => parseDembrandtOutput(0, ERROR_JSON, "")).toThrow(/NAVIGATION_TIMEOUT/);
-    expect(() => parseDembrandtOutput(2, "", "line one\nError: browser crashed\n")).toThrow(/exited 2: line one \| Error: browser crashed/);
-    expect(() => parseDembrandtOutput(2, JSON.stringify(DEM), "")).toThrow(/exited 2/);
-    expect(() => parseDembrandtOutput(0, JSON.stringify({ url: "x", colors: {} }), "")).toThrow(/no typography/);
-    expect(() => parseDembrandtOutput(0, "not json", "")).toThrow(/no JSON/);
-    expect(parseDembrandtOutput(3, JSON.stringify(DEM), "✖ Cloud sync failed").colors?.semantic?.text).toBe("#0A2540");
-    expect(parseDembrandtOutput(0, `npx notice\n${JSON.stringify(DEM)}`, "").typography?.styles?.length).toBe(2);
-  });
-
-  it("runDembrandt rejects when the CLI prints the error JSON and exits 67", async () => {
-    const bin = await mkdtemp(join(tmpdir(), "brandlore-fake-npx-"));
-    tmp.push(bin);
-    await writeFile(join(bin, "error.json"), ERROR_JSON);
-    await writeFile(join(bin, "npx"), `#!/bin/sh\ncat "${join(bin, "error.json")}"\necho "✖ Failed" >&2\nexit 67\n`);
-    await chmod(join(bin, "npx"), 0o755);
-    const path = process.env.PATH;
-    process.env.PATH = `${bin}:${path}`;
-    try {
-      await expect(runDembrandt("http://127.0.0.1:9/x.bundle.html", { cwd: bin, timeoutMs: 10_000 })).rejects.toThrow(/NAVIGATION_TIMEOUT.*exit 67/);
-    } finally {
-      process.env.PATH = path;
-    }
-  });
-
-  it("a Dembrandt failure is a failed month with no fallback brand, retried on the next run; the bundle is gone either way (#10, #9)", async () => {
+describe("a page that cannot be measured fails the month (#4)", () => {
+  it("it is a failed month with no fallback brand, retried on the next run (#10)", async () => {
     const { out, root } = await brandDir({ "2020-01": "ok" });
     const { client } = fakeClient(() => ANSWER);
-    const p = provider(root, client, () => parseDembrandtOutput(67, ERROR_JSON, ""));
+    const p = provider(root, client, () => { throw new Error("the saved page could not be measured: took longer than 60s"); });
     const opts = { url: "https://example.com", provider: "brandlore" as const, out, months: ["2020-01"], providerImpl: p.impl };
     expect(await extractBrand(opts)).toMatchObject({ ran: 0, failed: 1 });
     const rec = await readRec(root, "2020-01");
     expect(rec.status).toBe("failed");
-    expect(rec.error).toMatch(/NAVIGATION_TIMEOUT/);
+    expect(rec.error).toMatch(/could not be measured/);
     expect(rec.brand).toBeUndefined();
     expect(existsSync(join(root, "raw", "brandlore", "2020-01.json"))).toBe(false);
-    expect(p.seen[0].bundleOnDisk).toBe(true);
-    expect(await readdir(p.bundleDir)).toEqual([]);
     expect(await extractBrand(opts)).toMatchObject({ failed: 1, cached: 0 });
     expect(p.seen.length).toBe(2);
   });
@@ -157,9 +123,8 @@ describe("one build order: a fresh extract and --renormalise write the same reco
     expect(fresh.brand.logo).toMatchObject({ file: "2020-01.logo.svg", tier: "markup" });
     expect(fresh.brand.favicon).toMatchObject({ file: "2020-01.favicon.png" });
     expect(fresh.degraded).toBeUndefined();
-    // The bundle was served while Dembrandt read it and removed once it returned (#9).
-    expect(p.seen[0].bundleOnDisk).toBe(true);
-    expect(await readdir(p.bundleDir)).toEqual([]);
+    // The page was measured with its stylesheets inlined.
+    expect(p.seen[0]).toContain("data-brandlore-inlined");
 
     await expect(renormalise({ url: "https://example.com", out, provider: "brandlore" })).resolves.toMatchObject({ rebuilt: 1, degraded: [] });
     expect(await readRec(root, "2020-01")).toEqual(fresh);
@@ -191,7 +156,7 @@ describe("a missing style pass is a degraded month, restyled later (#8)", () => 
     const withKey = fakeClient(() => ANSWER);
     const p2 = provider(root, withKey.client);
     expect(await extractBrand({ ...opts, providerImpl: p2.impl })).toMatchObject({ restyled: 2, ran: 0, degraded: 0 });
-    expect(p2.seen.length).toBe(0); // no Dembrandt run: the cached output was restyled
+    expect(p2.seen.length).toBe(0); // nothing measured: the cached reading was restyled
     expect(withKey.calls.n).toBe(2);
     const restyled = await readRec(root, "2020-01");
     expect(restyled.degraded).toBeUndefined();
@@ -238,7 +203,7 @@ describe("a missing style pass is a degraded month, restyled later (#8)", () => 
 
   it("--no-llm months are degraded, and renormalise reports degraded months", async () => {
     const { out, root } = await brandDir({ "2020-01": "ok" });
-    const p = new BrandLoreProvider({ bundleDir: join(root, "extract", "bundles"), cwd: root, llm: false, dembrandt: async () => structuredClone(DEM) });
+    const p = new BrandLoreProvider({ llm: false, read: async () => structuredClone(DEM) });
     await extractBrand({ url: "https://example.com", provider: "brandlore", out, months: ["2020-01"], providerImpl: p, llm: false });
     expect((await readRec(root, "2020-01")).degraded).toEqual([{ step: "style", reason: "style pass off (--no-llm)", tries: 0 }]);
     // A record written before #8 carries no flag: the raw's missing style answer is enough.
@@ -247,6 +212,27 @@ describe("a missing style pass is a degraded month, restyled later (#8)", () => 
     await writeFile(join(root, "extract", "brandlore", "2020-01.json"), JSON.stringify(rec));
     await expect(renormalise({ url: "https://example.com", out, provider: "brandlore" })).resolves.toMatchObject({ rebuilt: 1, degraded: ["2020-01"] });
     expect((await readRec(root, "2020-01")).degraded).toEqual([{ step: "style", reason: "style pass off (--no-llm)", tries: 0 }]);
+  });
+});
+
+describe("a book is read by one reader from end to end", () => {
+  it("measures a month read with the earlier tool again, free, keeps its style answer, and leaves our own months alone", async () => {
+    const { out, root } = await brandDir({ "2020-01": "ok" });
+    const { client, calls } = fakeClient(() => ANSWER);
+    const opts = { url: "https://example.com", provider: "brandlore" as const, out, months: ["2020-01"] };
+    await extractBrand({ ...opts, providerImpl: provider(root, client).impl });
+    expect(calls.n).toBe(1);
+    const path = join(root, "raw", "brandlore", "2020-01.json"), raw = JSON.parse(await readFile(path, "utf8"));
+    const same = provider(root, client);
+    expect(await extractBrand({ ...opts, providerImpl: same.impl })).toMatchObject({ ran: 0, cached: 1 });
+    expect(same.seen).toEqual([]);
+    const { reading, ...rest } = raw;
+    await writeFile(path, JSON.stringify({ ...rest, dembrandt: { ...reading, meta: { schemaVersion: "1.19.0" } } }));
+    const again = provider(root, client);
+    expect(await extractBrand({ ...opts, providerImpl: again.impl })).toMatchObject({ ran: 1 });
+    expect([again.seen.length, calls.n]).toEqual([1, 1]);
+    const now = JSON.parse(await readFile(path, "utf8"));
+    expect([now.reading.meta.schemaVersion, now.dembrandt, now.style]).toEqual(["brandlore-measure/1", undefined, raw.style]);
   });
 });
 

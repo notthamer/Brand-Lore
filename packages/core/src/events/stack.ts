@@ -1,6 +1,6 @@
 /**
  * The stack lane: what a cached homepage is built with, per month, and the runs each item forms across the series.
- * Items: frameworks by the two-signal fingerprints (techStack, never Dembrandt's name list); asset hosts by registrable
+ * Items: frameworks by the two-signal fingerprints (techStack, never the page reading's name list); asset hosts by registrable
  * domain; GTM ids (a partial lane: page.html keeps no script src, so they are never citable and an absence ends
  * nothing); font faces from the page's own stylesheets and inline style blocks. `self` is a property of a domain:
  * own-domain assets are excluded, other hosts are false, and items with no domain (frameworks, data: URI faces) are

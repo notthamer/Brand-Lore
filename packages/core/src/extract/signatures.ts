@@ -1,11 +1,11 @@
 /**
  * The motion and icon signatures of one month (WP0 contract). Both are recorded and shown, never scored: no
  * detection weight reads them, and icon results never write into style.textures. Both are pure functions of the
- * cached month (Dembrandt raw, page.html, styles/, meta.json probes), built inside enrich() so a fresh extract and
+ * cached month (the page reading, page.html, styles/, meta.json probes), built inside enrich() so a fresh extract and
  * `--renormalise` produce the same record. A missing signature means "not built yet"; a built one with
  * render "not_measured" means the month was rendered before the probes existed.
  */
-import type { DembrandtResult } from "../providers/brandlore/dembrandt.js";
+import type { PageReading } from "../providers/brandlore/reading.js";
 import type { IconProbe, MotionProbe } from "../ingest/types.js";
 
 export type { IconProbe, IconProbeFontGlyph, IconProbeImage, IconProbeSvg, MotionProbe, MotionProbeHeader, MotionProbeScrollSample, MotionProbeTimeSample, MotionProbeTrack, MotionProbeVideo } from "../ingest/types.js";
@@ -14,8 +14,8 @@ export { ICON_PROBE_VERSION, MOTION_PROBE_VERSION } from "../ingest/types.js";
 export const MOTION_SIGNATURE_VERSION = 1;
 export const ICON_SIGNATURE_VERSION = 1;
 
-/** Where a piece of evidence came from: Dembrandt's raw output, the saved CSS, the saved HTML, or the renderer probe. */
-export type EvidenceSource = "dembrandt" | "css" | "html" | "render";
+/** Where a piece of evidence came from: the page's reading ("dembrandt" in books made before December 2026), the saved CSS, the saved HTML, or the renderer probe. */
+export type EvidenceSource = "page" | "dembrandt" | "css" | "html" | "render";
 export interface SignatureEvidence { source: EvidenceSource; detail: string }
 export type SignatureConfidence = "low" | "medium" | "high";
 /** Whether the render probe exists for the month. */
@@ -28,7 +28,7 @@ export const EASING_FAMILIES: readonly EasingFamily[] = ["ease", "linear", "ease
 /** cubic-bezier control points x1, y1, x2, y2. */
 export type Bezier = [number, number, number, number];
 
-export type DurationSource = "dembrandt" | "css" | "none";
+export type DurationSource = "page" | "dembrandt" | "css" | "none";
 /** Overall pace of the transitions, from the count-weighted median (thresholds in extract/motion.ts). */
 export type MotionTempo = "fast" | "moderate" | "slow";
 
@@ -55,7 +55,7 @@ export interface MotionKeyframe {
   /** The readable label when the name carried one in brackets. */
   label?: string;
   kind: KeyframeKind;
-  /** Referenced by an animation in the CSS or listed by Dembrandt as running. */
+  /** Referenced by an animation in the CSS or listed by the page reading as running. */
   used: boolean;
 }
 
@@ -93,7 +93,7 @@ export interface MotionSignature {
   };
   /** Declarations driving an animation from scroll position (animation-timeline: scroll()/view(), scroll-timeline, view-timeline). */
   scrollDriven: number;
-  /** Dembrandt's transition contexts (button, link, nav, hero, card …) as it reported them, durations parsed. */
+  /** The page reading's transition contexts (button, link, nav, hero, card …) as it reported them, durations parsed. */
   contexts: Record<string, MotionContext>;
   /** Every pattern of MOTION_PATTERNS, inserted in that order. */
   patterns: Record<MotionPattern, PatternVerdict>;
@@ -106,7 +106,7 @@ export interface CssSource { url?: string; file?: string; text: string }
 
 /** Everything motionSignature reads. Pure: no I/O, no clock. */
 export interface MotionInputs {
-  raw?: DembrandtResult;
+  raw?: PageReading;
   /** The stored stylesheets in index order, then the page's inline <style> blocks are found in `html` by the builder. */
   css: CssSource[];
   html: string;

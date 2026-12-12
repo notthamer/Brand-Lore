@@ -1,7 +1,7 @@
 /**
  * The one build order for our brand record (#3). A fresh extract and `extract --renormalise` both call
  * assembleBrand, so a new brand runs the code path the development brands were tuned and scored on:
- * normalise Dembrandt's output, attach the logo and favicon, enrich (typography, features, accent by area, the
+ * normalise the page's reading, attach the logo and favicon, enrich (typography, features, accent by area, the
  * style class, with the model's textures when the style pass ran), then apply the style pass. Applying the style
  * before a second enrich (the old fresh order) let the role swaps move the accent and features, and a record
  * then disagreed with its own rebuild on 91 of 128 months.
@@ -12,17 +12,22 @@ import type { BrandSystem, Degradation } from "../../extract/schema.js";
 import { ICON_PROBE_VERSION, MOTION_PROBE_VERSION, type IconProbe, type MotionProbe, type RenderFacts } from "../../ingest/types.js";
 import { log } from "../../util/log.js";
 import type { StyleIndexEntry } from "./bundle.js";
-import { logoMeta, normaliseDembrandt, themeColorFromHtml, type BrandRecord, type DembrandtResult, type FaviconRecord, type LogoRecord, type NormaliseHints } from "./dembrandt.js";
+import { logoMeta, normaliseReading, themeColorFromHtml, type BrandRecord, type PageReading, type FaviconRecord, type LogoRecord, type NormaliseHints } from "./reading.js";
 import { enrich } from "./enrich.js";
 import { applyStyle, type StyleResult } from "./style.js";
 
 /** What the brandlore provider caches per run month in raw/brandlore/<month>.json. */
 export interface BrandLoreRaw {
-  dembrandt?: DembrandtResult;
+  reading?: PageReading;
+  /** The same, under the name it had before December 2026. */
+  dembrandt?: PageReading;
   /** The style pass answer, or why there is none (the month is then degraded, #8). */
   style?: StyleResult | { error: string };
   bundle?: { inlined: number; dropped: number; cssBytes: number };
 }
+
+/** The cached reading of the page, whichever reader took it. */
+export const cachedReading = (raw: BrandLoreRaw | null | undefined): PageReading | undefined => raw?.reading ?? raw?.dembrandt;
 
 /** The cached style answer when it is one. */
 export function cachedStyle(raw: BrandLoreRaw | undefined): StyleResult | undefined {
@@ -109,7 +114,7 @@ export async function readSnapshotInputs(dir: string, month: string): Promise<Sn
 }
 
 export interface BrandInputs {
-  dembrandt: DembrandtResult;
+  reading: PageReading;
   /** index and probes are optional so a hand-built snapshot (tests) still assembles; readSnapshotInputs always sets them. */
   snapshot: Pick<SnapshotInputs, "html" | "css" | "heroPng" | "hints"> & Partial<Pick<SnapshotInputs, "index" | "probes">>;
   logo?: LogoRecord;
@@ -117,28 +122,28 @@ export interface BrandInputs {
 }
 
 /**
- * The brand record from Dembrandt's output and the snapshot, in the one order (#3). Without a style answer it is
+ * The brand record from the page's reading and the snapshot, in the one order (#3). Without a style answer it is
  * the brand the style pass is shown; with one, the final record. Pure.
  */
 export function assembleBrand(input: BrandInputs, style?: StyleResult): BrandRecord {
   const s = input.snapshot;
   const normalised: BrandRecord = {
-    ...normaliseDembrandt(input.dembrandt, { ...s.hints, themeColor: themeColorFromHtml(s.html) }),
+    ...normaliseReading(input.reading, { ...s.hints, themeColor: themeColorFromHtml(s.html) }),
     ...(input.logo ? { logo: input.logo } : {}),
     ...(input.favicon ? { favicon: input.favicon } : {}),
   };
-  const enriched = enrich(normalised, input.dembrandt, { css: s.css, index: s.index, html: s.html, heroPng: s.heroPng, probes: s.probes, modelTextures: style?.textures }).brand;
+  const enriched = enrich(normalised, input.reading, { css: s.css, index: s.index, html: s.html, heroPng: s.heroPng, probes: s.probes, modelTextures: style?.textures }).brand;
   return style ? applyStyle(enriched, style) : enriched;
 }
 
 /**
  * The logo and favicon a rebuild from the cache keeps: the files stay as written; the logo gains the tier and
- * source from the cached output, and a file that was really a favicon (Dembrandt found no logo that month)
+ * source from the cached output, and a file that was really a favicon (the reading has no logo that month)
  * moves from brand.logo to brand.favicon.
  */
-export function cachedLogoRecords(previous: BrandSystem | undefined, dembrandt: DembrandtResult): { logo?: LogoRecord; favicon?: FaviconRecord } {
+export function cachedLogoRecords(previous: BrandSystem | undefined, reading: PageReading): { logo?: LogoRecord; favicon?: FaviconRecord } {
   const old = previous as BrandRecord | undefined;
-  const meta = logoMeta(dembrandt);
+  const meta = logoMeta(reading);
   const logo = old?.logo && meta ? { ...old.logo, tier: meta.tier, ...(meta.source ? { source: meta.source } : {}) } : undefined;
   const favicon = old?.favicon ?? (old?.logo && !meta ? { file: old.logo.file, format: old.logo.format } : undefined);
   return { ...(logo ? { logo } : {}), ...(favicon ? { favicon } : {}) };

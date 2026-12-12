@@ -13,7 +13,7 @@ import { audienceFromVoice, buildInsights, type Insights } from "./insights.js";
 import { heroCopy, readVoice, VOICE_ESCAPES, VOICE_MODEL, VOICE_SYSTEM, type Voice } from "./voice.js";
 import { loadSeries, monthAdmits } from "./series.js";
 import { brokenSide, classifyApiError, confirmBoundary, type Verdict } from "./confirm.js";
-import type { DembrandtResult } from "../providers/brandlore/dembrandt.js";
+import { cachedReading, type BrandLoreRaw } from "../providers/brandlore/assemble.js";
 import { attachSignatureChanges, signatureFieldLabel, type EraSignatures } from "./signatures.js";
 
 export { normaliseLogoSource } from "./eras.js";
@@ -337,8 +337,8 @@ export async function detectBrand(opts: DetectOptions): Promise<ErasFile> {
   for (const era of eras) {
     const month = era.start;
     const html = await readFile(join(store.monthDir(month), "page.html"), "utf8").catch(() => "");
-    const raw = (await readJson<{ dembrandt?: DembrandtResult }>(store.rawPath("brandlore", month)))?.dembrandt
-      ?? (await readJson<{ dembrandt?: DembrandtResult }>(store.rawPath("brandlore", series.find((s) => s.month === month)?.reusedFrom ?? "")))?.dembrandt;
+    const raw = cachedReading(await readJson<BrandLoreRaw>(store.rawPath("brandlore", month)))
+      ?? cachedReading(await readJson<BrandLoreRaw>(store.rawPath("brandlore", series.find((s) => s.month === month)?.reusedFrom ?? "")));
     const styleIndex = await readJson<{ bytes?: number }[]>(join(store.monthDir(month), "styles", "index.json"));
     const fullJpeg = await readFile(join(store.monthDir(month), "full.jpg")).catch(() => undefined);
     const heroPng = await readFile(heroPath(month)).catch(() => undefined);

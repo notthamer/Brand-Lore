@@ -16,8 +16,9 @@ import type { BrandSystem, Cost, Degradation, MonthExtraction, ProviderName } fr
 import { emptyLedger, mergeLedger, readLedger, recordFailed, recordReused, recordRun, recordSpend } from "./ledger.js";
 import type { BrandProvider } from "../providers/types.js";
 import { BrandLoreProvider } from "../providers/brandlore/index.js";
-import { dembrandtLogoBytes, dembrandtLogoBytesOrFetch, type DembrandtResult } from "../providers/brandlore/dembrandt.js";
-import { assembleBrand, cachedLogoRecords, cachedStyle, degradationFromRaw, readSnapshotInputs, type BrandLoreRaw, type SnapshotInputs } from "../providers/brandlore/assemble.js";
+import { isOwnReading, logoBytes, logoBytesOrFetch, type PageReading } from "../providers/brandlore/reading.js";
+import type { StyleResult } from "../providers/brandlore/style.js";
+import { assembleBrand, cachedLogoRecords, cachedReading, cachedStyle, degradationFromRaw, readSnapshotInputs, type BrandLoreRaw, type SnapshotInputs } from "../providers/brandlore/assemble.js";
 import { enrich } from "../providers/brandlore/enrich.js";
 import { StyleGate, STYLE_MAX_TRIES } from "../providers/brandlore/stylegate.js";
 import type Anthropic from "@anthropic-ai/sdk";
@@ -39,8 +40,6 @@ export interface ExtractOptions {
   /** Max new provider runs this invocation. */
   limit?: number;
   dryRun?: boolean;
-  /** brandlore only */
-  source?: "local" | "archive";
   llm?: boolean;
   model?: string;
   /** brandlore: reuse the chain root for months whose fingerprint and anchors are unchanged (default true). `--no-reuse` sets false. */
@@ -57,24 +56,23 @@ export interface ExtractSummary {
   ran: number;
   failed: number;
   skippedByLimit: number;
-  /** Degraded months whose style pass ran again from the cached Dembrandt output and now has an answer (#8). */
+  /** Degraded months whose style pass ran again from the cached reading and now has an answer (#8). */
   restyled: number;
   /** Months written this run without a style answer, cached as degraded (#8). */
   degraded: number;
   durationMs: number;
 }
 
-const CORE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 function makeProvider(opts: ExtractOptions, store: BrandStore): BrandProvider {
   if (opts.providerImpl) return opts.providerImpl;
   loadEnv();
-  return new BrandLoreProvider({ bundleDir: store.bundleDir, cwd: CORE_DIR, source: opts.source, llm: opts.llm, model: opts.model });
+  return new BrandLoreProvider({ llm: opts.llm, model: opts.model });
 }
 
 /** The directory label: our provider on the archive playback is stored apart from the real results. */
 function providerLabel(opts: ExtractOptions): ProviderName {
-  return opts.provider === "brandlore" && opts.source === "archive" ? "brandlore-archive" : opts.provider;
+  return opts.provider;
 }
 
 /** Every snapshots/<YYYY-MM> folder that holds a meta.json: what Stage 1 has written, read from disk alone (#6). */
@@ -184,7 +182,7 @@ export async function extractBrand(opts: ExtractOptions): Promise<ExtractSummary
 
   const release = dry ? () => {} : acquireLock(opts.out ?? "data", `extract ${target.host} ${opts.provider}`);
   const provider = dry ? undefined : makeProvider(opts, store);
-  // Degraded months get their style pass again from the cached Dembrandt output when the pass is on (#8).
+  // Degraded months get their style pass again from the cached reading when the pass is on (#8).
   const restyleAllowed = opts.provider === "brandlore" && opts.llm !== false && (dry || Boolean(provider?.restyle));
   const ledger = emptyLedger(); // this run's deltas; merged onto disk at the end
   if (!dry) {
@@ -198,13 +196,20 @@ export async function extractBrand(opts: ExtractOptions): Promise<ExtractSummary
   const inFlight: Promise<unknown>[] = [];
   const degradedNote = (d: Degradation[] | undefined) => (d?.length ? `  degraded: ${d.map((x) => `${x.step} (${x.reason})`).join(", ")}` : "");
 
-  const runMonth = (d: { month: string; meta: SnapshotMeta }, fp: Fingerprint): Promise<MonthExtraction | undefined> => pl(async () => {
+  // A book is read by one reader from end to end: two measure the same page a little differently, and the difference
+  // would look like a redesign. Months read with the earlier tool are measured again here, free, keeping their style answer.
+  const earlierReading = async (month: string): Promise<BrandLoreRaw | undefined> => {
+    if (opts.provider !== "brandlore") return undefined;
+    const raw = await readJsonFile<BrandLoreRaw>(store.rawPath(label, month)).catch(() => undefined), reading = cachedReading(raw);
+    return raw && reading && !isOwnReading(reading) ? raw : undefined;
+  };
+  const runMonth = (d: { month: string; meta: SnapshotMeta }, fp: Fingerprint, keep?: StyleResult): Promise<MonthExtraction | undefined> => pl(async () => {
     const startedAt = new Date().toISOString();
     const t0 = Date.now();
     const archiveUrl = d.meta.picked!.archiveUrl;
     const timestamp = d.meta.picked!.timestamp;
     try {
-      const out = await provider!.extract({ month: d.month, snapshotDir: store.monthDir(d.month), archiveUrl, assetDir });
+      const out = await provider!.extract({ month: d.month, snapshotDir: store.monthDir(d.month), archiveUrl, assetDir, ...(keep ? { style: keep } : {}) });
       const rec: MonthExtraction = {
         month: d.month, provider: label, status: "ok",
         ...(out.degraded?.length ? { degraded: out.degraded } : {}),
@@ -234,7 +239,7 @@ export async function extractBrand(opts: ExtractOptions): Promise<ExtractSummary
     }
   });
 
-  // A degraded run month again: the style pass on the cached Dembrandt output and the stored snapshot (#8).
+  // A degraded run month again: the style pass on the cached reading and the stored snapshot (#8).
   const restyleMonth = (d: { month: string; meta: SnapshotMeta }, existing: MonthExtraction, tries: number): Promise<MonthExtraction | undefined> => pl(async () => {
     try {
       const raw = await readJsonFile<unknown>(store.rawPath(label, d.month));
@@ -250,7 +255,7 @@ export async function extractBrand(opts: ExtractOptions): Promise<ExtractSummary
       await writeFile(store.extractPath(label, d.month), JSON.stringify(rec, null, 2));
       recordSpend(ledger, label, out.cost);
       if (out.degraded?.length) degradedWritten++; else restyled++;
-      log.info(`${d.month} ${label} restyled from the cached Dembrandt output: ${out.degraded?.length ? `still degraded (${out.degraded.map((x) => x.reason).join(", ")})` : `primary ${out.brand.colors.primary} accent ${out.brand.colors.accent}${out.brand.style.primary ? `  ${out.brand.style.primary}` : ""}${out.cost.usd ? `  $${out.cost.usd}` : ""}`}`);
+      log.info(`${d.month} ${label} restyled from the cached reading: ${out.degraded?.length ? `still degraded (${out.degraded.map((x) => x.reason).join(", ")})` : `primary ${out.brand.colors.primary} accent ${out.brand.colors.accent}${out.brand.style.primary ? `  ${out.brand.style.primary}` : ""}${out.cost.usd ? `  $${out.cost.usd}` : ""}`}`);
       return rec;
     } catch (err) {
       log.error(`${d.month} ${label} restyle failed: ${(err as Error).message.split("\n")[0]}; the cached record stays`);
@@ -272,10 +277,11 @@ export async function extractBrand(opts: ExtractOptions): Promise<ExtractSummary
       const fp = fps.get(m.month)!;
       const existing = await readExtraction(store, label, m.month);
       const reusedFrom = existing?.source.kind === "reused" ? existing.source.from : undefined;
+      const earlier = existing?.status === "ok" && existing.source.kind === "run" ? await earlierReading(m.month) : undefined;
       const why = existing?.status !== "ok" ? undefined
         : reusedFrom && restyledRoots.has(reusedFrom) ? `root ${reusedFrom} is being restyled`
         : opts.force?.includes(m.month) ? "asked to extract again (--force)"
-        : staleExtraction(existing, m.meta.picked, { fingerprint: fp, staleRoots });
+        : staleExtraction(existing, m.meta.picked, { fingerprint: fp, staleRoots }) ?? (earlier ? "read with the earlier tool; measured again so the whole book is read one way" : undefined);
       if (why) {
         // The record stays on disk until this month's new run or reuse replaces it.
         stale++;
@@ -339,7 +345,8 @@ export async function extractBrand(opts: ExtractOptions): Promise<ExtractSummary
       if (dispatched >= limit) { skippedByLimit++; root = { month: m.month, fp, rec: async () => undefined }; continue; }
       dispatched++;
       if (dry) { root = { month: m.month, fp, rec: async () => undefined }; continue; }
-      const p = runMonth(m, fp);
+      // the style answer is kept only when the page itself is the same
+      const p = runMonth(m, fp, earlier && !opts.force?.includes(m.month) && !staleExtraction(existing!, m.meta.picked) ? cachedStyle(earlier) : undefined);
       inFlight.push(p);
       root = { month: m.month, fp, rec: () => p };
     }
@@ -354,17 +361,17 @@ export async function extractBrand(opts: ExtractOptions): Promise<ExtractSummary
   if (dry) log.info(`${label}: ${months.length} months, ${cached} cached${stale ? `, ${stale} stale` : ""}${restyling ? `, ${restyling} degraded to restyle` : ""}, ${reused} unchanged (reuse)${pending ? ` + ${pending} pending an anchor check` : ""}, ${dispatched - restyling} to run${skippedByLimit ? `, ${skippedByLimit} beyond --limit ${limit}` : ""}${reuseAllowed ? "" : "  (reuse off)"}`);
   else log.info(`done: ${ran} ran, ${restyled ? `${restyled} restyled, ` : ""}${reused} reused, ${cached} cached${stale ? ` (${stale} stale re-decided)` : ""}, ${failed} failed${degradedWritten ? `, ${degradedWritten} degraded (no style answer; the next extract restyles them)` : ""}${skippedByLimit ? `, ${skippedByLimit} left for the next run (--limit)` : ""}, ${(summary.durationMs / 1000).toFixed(0)}s`);
   const stop = provider?.styleStop?.();
-  if (stop) throw styleStopError(stop, `${degradedWritten} month(s) were cached without the style pass and marked degraded; the next brandlore extract restyles them from the cached Dembrandt output, with no Dembrandt run.`);
+  if (stop) throw styleStopError(stop, `${degradedWritten} month(s) were cached without the style pass and marked degraded; the next brandlore extract restyles them from the cached reading, with nothing measured again.`);
   return summary;
 }
 
 /**
  * A reused month's brand: its root's record, with the motion and icon signatures rebuilt from the month's own
  * snapshot so they stay per month. They go through enrich, the one build a fresh extract and --renormalise use; every
- * other field is the root's, key order included. The Dembrandt reading is the root's, the only one of this design.
+ * other field is the root's, key order included. The page reading is the root's, the only one of this design.
  * A signature the builders do not return is dropped rather than inherited from the root.
  */
-export function reusedBrand(root: BrandSystem, raw: DembrandtResult | undefined, snap: Pick<SnapshotInputs, "html" | "css"> & Partial<Pick<SnapshotInputs, "index" | "probes">>): BrandSystem {
+export function reusedBrand(root: BrandSystem, raw: PageReading | undefined, snap: Pick<SnapshotInputs, "html" | "css"> & Partial<Pick<SnapshotInputs, "index" | "probes">>): BrandSystem {
   const built = enrich(root, raw, { css: snap.css, index: snap.index, html: snap.html, probes: snap.probes }).brand;
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(root)) {
@@ -376,10 +383,10 @@ export function reusedBrand(root: BrandSystem, raw: DembrandtResult | undefined,
   return out as unknown as BrandSystem;
 }
 
-/** reusedBrand from the store: the root's cached Dembrandt output and this month's snapshot. Without the snapshot the root's signatures are dropped. */
+/** reusedBrand from the store: the root's cached reading and this month's snapshot. Without the snapshot the root's signatures are dropped. */
 async function refreshReused(store: BrandStore, label: string, month: string, from: string, root: BrandSystem): Promise<BrandSystem> {
   try {
-    const raw = (await readJsonFile<BrandLoreRaw>(store.rawPath(label, from)))?.dembrandt;
+    const raw = cachedReading(await readJsonFile<BrandLoreRaw>(store.rawPath(label, from)));
     return reusedBrand(root, raw, await readSnapshotInputs(store.monthDir(month), month));
   } catch (err) {
     log.warn(`${month} (reused from ${from}): motion and icons not rebuilt from its own snapshot: ${(err as Error).message.split("\n")[0]}`);
@@ -399,8 +406,8 @@ async function readJsonFile<T>(file: string): Promise<T | undefined> {
  * unchanged month reproduces it. A month whose cached output has no style answer is marked degraded and
  * reported (#8); `brandlore extract` restyles it.
  *
- * restyle: re-run only the Claude style pass for each extracted month, from the cached Dembrandt output and the stored
- * snapshot (no Dembrandt run, no archive traffic), so the model judges the roles the current normaliser produces.
+ * restyle: re-run only the Claude style pass for each extracted month, from the cached reading and the stored
+ * snapshot (nothing measured again, no archive traffic), so the model judges the roles the current normaliser produces.
  * The first authentication or quota error stops the calls: the remaining months are rebuilt with their cached
  * style, and the run then fails with that one message.
  */
@@ -423,17 +430,18 @@ export async function renormalise(opts: { url: string; out?: string; provider: P
     let brand = rec.brand!;
     let deg: Degradation[] | undefined = rec.degraded;
     const r = raw as BrandLoreRaw;
-    if (!r.dembrandt) {
-      log.warn(`${month}: no cached Dembrandt output to rebuild from (a record from the removed css-analyzer fallback); delete ${store.extractPath(opts.provider, month)} and rerun brandlore extract`);
+    const reading = cachedReading(r);
+    if (!reading) {
+      log.warn(`${month}: no cached reading to rebuild from (a record from the removed css-analyzer fallback); delete ${store.extractPath(opts.provider, month)} and rerun brandlore extract`);
       skipped++;
       continue;
     }
     const snap = await readSnapshotInputs(store.monthDir(month), month);
-    const inputs: Parameters<typeof assembleBrand>[0] = { dembrandt: r.dembrandt, snapshot: snap, ...cachedLogoRecords(rec.brand, r.dembrandt) };
-    // a logo is rebuilt from the cached Dembrandt output and the stored page, so a fix to how it is saved (a sprite's
+    const inputs: Parameters<typeof assembleBrand>[0] = { reading, snapshot: snap, ...cachedLogoRecords(rec.brand, reading) };
+    // a logo is rebuilt from the cached reading and the stored page, so a fix to how it is saved (a sprite's
     // <use> resolved, a data: src read, 2026-12-06) reaches months already extracted, including months that saved none
-    // the archive is asked for the logo only while the month has none saved (it was too slow when Dembrandt ran)
-    const lb = inputs.logo ? dembrandtLogoBytes(r.dembrandt, snap.html) : await dembrandtLogoBytesOrFetch(r.dembrandt, snap.html);
+    // the archive is asked for the logo only while the month has none saved (it was too slow when the page was read)
+    const lb = inputs.logo ? logoBytes(reading, snap.html) : await logoBytesOrFetch(reading, snap.html);
     if (lb && inputs.logo?.tier === "markup" && inputs.logo.file.startsWith(month)) {
       const path = join(store.extractDir(opts.provider), inputs.logo.file), old = await readFile(path).catch(() => null);
       if (lb.format === inputs.logo.format && (!old || !old.equals(lb.bytes))) await writeFile(path, lb.bytes);
@@ -478,7 +486,7 @@ export async function renormalise(opts: { url: string; out?: string; provider: P
   }
   log.info(`${target.host} ${opts.provider}: renormalised ${rebuilt} extracted months, ${reused} reused months refreshed, ${skipped} skipped`);
   const degradedMonths = [...degraded.keys()].sort();
-  if (degradedMonths.length) log.warn(`${target.host} ${opts.provider}: ${degradedMonths.length} degraded month(s) have no style answer: ${degradedMonths.map((m) => `${m} (${degraded.get(m)!.map((d) => d.reason).join(", ")})`).join("; ").slice(0, 600)}. Run brandlore extract to restyle them from the cached Dembrandt output.`);
+  if (degradedMonths.length) log.warn(`${target.host} ${opts.provider}: ${degradedMonths.length} degraded month(s) have no style answer: ${degradedMonths.map((m) => `${m} (${degraded.get(m)!.map((d) => d.reason).join(", ")})`).join("; ").slice(0, 600)}. Run brandlore extract to restyle them from the cached reading.`);
   if (opts.restyle) log.info(`${target.host}: restyle cost $${restyleUsd.toFixed(3)}`);
   const restyleStop = gate.stop;
   if (restyleStop) {

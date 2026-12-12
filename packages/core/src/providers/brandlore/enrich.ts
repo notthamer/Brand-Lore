@@ -1,5 +1,5 @@
 /**
- * The deterministic layer on top of Dembrandt's tokens: typography faces, measured style features and the
+ * The deterministic layer on top of the page reading's tokens: typography faces, measured style features and the
  * rule-based style class. Pure given its inputs, so `extract --renormalise` rebuilds it from the cache.
  */
 import type { BrandSystem } from "../../extract/schema.js";
@@ -30,7 +30,7 @@ export function accentByArea(brand: BrandSystem, areas: Record<string, number>):
     .sort((a, b) => b.area - a.area);
   return candidates[0] ? { accent: candidates[0].hex, area: candidates[0].area } : undefined;
 }
-import type { DembrandtResult } from "./dembrandt.js";
+import type { PageReading } from "./reading.js";
 
 export interface EnrichContext {
   css: string[];
@@ -46,7 +46,7 @@ export interface EnrichContext {
 
 export interface Enrichment { typography: Typography; features: StyleFeatures; verdict: StyleVerdict }
 
-export function enrich(brand: BrandSystem, raw: DembrandtResult | undefined, ctx: EnrichContext): { brand: BrandSystem; enrichment: Enrichment } {
+export function enrich(brand: BrandSystem, raw: PageReading | undefined, ctx: EnrichContext): { brand: BrandSystem; enrichment: Enrichment } {
   const inline = ctx.html ? [...ctx.html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]) : [];
   const typography = analyseTypography(raw?.typography?.styles ?? [], [...ctx.css, ...inline]);
   const hero = ctx.heroPng ? heroStats(ctx.heroPng, brand.colors.surface) : undefined;

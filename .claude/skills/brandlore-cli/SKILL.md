@@ -21,7 +21,7 @@ npx brandlore ingest https://airbnb.com --recheck                 # re-test cach
 npx brandlore ingest https://airbnb.com --recapture-suspect       # re-render months detect flagged as broken or suspect, on another day
 npx brandlore ingest https://airbnb.com --rerender-unsettled      # re-render (same capture, free) months shot before their first screen arrived, or that lost most of their stylesheets; a failed re-render keeps the old one
 npx brandlore extract https://stripe.com --dry-run               # Stage 2: which months changed, which would run
-npx brandlore extract https://stripe.com                         # paid, about $0.015 a month that changed (Dembrandt on our snapshot + a Claude style pass); --no-llm is free; --no-reuse to skip fingerprint reuse
+npx brandlore extract https://stripe.com                         # paid, about $0.015 a month that changed (our own page reader on the snapshot + a Claude style pass); --no-llm is free; --no-reuse to skip fingerprint reuse
 npx brandlore extract https://stripe.com --renormalise --restyle # rebuild from cache and re-ask the style pass (about $0.015 a month)
 npx brandlore ledger https://stripe.com                          # runs, dollars, seconds per provider
 npx brandlore detect https://stripe.com                          # Stage 3, paid (about 2 cents a change): eras.json with change type, chips, vision verdict, voice, insights

@@ -9,15 +9,15 @@ vi.mock("../src/extract/icons.js", async (orig) => ({ ...(await orig<typeof impo
 const { motionSignature } = await import("../src/extract/motion.js");
 const { iconSignature } = await import("../src/extract/icons.js");
 const { assembleBrand, captureHints, captureProbes, pickedAttempt, readSnapshotInputs } = await import("../src/providers/brandlore/assemble.js");
-type DembrandtResult = import("../src/providers/brandlore/dembrandt.js").DembrandtResult;
+type PageReading = import("../src/providers/brandlore/reading.js").PageReading;
 type MotionSignature = import("../src/extract/signatures.js").MotionSignature;
 type IconSignature = import("../src/extract/signatures.js").IconSignature;
 type MotionProbe = import("../src/ingest/types.js").MotionProbe;
 type IconProbe = import("../src/ingest/types.js").IconProbe;
 type CaptureMeta = import("../src/providers/brandlore/assemble.js").CaptureMeta;
 
-const DEM: DembrandtResult = {
-  meta: { dembrandtVersion: "0.39.2", schemaVersion: "1.19.0" },
+const DEM: PageReading = {
+  meta: { schemaVersion: "brandlore-measure/1" },
   colors: { semantic: { background: "#FFFFFF", text: "#202020" }, palette: [{ normalized: "#ffffff", count: 50 }, { normalized: "#202020", count: 30 }, { normalized: "#3366cc", count: 10 }] },
   typography: { styles: [{ context: "heading-1", family: "Inter", size: "48px", weight: 600, count: 3 }, { context: "body", family: "Inter", size: "16px", weight: 400, count: 20 }] },
   logo: { markup: '<svg viewBox="0 0 10 10"><rect width="10" height="10"/></svg>', inline: true },
@@ -75,7 +75,7 @@ describe("assembleBrand hands the snapshot to the signature builders and attache
     const snap = await readSnapshotInputs(dir, "2020-01");
     expect(snap.probes.motion?.tracks[0].tag).toBe("picked");
     expect(snap.index.map((e) => e.file)).toEqual(["0.css", "1.css"]);
-    assembleBrand({ dembrandt: DEM, snapshot: snap, logo: { file: "2020-01.logo.svg", format: "svg", tier: "markup", source: "example.test/logo.svg" } });
+    assembleBrand({ reading: DEM, snapshot: snap, logo: { file: "2020-01.logo.svg", format: "svg", tier: "markup", source: "example.test/logo.svg" } });
     const m = vi.mocked(motionSignature).mock.calls[0][0];
     expect(m.css).toEqual([
       { url: "https://web.archive.org/web/2020cs_/https://example.test/site.css", file: "0.css", text: ".b{transition:opacity 150ms ease-out}" },
@@ -93,7 +93,7 @@ describe("assembleBrand hands the snapshot to the signature builders and attache
 
   it("undefined from a builder leaves no key at all, so no stored record changes", async () => {
     await writeMonth(meta);
-    const brand = assembleBrand({ dembrandt: DEM, snapshot: await readSnapshotInputs(dir, "2020-01") });
+    const brand = assembleBrand({ reading: DEM, snapshot: await readSnapshotInputs(dir, "2020-01") });
     expect(Object.keys(brand)).not.toContain("motion");
     expect(Object.keys(brand)).not.toContain("icons");
   });
@@ -101,12 +101,12 @@ describe("assembleBrand hands the snapshot to the signature builders and attache
   it("a built signature is attached as is, and nothing else in the record moves", async () => {
     await writeMonth(meta);
     const snap = await readSnapshotInputs(dir, "2020-01");
-    const without = assembleBrand({ dembrandt: DEM, snapshot: snap });
+    const without = assembleBrand({ reading: DEM, snapshot: snap });
     const motion = { version: 1, caveats: ["synthetic"] } as unknown as MotionSignature;
     const icons = { version: 1, families: [] } as unknown as IconSignature;
     vi.mocked(motionSignature).mockReturnValue(motion);
     vi.mocked(iconSignature).mockReturnValue(icons);
-    const withSigs = assembleBrand({ dembrandt: DEM, snapshot: snap });
+    const withSigs = assembleBrand({ reading: DEM, snapshot: snap });
     expect(withSigs.motion).toBe(motion);
     expect(withSigs.icons).toBe(icons);
     const { motion: _m, icons: _i, ...rest } = withSigs;
@@ -114,7 +114,7 @@ describe("assembleBrand hands the snapshot to the signature builders and attache
   });
 
   it("a hand-built snapshot without index or probes still assembles", () => {
-    assembleBrand({ dembrandt: DEM, snapshot: { html: "", css: [".x{}"], hints: {} } });
+    assembleBrand({ reading: DEM, snapshot: { html: "", css: [".x{}"], hints: {} } });
     expect(vi.mocked(motionSignature).mock.calls[0][0]).toMatchObject({ css: [{ text: ".x{}" }], html: "", probe: undefined });
   });
 });

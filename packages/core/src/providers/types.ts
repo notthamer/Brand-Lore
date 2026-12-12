@@ -1,3 +1,4 @@
+import type { StyleResult } from "./brandlore/style.js";
 import type { BrandSystem, Cost, Degradation, ProviderName } from "../extract/schema.js";
 
 export interface ExtractInput {
@@ -8,6 +9,8 @@ export interface ExtractInput {
   archiveUrl: string;
   /** Where the provider may save files such as the logo. */
   assetDir: string;
+  /** The style answer to keep: a month measured again for no reason of its own pays for no second style call. */
+  style?: StyleResult;
 }
 
 export interface ExtractOutput {
@@ -34,7 +37,7 @@ export interface RestyleInput extends ExtractInput {
 export interface BrandProvider {
   name: ProviderName;
   extract(input: ExtractInput): Promise<ExtractOutput>;
-  /** Re-run only the style pass on a degraded month from the cached raw output, no Dembrandt run (#8). */
+  /** Re-run only the style pass on a degraded month from the cached raw output, nothing measured again (#8). */
   restyle?(input: RestyleInput): Promise<ExtractOutput>;
   /** Set once an auth or quota error stopped the style calls for the rest of the run (#8). */
   styleStop?(): { month: string; kind: "auth" | "quota"; message: string } | undefined;

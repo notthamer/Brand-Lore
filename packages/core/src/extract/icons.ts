@@ -13,7 +13,7 @@
 import { createHash } from "node:crypto";
 import { formatHex, parse as parseColour } from "culori";
 import { assetKey } from "../providers/brandlore/bundle.js";
-import { normaliseLogoSource } from "../providers/brandlore/dembrandt.js";
+import { normaliseLogoSource } from "../providers/brandlore/reading.js";
 import { firstPathData, firstPathKey, svgGeometryHash } from "../util/svghash.js";
 import { attr, childElements, elements, hrefOf, idIndex, isElement, parentElement, parseDocument, parseSnippet, sourceOf, SVG_NS, type DomElement, type DomParent } from "./dom.js";
 import {

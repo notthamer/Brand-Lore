@@ -1,6 +1,6 @@
 /**
  * The motion signature of one month (package A): durations, easing, hover styles, keyframes and ten named
- * interaction patterns, from Dembrandt's motion block, the page's CSS (extract/pagecss.ts), the saved HTML and,
+ * interaction patterns, from the page reading's motion block, the page's CSS (extract/pagecss.ts), the saved HTML and,
  * when the month was rendered with it, the renderer probe. Recorded and shown, never scored. Pure.
  *
  * A pattern is "absent" only where the evidence can support absence (the plan's table): hover and marquee from the
@@ -10,7 +10,7 @@
 import { parseDurationMs, parseEasing, parseTransition, splitTopLevel, keyframeKey, type ParsedEasing } from "./motionparse.js";
 import { attr, htmlVocabulary, inVariantBlock, parseAttrs, parsePageCss, resolveVars, scanTags, selectorPresent, splitSelectorList, unprefixed, type CssKeyframes, type CssRule, type HtmlTag, type PageCss } from "./pagecss.js";
 import { maxBlurPx } from "./schema.js";
-import type { DembrandtMotion } from "../providers/brandlore/dembrandt.js";
+import { isOwnReading, type ReadingMotion } from "../providers/brandlore/reading.js";
 import {
   EASING_FAMILIES, HOVER_STYLES, MAX_KEYFRAME_NAMES, MOTION_PATTERNS, MOTION_SIGNATURE_VERSION,
   type Bezier, type EasingFamily, type EvidenceSource, type HoverStyle, type KeyframeKind, type MotionContext, type MotionInputs,
@@ -58,7 +58,7 @@ const BY_RANK: SignatureConfidence[] = ["low", "low", "medium", "high"];
 
 // ---- durations ----
 
-/** One duration entry as Dembrandt lists it ({value: "0.16s", ms: 160, count: 88}); a CSS-derived list uses the same shape. */
+/** One duration entry as the page reading lists it ({value: "0.16s", ms: 160, count: 88}); a CSS-derived list uses the same shape. */
 export interface DurationEntry { value?: string; ms?: number; count?: number }
 
 export interface DurationStats {
@@ -120,7 +120,7 @@ const angle = (tok: string | undefined) => { const m = /^([+-]?(?:\d+\.?\d*|\.\d
 /**
  * A transform value's shape: horizontal and vertical translation, uniform scale, and whether it rotates, skews or
  * holds something unreadable (var(), calc()). matrix() and matrix3d() are read for their translation and scale, so
- * Dembrandt's "matrix(1, 0, 0, 1, 0, 0)" is the identity it is. The individual properties translate, scale and
+ * the page reading's "matrix(1, 0, 0, 1, 0, 0)" is the identity it is. The individual properties translate, scale and
  * rotate are read through the function of the same name.
  */
 export function transformShape(value: string | undefined, property = "transform"): TransformShape {
@@ -505,8 +505,9 @@ const cut = (s: string, n = 60) => (s.length > n ? `${s.slice(0, n - 1)}…` : s
 
 export function motionSignature(inputs: MotionInputs): MotionSignature {
   const caveats: string[] = [];
-  const motion: DembrandtMotion | undefined = inputs.raw?.motion;
-  if (!inputs.raw) caveats.push("no Dembrandt output: durations, easing and hover from the CSS alone");
+  const motion: ReadingMotion | undefined = inputs.raw?.motion;
+  if (!inputs.raw) caveats.push("no page reading: durations, easing and hover from the CSS alone");
+  const measured = isOwnReading(inputs.raw) ? "page" as const : "dembrandt" as const;
   const list = <T>(x: T[] | undefined): T[] => (Array.isArray(x) ? x : []);
   // The logo's own markup never counts as motion.
   const html = inputs.logoSource && inputs.logoSource.length > 20 ? inputs.html.split(inputs.logoSource).join("") : inputs.html;
@@ -524,10 +525,10 @@ export function motionSignature(inputs: MotionInputs): MotionSignature {
   if (!probe) caveats.push("rendered without the probe: carousel, sticky header, scroll reveal and parallax are not measured unless the cache shows them");
   else if (probe.reducedMotion) caveats.push("captured with reduced motion: an absence the probe saw is medium confidence at most");
 
-  // Durations: Dembrandt first; when it lists none, the transitions of the page's own rules, var() resolved.
+  // Durations: the page reading first; when it lists none, the transitions of the page's own rules, var() resolved.
   let durationSource: MotionSignature["durations"]["source"] = "none";
   let stats = durationStats(list(motion?.durations));
-  if (stats.total) durationSource = "dembrandt";
+  if (stats.total) durationSource = measured;
   else {
     const entries: DurationEntry[] = [];
     for (const { decls } of live) {
@@ -537,10 +538,10 @@ export function motionSignature(inputs: MotionInputs): MotionSignature {
       if (td !== undefined) for (const tok of splitTopLevel(resolve(td))) { const ms = parseDurationMs(tok); if (ms !== undefined && ms > 0) entries.push({ ms }); }
     }
     stats = durationStats(entries);
-    if (stats.total) { durationSource = "css"; caveats.push("durations from the CSS: Dembrandt listed none"); }
+    if (stats.total) { durationSource = "css"; caveats.push("durations from the CSS: the page reading has none"); }
   }
 
-  // Animations the page's rules run, and the ones Dembrandt saw running (its list is capped).
+  // Animations the page's rules run, and the ones the page reading saw running (its list is capped).
   const uses: AnimationUse[] = [];
   const allUses: AnimationUse[] = [];
   for (const r of page.rules) {
@@ -558,7 +559,7 @@ export function motionSignature(inputs: MotionInputs): MotionSignature {
     running.set(k.css, { ...(parseEasing(a.easing) ? { easing: parseEasing(a.easing) } : {}), ...(k.label ? { label: k.label } : {}) });
   }
 
-  // Easing: Dembrandt's transition and animation easings; when it lists none, the page's own rules.
+  // Easing: the page reading's transition and animation easings; when it lists none, the page's own rules.
   const easingUses: EasingUse[] = [];
   let truncated = 0;
   let comp: Map<string, ParsedEasing[]> | undefined;
@@ -583,7 +584,7 @@ export function motionSignature(inputs: MotionInputs): MotionSignature {
       if (tf !== undefined) for (const tok of splitTopLevel(resolve(tf))) addEasing(tok, 1);
     }
     for (const u of uses) if (u.easing) addEasing(u.easing.css, 1);
-    if (easingUses.length) caveats.push("easing from the CSS: Dembrandt listed none");
+    if (easingUses.length) caveats.push("easing from the CSS: the page reading has none");
   }
   if (truncated) caveats.push(`${truncated} easing value(s) cut at a comma with no single completion in the CSS`);
   const familyCount = new Map<EasingFamily, number>();
@@ -606,7 +607,7 @@ export function motionSignature(inputs: MotionInputs): MotionSignature {
     curve = best ? [...best.b] as Bezier : null;
   }
 
-  // Hover: Dembrandt's measured deltas (identity transforms dropped) plus :hover rules on selectors the page holds.
+  // Hover: the page reading's measured deltas (identity transforms dropped) plus :hover rules on selectors the page holds.
   const counts = Object.fromEntries(HOVER_STYLES.map((s) => [s, 0])) as Record<HoverStyle, number>;
   const deltas = Array.isArray(motion?.interactiveDeltas) ? motion!.interactiveDeltas : undefined;
   let demTransform = 0, demLift = 0, demShadow = 0;
@@ -755,7 +756,7 @@ export function motionSignature(inputs: MotionInputs): MotionSignature {
   const patterns = {} as Record<MotionPattern, PatternVerdict>;
   const cacheAbsent = (detail: string): Ev[] => {
     const out: Ev[] = [];
-    if (deltas) out.push({ source: "dembrandt", detail: `${detail}: none in ${deltas.length} measured hover deltas`, conf: "medium" });
+    if (deltas) out.push({ source: measured, detail: `${detail}: none in ${deltas.length} measured hover deltas`, conf: "medium" });
     if (cssReadable) out.push({ source: "css", detail: `${detail}: none in ${cssHover.rules} :hover rules on the page`, conf: "medium" });
     return out;
   };
@@ -764,14 +765,14 @@ export function motionSignature(inputs: MotionInputs): MotionSignature {
     let cap: SignatureConfidence = "high";
     switch (name) {
       case "hover_transform": {
-        if (demTransform) yes.push({ source: "dembrandt", detail: `${demTransform} hover delta(s) with a non-identity transform`, conf: "high" });
+        if (demTransform) yes.push({ source: measured, detail: `${demTransform} hover delta(s) with a non-identity transform`, conf: "high" });
         if (cssHover.transform) yes.push({ source: "css", detail: `${cssHover.transform} :hover transform(s) on page selectors, e.g. ${cut(cssHover.example)}`, conf: "medium" });
         if (!yes.length) no.push(...cacheAbsent("hover transform"));
         cap = "medium";
         break;
       }
       case "hover_lift": {
-        if (demLift) yes.push({ source: "dembrandt", detail: `${demLift} hover delta(s) move up or grow their shadow`, conf: "high" });
+        if (demLift) yes.push({ source: measured, detail: `${demLift} hover delta(s) move up or grow their shadow`, conf: "high" });
         if (cssHover.lift) yes.push({ source: "css", detail: `${cssHover.lift} :hover rule(s) move up or deepen the shadow, e.g. ${cut(cssHover.liftExample)}`, conf: "medium" });
         if (!yes.length) no.push(...cacheAbsent("hover lift"));
         cap = "medium";

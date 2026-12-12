@@ -72,7 +72,7 @@ export interface Cost {
  * A step of the extractor that did not run or failed for an ok month (#8), so the brand is not what the full
  * extractor makes. Only the style pass today: no key, an API error, no hero.png, `--no-llm`, or not called after
  * an auth or quota error. tries counts calls that failed for a reason of this month's own (not auth, quota or a
- * transient outage); extract restyles a degraded month from the cached Dembrandt output until it reaches
+ * transient outage); extract restyles a degraded month from the cached reading until it reaches
  * STYLE_MAX_TRIES.
  */
 export interface Degradation { step: "style"; reason: string; tries: number }

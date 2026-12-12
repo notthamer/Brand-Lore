@@ -10,12 +10,10 @@ afterEach(() => { if (was === undefined) delete process.env.PLAYWRIGHT_BROWSERS_
 const add = (build: string) => { mkdirSync(join(dir, `chromium_headless_shell-${build}`)); writeFileSync(join(dir, `chromium_headless_shell-${build}`, "INSTALLATION_COMPLETE"), ""); };
 
 describe("the browser that opens old pages", () => {
-  it("looks for the one each tool drives, and finds none on a new computer", () => {
-    const b = browsers(); expect(b.length).toBeGreaterThan(0); expect(b.every((x) => !x.ready && /^\d+$/.test(x.build))).toBe(true);
+  it("knows the one build it needs, and finds none on a new computer", () => {
+    const b = browsers(); expect(b.length).toBe(1); expect(b[0]!.ready).toBe(false); expect(b[0]!.build).toMatch(/^\d+$/);
   });
-  it("having one tool's browser is not enough when the other wants another", () => {
-    const b = browsers(); add(b[0]!.build); expect(browsers().map((x) => x.ready)).toEqual(b.map((x) => x.build === b[0]!.build));
-  });
+  it("another build on the computer is not enough", () => { add("1"); expect(browsers()[0]!.ready).toBe(false); });
   it("downloads nothing and says nothing when they are all there", async () => {
     for (const build of new Set(browsers().map((x) => x.build))) add(build);
     const said: string[] = []; expect(await ensureBrowser((t: string) => said.push(t))).toBe(true); expect(said).toEqual([]);

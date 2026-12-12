@@ -1,6 +1,6 @@
 /**
  * Typography analysis: every face a page uses, what kind of face it is, where it comes from, how it is
- * scaled and set. Pure: Dembrandt's type styles in, stored CSS in, a Typography record out. Type is the
+ * scaled and set. Pure: the page reading's type styles in, stored CSS in, a Typography record out. Type is the
  * strongest rebrand signal we have, so it gets its own module instead of two FontSpecs.
  */
 import { createHash } from "node:crypto";
@@ -39,9 +39,20 @@ export interface Typography {
   unknown: string[];
 }
 
+/** Copy set larger than this is a lead paragraph, not the body, while the page also has real copy below it. */
+export const LEAD_PX = 24;
+/** The style that sets most of the words; by elements for readings that did not count words. */
+export function mostRead<T extends { count?: number; chars?: number; size?: string }>(styles: T[]): T | undefined {
+  const n = (s: T) => s.chars ?? s.count ?? 0, ranked = [...styles].sort((a, b) => n(b) - n(a)), first = ranked[0];
+  if (first?.chars === undefined || (parseFloat(first.size ?? "") || 0) <= LEAD_PX) return first;
+  return ranked.find((s) => (parseFloat(s.size ?? "") || 0) <= LEAD_PX && n(s) >= 0.1 * n(first)) ?? first;
+}
+
 export interface TypeStyle {
   context?: string;
   count?: number;
+  /** Characters set in this style, when the reader counted them. */
+  chars?: number;
   family?: string;
   fallbacks?: string;
   weight?: number | string;
@@ -174,7 +185,7 @@ export function analyseTypography(styles: TypeStyle[], cssTexts: string[] = [], 
   const headings = styles.filter((s) => HEADING.has(s.context ?? ""));
   const bodies = styles.filter((s) => BODY.has(s.context ?? ""));
   const hero = [...headings].sort((a, b) => px(b.size) - px(a.size))[0] ?? [...styles].sort((a, b) => px(b.size) - px(a.size))[0];
-  const body = [...bodies].sort((a, b) => (b.count ?? 0) - (a.count ?? 0))[0] ?? styles.find((s) => px(s.size) >= 14 && px(s.size) <= 20);
+  const body = mostRead(bodies) ?? styles.find((s) => px(s.size) >= 14 && px(s.size) <= 20);
   const heroPx = px(hero?.size);
   const bodyPx = px(body?.size) || 16;
   const sizes = [...new Set(styles.map((s) => px(s.size)).filter((n) => n > 0))].sort((a, b) => a - b);

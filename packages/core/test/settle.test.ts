@@ -53,26 +53,26 @@ describe("unsettledReason", () => {
   it("no facts, no verdict", () => { expect(unsettledReason(undefined)).toBeUndefined(); });
 });
 
-import { dembrandtLogoBytesOrFetch } from "../src/providers/brandlore/dembrandt.js";
+import { logoBytesOrFetch } from "../src/providers/brandlore/reading.js";
 
-describe("dembrandtLogoBytesOrFetch", () => {
+describe("logoBytesOrFetch", () => {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
   const url = "https://web.archive.org/web/20260722202307im_/https://cdn.example.com/acme_Logo.svg";
   const res = (body: string, type: string, status = 200) => new Response(body, { status, headers: { "content-type": type } });
   it("fetches a logo Dembrandt found but could not read", async () => {
-    const got = await dembrandtLogoBytesOrFetch({ logo: { url } } as never, "", async () => res(svg, "image/svg+xml"));
+    const got = await logoBytesOrFetch({ logo: { url } } as never, "", async () => res(svg, "image/svg+xml"));
     expect(got?.format).toBe("svg"); expect(got?.tier).toBe("bytes"); expect(got?.bytes.toString()).toContain("<svg");
   });
   it("retries once, then goes without", async () => {
     let n = 0;
-    expect(await dembrandtLogoBytesOrFetch({ logo: { url } } as never, "", async () => { n++; throw new Error("timeout"); })).toBeUndefined();
+    expect(await logoBytesOrFetch({ logo: { url } } as never, "", async () => { n++; throw new Error("timeout"); })).toBeUndefined();
     expect(n).toBe(2);
   });
   it("never fetches a live-site URL, and refuses an HTML error page dressed as the logo", async () => {
     let n = 0; const f = async () => { n++; return res("<html>error</html>", "text/html"); };
-    expect(await dembrandtLogoBytesOrFetch({ logo: { url: "https://cdn.example.com/logo.svg" } } as never, "", f)).toBeUndefined();
+    expect(await logoBytesOrFetch({ logo: { url: "https://cdn.example.com/logo.svg" } } as never, "", f)).toBeUndefined();
     expect(n).toBe(0);
-    expect(await dembrandtLogoBytesOrFetch({ logo: { url } } as never, "", f)).toBeUndefined();
-    expect(await dembrandtLogoBytesOrFetch({ logo: { url } } as never, "", async () => res("not svg", "image/svg+xml"))).toBeUndefined();
+    expect(await logoBytesOrFetch({ logo: { url } } as never, "", f)).toBeUndefined();
+    expect(await logoBytesOrFetch({ logo: { url } } as never, "", async () => res("not svg", "image/svg+xml"))).toBeUndefined();
   });
 });

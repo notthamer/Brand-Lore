@@ -1,113 +1,46 @@
-import { spawn } from "node:child_process";
-import { createServer, type Server } from "node:http";
-import { readFile, stat } from "node:fs/promises";
-import { extname, join, normalize } from "node:path";
+/**
+ * What a page reading holds and the rules that turn it into a brand: which colour is the brand's, the surface and the
+ * ink, the main button, the faces, the corners, the logo. The readings come from measure.ts; books made before
+ * December 2026 keep readings taken with Dembrandt (MIT), in the same shape, and still rebuild from them.
+ */
 import { chroma, contrastRatio, deltaE, isNeutral, lightness, normaliseHex, radiusBucket, shadowDepth, type BrandSystem, type PaletteEntry } from "../../extract/schema.js";
+import { mostRead } from "../../extract/typography.js";
 import { pickCta, type CtaCandidate } from "../../extract/cta.js";
 import { pacedFetch } from "../../util/pace.js";
 
-export const DEMBRANDT_TIMEOUT_MS = 180_000;
+// ---- the reading ----
 
-/** Tiny static server for the bundle directory, bound to localhost. */
-export async function startStaticServer(root: string): Promise<{ port: number; url: string; close: () => Promise<void> }> {
-  const types: Record<string, string> = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".js": "text/javascript" };
-  const server: Server = createServer(async (req, res) => {
-    try {
-      const path = normalize(decodeURIComponent((req.url ?? "/").split("?")[0])).replace(/^(\.\.[/\\])+/, "");
-      const file = join(root, path);
-      if (!file.startsWith(root)) { res.writeHead(403); res.end(); return; }
-      await stat(file);
-      res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream" });
-      res.end(await readFile(file));
-    } catch {
-      res.writeHead(404);
-      res.end();
-    }
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const address = server.address();
-  const port = typeof address === "object" && address ? address.port : 0;
-  return { port, url: `http://127.0.0.1:${port}`, close: () => new Promise((r) => server.close(() => r())) };
-}
-
-/** Dembrandt's documented exit code for a failed cloud sync (`--key` or DEMBRANDT_KEY): the extraction itself is fine and the JSON is whole. */
-export const DEMBRANDT_SYNC_FAILED_EXIT = 3;
-
-/**
- * Dembrandt's stdout and exit code as a result, or the reason it is not one (#4). With `--json-only` a failed
- * extraction or a timeout prints `{url, error:{code, message}}` and exits non-zero (2, 4, 67), which used to be
- * accepted and normalised into black-and-white tokens. Rejected: any non-zero exit except 3, an `error` field on
- * output that is not a whole result (a future result that carries its own `error` beside meta.schemaVersion,
- * colors and typography is kept), no JSON, and JSON without colors or typography.
- */
-export function parseDembrandtOutput(code: number | null, stdout: string, stderr: string): DembrandtResult {
-  const tail = stderr.split("\n").filter(Boolean).slice(-3).join(" | ").slice(0, 300);
-  const start = stdout.indexOf("{");
-  let parsed: unknown;
-  if (start >= 0) { try { parsed = JSON.parse(stdout.slice(start)); } catch { parsed = undefined; } }
-  const obj = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown> & DembrandtResult) : undefined;
-  const whole = Boolean(obj?.meta?.schemaVersion && obj.colors && obj.typography);
-  if (obj?.error && !whole) {
-    const e = obj.error as { code?: string; message?: string } | string;
-    const what = typeof e === "object" ? `${e.code ?? "error"}: ${(e.message ?? "").split("\n")[0]}` : String(e);
-    throw new Error(`dembrandt ${what.slice(0, 300)} (exit ${code})`);
-  }
-  if (code !== 0 && code !== DEMBRANDT_SYNC_FAILED_EXIT) throw new Error(`dembrandt exited ${code}${tail ? `: ${tail}` : ""}`);
-  if (!obj) throw new Error(`dembrandt returned no JSON (exit ${code})${tail ? `; stderr: ${tail}` : ""}`);
-  if (!obj.colors || !obj.typography) throw new Error(`dembrandt output has no ${obj.colors ? "typography" : "colors"} (exit ${code}; keys ${Object.keys(obj).slice(0, 8).join(", ")})`);
-  return obj;
-}
-
-/** Run the pinned dembrandt CLI against a URL and return its raw JSON; rejects when Dembrandt did not extract (#4). */
-export async function runDembrandt(url: string, opts: { cwd: string; timeoutMs?: number } ): Promise<DembrandtResult> {
-  return new Promise((resolve, reject) => {
-    const child = spawn("npx", ["dembrandt", url, "--json-only", "--no-headed-fallback"], { cwd: opts.cwd, stdio: ["ignore", "pipe", "pipe"] });
-    let out = "";
-    let err = "";
-    const timer = setTimeout(() => { child.kill("SIGKILL"); reject(new Error(`dembrandt timed out after ${(opts.timeoutMs ?? DEMBRANDT_TIMEOUT_MS) / 1000}s`)); }, opts.timeoutMs ?? DEMBRANDT_TIMEOUT_MS);
-    child.stdout.on("data", (d) => (out += d));
-    child.stderr.on("data", (d) => (err += d));
-    child.on("error", (e) => { clearTimeout(timer); reject(e); });
-    child.on("close", (code) => {
-      clearTimeout(timer);
-      try { resolve(parseDembrandtOutput(code, out, err)); } catch (e) { reject(e); }
-    });
-  });
-}
-
-// ---- Dembrandt JSON (only what we read; schemaVersion 1.19.0, dembrandt 0.39.2) ----
-
-export interface DembrandtResult {
-  meta?: { dembrandtVersion?: string; schemaVersion?: string };
+export interface PageReading {
+  meta?: { schemaVersion?: string };
   siteName?: string;
-  logo?: { source?: string; inline?: boolean; markup?: string; dataUri?: string; url?: string; type?: string };
+  logo?: { source?: string; inline?: boolean; markup?: string; dataUri?: string; url?: string; type?: string; /** Our reader: the one strong colour the logo is drawn in. */ colour?: string };
   favicons?: { url?: string; dataUri?: string }[];
   colors?: {
     semantic?: { background?: string; text?: string; primary?: string; accent?: string };
     semanticEvidence?: Record<string, { decision?: string; rule?: string; reason?: string }>;
-    palette?: { color?: string; normalized?: string; count?: number; confidence?: string; role?: string; tokens?: string[] }[];
+    palette?: { color?: string; normalized?: string; count?: number; confidence?: string; role?: string; tokens?: string[]; /** Our reader: not on the first screen and rare below it, so never elected as the brand colour. */ elsewhere?: boolean }[];
   };
-  typography?: { styles?: { context?: string; count?: number; family?: string; fallbacks?: string; weight?: number | string; size?: string; lineHeight?: string | null; spacing?: string | null; transform?: string | null }[] };
+  typography?: { styles?: { context?: string; count?: number; /** Our reader: the characters set in this style. */ chars?: number; family?: string; fallbacks?: string; weight?: number | string; size?: string; lineHeight?: string | null; spacing?: string | null; transform?: string | null }[] };
   spacing?: { scaleType?: string; commonValues?: { numericValue?: number; count?: number }[] };
   borders?: { combinations?: { width?: string; style?: string; color?: string; count?: number; confidence?: string }[] };
-  motion?: DembrandtMotion;
+  motion?: ReadingMotion;
   borderRadius?: { values?: { value?: string; count?: number; confidence?: string; numericValue?: number; elements?: string[] }[] };
   shadows?: { shadow?: string; count?: number }[];
   gradients?: unknown[];
   components?: { buttons?: { text?: string; confidence?: string; count?: number; states?: { default?: { backgroundColor?: string; color?: string; borderRadius?: string; boxShadow?: string } } }[] };
-  /** Icon libraries Dembrandt recognised: `{name: "SVG Icons", type: "svg"}`, `{name: "Font Awesome", type: "icon-font", version: "3"}`. */
-  iconSystem?: DembrandtIconSystem[];
+  /** Icon libraries the page reading recognised: `{name: "SVG Icons", type: "svg"}`, `{name: "Font Awesome", type: "icon-font", version: "3"}`. */
+  iconSystem?: ReadingIcons[];
 }
 
 /**
- * Dembrandt's motion block as cached (dembrandt 0.39.2). Every field is optional and read defensively: durations
+ * The page's motion. Every field is optional and read defensively: durations
  * carry `value` ("0.16s") and `ms` (160) per distinct value; animation easings can be cut at their first comma
  * (`cubic-bezier(0.33`); `animations` is capped and lists build-hashed names; contexts are keyed by where the
  * transitions sit (button, link, nav, hero, card, media, input, overlay, modal).
  */
-export interface DembrandtMotion {
+export interface ReadingMotion {
   durations?: { value?: string; ms?: number; count?: number }[];
-  /** type is Dembrandt's own family: ease, linear, ease-in, ease-out, ease-in-out, spring, custom. */
+  /** type is the family: ease, linear, ease-in, ease-out, ease-in-out, spring, custom. */
   easings?: { value?: string; type?: string; count?: number }[];
   animations?: { name?: string; duration?: string; easing?: string; count?: number; contexts?: string[] }[];
   contexts?: Record<string, { count?: number; durations?: string[]; easing?: string; easingType?: string; props?: string[] }>;
@@ -115,7 +48,7 @@ export interface DembrandtMotion {
   interactiveDeltas?: { tag?: string; text?: string; pattern?: string; delta?: Record<string, { from?: string; to?: string }> }[];
 }
 
-export interface DembrandtIconSystem { name?: string; type?: string; version?: string }
+export interface ReadingIcons { name?: string; type?: string; version?: string }
 
 const HEADING_CONTEXTS = new Set(["display", "heading-1", "heading-2", "heading-3"]);
 const BODY_CONTEXTS = new Set(["body", "text", "paragraph"]);
@@ -149,7 +82,7 @@ const isCoreBrand = (t: string) => CORE_BRAND_NAME.test(t) && !BRAND_USE.test(t)
 
 /**
  * Roles the page's own tokens declare. Only the brand and CTA colours are taken from tokens: they are chromatic
- * and distinctive, so the nearest-bucket attribution Dembrandt uses is safe. Surface and text are not: Dembrandt
+ * and distinctive, so the nearest-bucket attribution the page reading uses is safe. Surface and text are not: the page reading
  * attributes `--geist-background` (#fff) to the #ebebeb bucket too, and a shade off is a false surface change.
  * Neutral and barely used colours never qualify, so shadcn's navy `--primary` cannot become the brand.
  */
@@ -212,12 +145,12 @@ export function themeColorFromHtml(html: string): string | undefined {
   return normaliseHex(content) ?? undefined;
 }
 
-type PoolEntry = CtaCandidate & { radius?: string; shadow?: string; origin: "dembrandt" | "capture" };
+type PoolEntry = CtaCandidate & { radius?: string; shadow?: string; origin: "page" | "capture" };
 
-function dembrandtCandidates(raw: DembrandtResult): PoolEntry[] {
+function readingCandidates(raw: PageReading): PoolEntry[] {
   return (raw.components?.buttons ?? []).map((b) => ({
     text: b.text ?? "", bg: b.states?.default?.backgroundColor ?? "", radius: b.states?.default?.borderRadius, shadow: b.states?.default?.boxShadow,
-    count: b.count ?? 1, confidence: b.confidence, origin: "dembrandt" as const,
+    count: b.count ?? 1, confidence: b.confidence, origin: "page" as const,
   }));
 }
 
@@ -226,13 +159,16 @@ function captureCandidates(hints: NormaliseHints): PoolEntry[] {
   return list.map((c) => ({ text: c.text, href: c.href, className: c.className, type: c.type, area: c.area, top: c.top, height: c.height, bg: c.backgroundColor, fontWeight: c.fontWeight, radius: c.borderRadius, shadow: c.boxShadow, origin: "capture" as const }));
 }
 
-/** The most used palette colour that reads against the surface: the ink when Dembrandt names none. */
+/** The most used palette colour that reads against the surface: the ink when the page reading names none. */
 function readableInk(palette: PaletteEntry[], surface: string): string | undefined {
   const others = palette.filter((p) => p.hex !== surface).sort((a, b) => (b.share ?? 0) - (a.share ?? 0));
   return others.find((p) => contrastRatio(p.hex, surface) >= 4.5)?.hex ?? [...others].sort((a, b) => contrastRatio(b.hex, surface) - contrastRatio(a.hex, surface))[0]?.hex;
 }
 
-export function normaliseDembrandt(raw: DembrandtResult, hints: NormaliseHints = {}): BrandSystem {
+/** Taken with our own reader (measure.ts), not the earlier tool. */
+export const isOwnReading = (raw: PageReading | undefined): boolean => raw?.meta?.schemaVersion?.startsWith("brandlore-measure/") ?? false;
+
+export function normaliseReading(raw: PageReading, hints: NormaliseHints = {}): BrandSystem {
   const sem = raw.colors?.semantic ?? {};
   const palette: PaletteEntry[] = [];
   const tokensByHex = new Map<string, string[]>();
@@ -243,8 +179,9 @@ export function normaliseDembrandt(raw: DembrandtResult, hints: NormaliseHints =
     if (!palette.some((q) => q.hex === hex)) palette.push({ hex, name: p.role || undefined, share: +((p.count ?? 0) / total).toFixed(4) });
     if (p.tokens?.length) tokensByHex.set(hex, [...(tokensByHex.get(hex) ?? []), ...p.tokens]);
   }
+  const elsewhere = new Set((raw.colors?.palette ?? []).filter((p) => p.elsewhere).map((p) => normaliseHex(p.normalized ?? p.color)));
   const declared = rolesFromTokens(palette.map((p) => ({ hex: p.hex, share: p.share ?? 0, tokens: tokensByHex.get(p.hex) ?? [] })));
-  // Surface and ink when Dembrandt names none: the most used colour is the surface on a light page and a dark one
+  // Surface and ink when the page reading names none: the most used colour is the surface on a light page and a dark one
   // alike (the lightest colour is the button on a dark page); the ink is the most used colour that reads on it.
   const byShare = [...palette].sort((a, b) => (b.share ?? 0) - (a.share ?? 0));
   const surface = normaliseHex(sem.background) ?? byShare[0]?.hex ?? "#FFFFFF";
@@ -252,10 +189,10 @@ export function normaliseDembrandt(raw: DembrandtResult, hints: NormaliseHints =
   // primary candidates: chromatic, not a role, inside the lightness band unless saturated enough to be read at
   // any lightness (chroma ≥ 0.12: #FFFC00 in, a yellow-100 tint out).
   const inBand = (hex: string) => (lightness(hex) < 0.92 && lightness(hex) > 0.08) || chroma(hex) >= BAND_WAIVER_CHROMA;
-  const chromatic = palette.filter((p) => !isNeutral(p.hex) && p.hex !== surface && p.hex !== text && p.hex !== "#0000EE" && inBand(p.hex));
-  // CTA: Dembrandt's buttons and the buttons measured at capture, one scorer, one pool; only a background that
+  const chromatic = palette.filter((p) => !isNeutral(p.hex) && p.hex !== surface && p.hex !== text && p.hex !== "#0000EE" && !elsewhere.has(p.hex) && inBand(p.hex));
+  // CTA: the page reading's buttons and the buttons measured at capture, one scorer, one pool; only a background that
   // is the surface is out, so a white button on a dark page and a button in the ink colour both qualify.
-  const ctaBtn = pickCta([...dembrandtCandidates(raw), ...captureCandidates(hints)], { surface, viewportHeight: hints.viewportHeight });
+  const ctaBtn = pickCta([...readingCandidates(raw), ...captureCandidates(hints)], { surface, viewportHeight: hints.viewportHeight });
   const cta = declared.cta?.hex ?? ctaBtn?.bg ?? (raw.colors?.semanticEvidence?.primary?.rule === "cta" ? normaliseHex(sem.primary) ?? undefined : undefined);
   const wellUsed = chromatic.filter((p) => (p.share ?? 0) >= 0.03);
   // Brand colour, in order: the site's own brand token; the most saturated colour with ≥ 3% usage; a chromatic
@@ -266,14 +203,20 @@ export function normaliseDembrandt(raw: DembrandtResult, hints: NormaliseHints =
   const weakPool = chromatic.filter((p) => (p.share ?? 0) >= TOKEN_MIN_SHARE && chroma(p.hex) >= WEAK_MIN_CHROMA).sort((a, b) => chroma(b.hex) - chroma(a.hex));
   const theme = hints.themeColor ? normaliseHex(hints.themeColor) : null;
   const themePick = theme && !isNeutral(theme) ? weakPool.find((p) => deltaE(p.hex, theme) <= THEME_MATCH_DELTA) : undefined;
+  const logoColour = normaliseHex(raw.logo?.colour);
+  const ownReader = isOwnReading(raw);
   let primary: string;
   let confidence: PrimaryConfidence;
   let definition: string;
   if (declared.brand) { primary = declared.brand.hex; confidence = "token"; definition = `brand token ${declared.brand.token}`; }
+  // Our reader sees every button as drawn, so a chromatic main button settles the brand colour before counting does.
+  else if (ownReader && ctaChromatic && chroma(ctaChromatic) >= WEAK_MIN_CHROMA) { primary = ctaChromatic; confidence = "cta"; definition = "chromatic main button"; }
+  else if (ownReader && logoColour && chroma(logoColour) >= WEAK_MIN_CHROMA) { primary = logoColour; confidence = "share"; definition = "the one colour of the logo"; }
   else if (wellUsed.length) { primary = [...wellUsed].sort((a, b) => chroma(b.hex) - chroma(a.hex))[0].hex; confidence = "share"; definition = "most saturated colour with ≥3% usage; cta kept separately"; }
   else if (ctaChromatic) { primary = ctaChromatic; confidence = "cta"; definition = "chromatic CTA colour (no colour above 3% usage)"; }
   else if (themePick) { primary = themePick.hex; confidence = "weak"; definition = `declared theme-color ${theme} in use at ${((themePick.share ?? 0) * 100).toFixed(1)}%`; }
-  else if (weakPool.length) { primary = weakPool[0].hex; confidence = "weak"; definition = `most saturated chromatic colour above the ${TOKEN_MIN_SHARE * 100}% floor (${((weakPool[0].share ?? 0) * 100).toFixed(1)}%)`; }
+  // A black or white main button says the brand is monochrome; a rare colour elsewhere is an illustration's.
+  else if (weakPool.length && !(ownReader && cta && isNeutral(cta))) { primary = weakPool[0].hex; confidence = "weak"; definition = `most saturated chromatic colour above the ${TOKEN_MIN_SHARE * 100}% floor (${((weakPool[0].share ?? 0) * 100).toFixed(1)}%)`; }
   else { primary = text; confidence = "monochrome"; definition = "monochrome brand: primary is the ink (text) colour"; }
   // accent = the most saturated chromatic colour that is actually used (≥ 2% share), never a stray like default link blue.
   const used = chromatic.filter((p) => p.hex !== primary && (p.share ?? 0) >= 0.02);
@@ -287,7 +230,7 @@ export function normaliseDembrandt(raw: DembrandtResult, hints: NormaliseHints =
   const headings = styles.filter((s) => HEADING_CONTEXTS.has(s.context ?? ""));
   const h = [...headings].sort((a, c) => px(c) - px(a) || (c.count ?? 0) - (a.count ?? 0))[0] ?? styles[0];
   const bodies = styles.filter((s) => BODY_CONTEXTS.has(s.context ?? ""));
-  const b = [...bodies].filter((s) => !isMono(s)).sort((a, c) => (c.count ?? 0) - (a.count ?? 0))[0] ?? bodies[0] ?? h;
+  const b = mostRead(bodies.filter((s) => !isMono(s))) ?? bodies[0] ?? h;
   const font = (s?: { family?: string; fallbacks?: string; weight?: number | string }) => ({
     family: s?.family ?? "unknown",
     cssFamily: s ? [s.family, s.fallbacks].filter(Boolean).join(", ") : undefined,
@@ -319,15 +262,15 @@ export function normaliseDembrandt(raw: DembrandtResult, hints: NormaliseHints =
       primary_definition: definition,
       primary_confidence: confidence,
       ...(declared.cta ? { cta_token: declared.cta.token } : {}),
-      ...(ctaBtn ? { cta_source: `${measured ? "measured at capture" : "dembrandt button"} "${ctaBtn.text.slice(0, 30)}": ${ctaBtn.signals.join(",")}` } : {}),
+      ...(ctaBtn ? { cta_source: `${measured ? "measured at capture" : "page button"} "${ctaBtn.text.slice(0, 30)}": ${ctaBtn.signals.join(",")}` } : {}),
       ...(ctaRadius && ctaRadius.bucket !== "unknown" ? { radius_source: `CTA button "${ctaBtn?.text.slice(0, 30)}"${measured ? " (measured at capture)" : ""}` } : buttonMode ? { radius_source: "area-weighted mode of the viewport's buttons (measured at capture)" } : {}),
     },
   };
 }
 
-/** The main call-to-action among Dembrandt's buttons, scored with the shared scorer: text, colour, corners, shadow. */
-export function ctaButton(raw: DembrandtResult, exclude: { surface: string; text: string }): { text: string; bg: string; radius?: string; shadow?: string } | undefined {
-  const top = pickCta(dembrandtCandidates(raw), { surface: exclude.surface });
+/** The main call-to-action among the page reading's buttons, scored with the shared scorer: text, colour, corners, shadow. */
+export function ctaButton(raw: PageReading, exclude: { surface: string; text: string }): { text: string; bg: string; radius?: string; shadow?: string } | undefined {
+  const top = pickCta(readingCandidates(raw), { surface: exclude.surface });
   return top ? { text: top.text, bg: top.bg, radius: top.radius, shadow: top.shadow } : undefined;
 }
 
@@ -403,8 +346,8 @@ export function resolveSvgUse(markup: string, html: string): string {
   return markup.replace(/(<svg\b[^>]*>)/i, `$1<defs>${defs.join("")}</defs>`);
 }
 
-/** The logo Dembrandt found, as bytes to save, with its tier and normalised source. Never a favicon. */
-export function dembrandtLogoBytes(raw: DembrandtResult, html = ""): { bytes: Buffer; format: string; tier: "markup" | "bytes"; source?: string } | undefined {
+/** The logo the page reading found, as bytes to save, with its tier and normalised source. Never a favicon. */
+export function logoBytes(raw: PageReading, html = ""): { bytes: Buffer; format: string; tier: "markup" | "bytes"; source?: string } | undefined {
   // an <img> whose src is itself a data: URI carries its bytes in the URL: that is the file, not a source to identify by
   const inlineSrc = raw.logo?.url?.startsWith("data:") ? raw.logo.url : undefined;
   const source = normaliseLogoSource(raw.logo?.url && !raw.logo.inline && !inlineSrc ? raw.logo.url : undefined);
@@ -413,21 +356,35 @@ export function dembrandtLogoBytes(raw: DembrandtResult, html = ""): { bytes: Bu
   return fetched ? { ...fetched, tier: "bytes", source } : undefined;
 }
 
+/** An image's address inside the archive at the month's capture: the only address a logo is ever fetched from. */
+export function archivedAsset(url: string, archiveUrl: string): string {
+  const at = /\/web\/(\d{4,14})[a-z_]*\/(.+)$/.exec(archiveUrl);
+  if (!at || /^data:/i.test(url)) return url;
+  const stored = /^(?:https?:)?(?:\/\/[^/]+)?(\/web\/\d{4,14}[a-z_]*\/.+)$/.exec(url);
+  if (stored) return `https://web.archive.org${stored[1]!.replace(/^(\/web\/\d+)[a-z_]*\//, "$1im_/")}`; // im_: the file itself, not the archive's page around it
+  try { return `https://web.archive.org/web/${at[1]}im_/${url.startsWith(NOWHERE) ? new URL(url.slice(NOWHERE.length - 1), at[2]).href : new URL(url, at[2]).href}`; } catch { return url; }
+}
+/** Where measure.ts pretends the page lives; a relative image address comes back under it. */
+export const NOWHERE = "http://brandlore.invalid/";
+
 /** Image formats a logo fetched from the archive may come back as, by content type. */
 const LOGO_TYPES: Record<string, string> = { "image/svg+xml": "svg", "image/png": "png", "image/jpeg": "jpeg", "image/webp": "webp", "image/gif": "gif", "image/avif": "avif" };
 
 /**
- * dembrandtLogoBytes, and when Dembrandt found the logo's URL but could not read its bytes (the archive served it too slowly:
+ * logoBytes, and when the page reading found the logo's URL but could not read its bytes (the archive served it too slowly:
  * 2026-07, an <img> of an SVG), the logo fetched from the archive itself: paced, 60 s, one retry. Only an archive
  * URL is fetched, so a capture never reaches the live site.
  */
-export async function dembrandtLogoBytesOrFetch(raw: DembrandtResult, html = "", fetchImpl: (url: string) => Promise<Response> = (u) => pacedFetch(u, { timeoutMs: 60_000 })): Promise<ReturnType<typeof dembrandtLogoBytes>> {
-  const have = dembrandtLogoBytes(raw, html);
+export async function logoBytesOrFetch(raw: PageReading, html = "", fetchImpl: (url: string) => Promise<Response> = (u) => pacedFetch(u, { timeoutMs: 60_000 }), rest: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))): Promise<ReturnType<typeof logoBytes>> {
+  const have = logoBytes(raw, html);
   const url = raw.logo?.url;
-  if (have || !url || raw.logo?.inline || !/^https:\/\/web\.archive\.org\/web\/\d+/.test(url)) return have;
+  // a sheet of icons is not a logo
+  if (have || !url || raw.logo?.inline || /sprite/i.test(url) || !/^https:\/\/web\.archive\.org\/web\/\d+/.test(url)) return have;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const res = await fetchImpl(url);
+      // the archive asks for a pause: take it, as long as it says up to a minute, and ask once more
+      if ((res.status === 429 || res.status === 503) && attempt === 0) { await rest(Math.min(60, Number(res.headers.get("retry-after")) || 20) * 1000); continue; }
       const format = LOGO_TYPES[(res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase()];
       if (!res.ok || !format) continue;
       const bytes = Buffer.from(await res.arrayBuffer());
@@ -439,13 +396,13 @@ export async function dembrandtLogoBytesOrFetch(raw: DembrandtResult, html = "",
 }
 
 /** The tier and source the logo would get, without the bytes: lets a renormalise tag old records. */
-export function logoMeta(raw: DembrandtResult): { tier: "markup" | "bytes"; source?: string } | undefined {
-  const l = dembrandtLogoBytes(raw);
+export function logoMeta(raw: PageReading): { tier: "markup" | "bytes"; source?: string } | undefined {
+  const l = logoBytes(raw);
   return l ? { tier: l.tier, source: l.source } : undefined;
 }
 
-/** The first favicon Dembrandt fetched, kept apart from the logo so it never stands in for the mark. */
-export function dembrandtFaviconBytes(raw: DembrandtResult): { bytes: Buffer; format: string; source?: string } | undefined {
+/** The first favicon the page reading fetched, kept apart from the logo so it never stands in for the mark. */
+export function faviconBytes(raw: PageReading): { bytes: Buffer; format: string; source?: string } | undefined {
   const f = raw.favicons?.find((x) => x.dataUri);
   const bytes = dataUriBytes(f?.dataUri);
   return bytes ? { ...bytes, source: normaliseLogoSource(f?.url) } : undefined;

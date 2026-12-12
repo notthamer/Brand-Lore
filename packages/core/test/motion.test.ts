@@ -8,7 +8,7 @@ import { completeTruncated, keyframeKind, keyframeShape, motionSignature, parseA
 import { parseEasing } from "../src/extract/motionparse.js";
 import { parseStylesheet } from "../src/extract/pagecss.js";
 import type { MotionInputs, MotionProbe } from "../src/extract/signatures.js";
-import type { DembrandtResult } from "../src/providers/brandlore/dembrandt.js";
+import type { PageReading } from "../src/providers/brandlore/reading.js";
 
 vi.mock("../src/util/env.js", async (orig) => ({ ...(await orig<typeof import("../src/util/env.js")>()), loadEnv: vi.fn(() => ({})) }));
 const { extractBrand, renormalise, reusedBrand } = await import("../src/extract/run.js");
@@ -16,7 +16,7 @@ const { BrandLoreProvider } = await import("../src/providers/brandlore/index.js"
 const { assembleBrand } = await import("../src/providers/brandlore/assemble.js");
 
 const sig = (i: Partial<MotionInputs>) => motionSignature({ css: [], html: "", ...i });
-const dem = (motion: DembrandtResult["motion"]): DembrandtResult => ({ motion });
+const dem = (motion: PageReading["motion"]): PageReading => ({ motion });
 const page = (body: string) => `<html><body>${body}</body></html>`;
 
 function probe(p: Partial<MotionProbe> = {}): MotionProbe {
@@ -39,7 +39,7 @@ describe("durations: Dembrandt first, else the page's own transitions with var()
     const s = sig({ raw: dem({ durations: [], easings: [] }), css, html });
     expect(s.durations).toMatchObject({ source: "css", scale: [150, 250], medianMs: 150, total: 3, tempo: "fast" });
     expect(s.easing).toMatchObject({ family: "ease-out", curve: [0.215, 0.61, 0.355, 1], shares: { "ease-out": 1 } });
-    expect(s.caveats).toContain("durations from the CSS: Dembrandt listed none");
+    expect(s.caveats).toContain("durations from the CSS: the page reading has none");
   });
 
   it("keeps Dembrandt's durations when it has them, count-weighted, '0.08s' read as 80 ms", () => {
@@ -254,8 +254,8 @@ describe("the logo's own markup never counts", () => {
 
 // ---- reused months: motion and icons are their own, everything else is the root's ----
 
-const DEM: DembrandtResult = {
-  meta: { dembrandtVersion: "0.39.2", schemaVersion: "1.19.0" },
+const DEM: PageReading = {
+  meta: { schemaVersion: "1.19.0" },
   colors: { semantic: { background: "#FFFFFF", text: "#202020" }, palette: [{ normalized: "#ffffff", count: 50 }, { normalized: "#202020", count: 30 }, { normalized: "#3366cc", count: 10 }] },
   typography: { styles: [{ context: "heading-1", family: "Inter", size: "48px", weight: 600, count: 3 }, { context: "body", family: "Inter", size: "16px", weight: 400, count: 20 }] },
   motion: { durations: [], easings: [], animations: [], interactiveDeltas: [] },
@@ -290,7 +290,7 @@ async function twoMonths(): Promise<{ out: string; root: string }> {
 
 describe("a reused month rebuilds motion from its own snapshot; every other field is its root's", () => {
   it("reusedBrand replaces only motion and icons, keeping the key order", () => {
-    const built = assembleBrand({ dembrandt: DEM, snapshot: { html: page("<div class='card'>c</div>"), css: [".card{transition:opacity 200ms}"], hints: {} } });
+    const built = assembleBrand({ reading: DEM, snapshot: { html: page("<div class='card'>c</div>"), css: [".card{transition:opacity 200ms}"], hints: {} } });
     const rootBrand = { ...built, motion: { ...built.motion!, caveats: ["the root's own"] } };
     const out = reusedBrand(rootBrand, DEM, { html: page("<div class='card'>c</div><marquee>x</marquee>"), css: [".card{transition:opacity 600ms}"] });
     expect(Object.keys(out)).toEqual(Object.keys(rootBrand));
@@ -304,7 +304,7 @@ describe("a reused month rebuilds motion from its own snapshot; every other fiel
   it("extract and renormalise both write the month's own motion on a reused record", async () => {
     const { out, root } = await twoMonths();
     const client = { messages: { parse: async () => ({ parsed_output: structuredClone(ANSWER), stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 } }) } } as unknown as Anthropic;
-    const impl = new BrandLoreProvider({ bundleDir: join(root, "extract", "bundles"), cwd: root, client, dembrandt: async () => structuredClone(DEM) });
+    const impl = new BrandLoreProvider({ client, read: async () => structuredClone(DEM) });
     expect(await extractBrand({ url: "https://example.test", provider: "brandlore", out, providerImpl: impl, concurrency: 1 })).toMatchObject({ ran: 1, reused: 1 });
     const read = async (m: string) => JSON.parse(await readFile(join(root, "extract", "brandlore", `${m}.json`), "utf8"));
     const check = async () => {

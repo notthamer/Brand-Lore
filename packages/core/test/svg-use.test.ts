@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveSvgUse } from "../src/providers/brandlore/dembrandt.js";
+import { resolveSvgUse } from "../src/providers/brandlore/reading.js";
 
 // Synthetic sprite pages: a logo that points into a sprite must carry the sprite's mark with it.
 describe("resolveSvgUse", () => {
@@ -21,11 +21,11 @@ describe("resolveSvgUse", () => {
   });
 });
 
-describe("dembrandtLogoBytes with a data: src", async () => {
-  const { dembrandtLogoBytes } = await import("../src/providers/brandlore/dembrandt.js");
+describe("logoBytes with a data: src", async () => {
+  const { logoBytes } = await import("../src/providers/brandlore/reading.js");
   it("saves an <img> logo whose src is a data URI, with no source identity", () => {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><path d="M0 0h10v10z"/></svg>`;
-    const l = dembrandtLogoBytes({ logo: { source: "img", url: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}` } } as never);
+    const l = logoBytes({ logo: { source: "img", url: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}` } } as never);
     expect(l?.format).toBe("svg"); expect(l?.bytes.toString("utf8")).toBe(svg); expect(l?.source).toBeUndefined();
   });
 });

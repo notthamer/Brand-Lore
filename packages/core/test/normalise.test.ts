@@ -11,12 +11,12 @@ vi.mock("../src/util/env.js", async (orig) => ({ ...(await orig<typeof import(".
 const { loadEnv } = await import("../src/util/env.js");
 const { renormalise, restyleStopReason } = await import("../src/extract/run.js");
 const { captureHints } = await import("../src/providers/brandlore/index.js");
-import { dembrandtLogoBytes, normaliseDembrandt } from "../src/providers/brandlore/dembrandt.js";
+import { logoBytes, normaliseReading } from "../src/providers/brandlore/reading.js";
 
-const dembrandt = JSON.parse(readFileSync(new URL("./fixtures/dembrandt-stripe-2024-06.json", import.meta.url), "utf8"));
+const dembrandt = JSON.parse(readFileSync(new URL("./fixtures/reading-stripe-2024-06.json", import.meta.url), "utf8"));
 
-describe("normaliseDembrandt on the real Stripe 2024-06 local run", () => {
-  const b = normaliseDembrandt(dembrandt);
+describe("normaliseReading on the real Stripe 2024-06 local run", () => {
+  const b = normaliseReading(dembrandt);
   it("reads the brand colour, text and surface, and derives cta", () => {
     expect(b.colors).toMatchObject({ primary: "#635BFF", surface: "#F6F9FC", text: "#425466" });
     expect(b.colors.cta).toBe("#0A2540");
@@ -31,7 +31,7 @@ describe("normaliseDembrandt on the real Stripe 2024-06 local run", () => {
     expect(b.evidence?.primary).toMatch(/cta/i);
   });
   it("extracts the inline svg logo", () => {
-    const logo = dembrandtLogoBytes(dembrandt);
+    const logo = logoBytes(dembrandt);
     expect(logo?.format).toBe("svg");
     expect(logo?.bytes.toString("utf8").startsWith("<svg")).toBe(true);
   });
@@ -72,7 +72,7 @@ describe("renormalise --restyle (auth, quota and the missing .env)", () => {
       await mkdir(join(root, "extract", "brandlore"), { recursive: true });
       await mkdir(join(root, "raw", "brandlore"), { recursive: true });
       await writeFile(join(root, "raw", "brandlore", `${month}.json`), JSON.stringify({ dembrandt }));
-      await writeFile(join(root, "extract", "brandlore", `${month}.json`), JSON.stringify({ month, provider: "brandlore", status: "ok", source: { kind: "run", url: "https://web.archive.org/web/20200115000000if_/https://example.com/", startedAt: "", ms: 0, cost: {} }, fingerprint: { tokenHash: "t", heroHash: "h" }, brand: normaliseDembrandt(dembrandt) }));
+      await writeFile(join(root, "extract", "brandlore", `${month}.json`), JSON.stringify({ month, provider: "brandlore", status: "ok", source: { kind: "run", url: "https://web.archive.org/web/20200115000000if_/https://example.com/", startedAt: "", ms: 0, cost: {} }, fingerprint: { tokenHash: "t", heroHash: "h" }, brand: normaliseReading(dembrandt) }));
     }
     return out;
   }

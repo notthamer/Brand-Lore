@@ -7,7 +7,7 @@ const TIME_RE = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(ms|s)?$/i;
 
 /**
  * A CSS time as milliseconds: "0.08s" is 80, "150ms" is 150, ".3s" is 300, a bare "0" is 0. A number is taken as
- * milliseconds already (Dembrandt's `ms`). Rounded to a thousandth of a millisecond so 0.451754s reads 451.754, not
+ * milliseconds already (the page reading's `ms`). Rounded to a thousandth of a millisecond so 0.451754s reads 451.754, not
  * 451.75399999999996. Negative times (delays) are returned as such; anything else (auto, var(), a unitless
  * non-zero) is undefined.
  */
@@ -49,7 +49,7 @@ export interface ParsedEasing {
   stops?: number;
   /** The curve leaves 0..1 (overshoot, anticipation, bounce). */
   overshoot?: boolean;
-  /** Cut at a comma, as Dembrandt lists some animation easings ("cubic-bezier(0.33"): the family is a guess and the curve unknown. */
+  /** Cut at a comma, as the page reading lists some animation easings ("cubic-bezier(0.33"): the family is a guess and the curve unknown. */
   truncated?: boolean;
   /** The value lowercased with whitespace collapsed. */
   css: string;

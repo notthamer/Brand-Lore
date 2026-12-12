@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normaliseDembrandt, rolesFromTokens, tokenRole, type DembrandtResult } from "../src/providers/brandlore/dembrandt.js";
+import { normaliseReading, rolesFromTokens, tokenRole, type PageReading } from "../src/providers/brandlore/reading.js";
 import { radiusBucket } from "../src/extract/schema.js";
 
 describe("tokenRole", () => {
@@ -63,8 +63,8 @@ describe("rolesFromTokens", () => {
   });
 });
 
-describe("normaliseDembrandt with tokens and a CTA", () => {
-  const raw: DembrandtResult = {
+describe("normaliseReading with tokens and a CTA", () => {
+  const raw: PageReading = {
     colors: {
       semantic: { background: "#FFFFFF", text: "#0A2540" },
       palette: [
@@ -78,7 +78,7 @@ describe("normaliseDembrandt with tokens and a CTA", () => {
     borderRadius: { values: [{ value: "4px", count: 48, confidence: "high", numericValue: 4 }] },
     components: { buttons: [{ text: "Start now", confidence: "high", count: 2, states: { default: { backgroundColor: "rgb(10, 37, 64)", borderRadius: "3.35544e+07px" } } }] },
   };
-  const b = normaliseDembrandt(raw);
+  const b = normaliseReading(raw);
   it("takes the brand from its token and says so; surface and text stay with the page semantics", () => {
     expect(b.colors.primary).toBe("#635BFF");
     expect(b.colors.surface).toBe("#FFFFFF");
@@ -91,7 +91,7 @@ describe("normaliseDembrandt with tokens and a CTA", () => {
     expect(b.colors.cta).toBe("#0A2540");
   });
   it("falls back to the page mode without a CTA", () => {
-    expect(normaliseDembrandt({ ...raw, components: {} }).shape).toEqual({ radius: "small", radiusPx: 4 });
+    expect(normaliseReading({ ...raw, components: {} }).shape).toEqual({ radius: "small", radiusPx: 4 });
   });
 });
 
@@ -108,36 +108,36 @@ describe("radiusBucket words", () => {
   });
 });
 
-describe("normaliseDembrandt with a CTA measured at capture", () => {
-  const raw: DembrandtResult = {
+describe("normaliseReading with a CTA measured at capture", () => {
+  const raw: PageReading = {
     colors: { semantic: { background: "#FFFFFF", text: "#0A2540" }, palette: [{ normalized: "#0a2540", count: 100 }, { normalized: "#ffffff", count: 50 }, { normalized: "#635bff", count: 20 }] },
     borderRadius: { values: [{ value: "8px", count: 30, confidence: "high", numericValue: 8 }] },
   };
   it("uses the measured button when Dembrandt lists none", () => {
-    const b = normaliseDembrandt(raw, { cta: { text: "Start now", backgroundColor: "rgb(10, 37, 64)", borderRadius: "16777216px" } });
+    const b = normaliseReading(raw, { cta: { text: "Start now", backgroundColor: "rgb(10, 37, 64)", borderRadius: "16777216px" } });
     expect(b.colors.cta).toBe("#0A2540");
     expect(b.shape.radius).toBe("full");
     expect(b.evidence?.radius_source).toContain("measured at capture");
   });
   it("lets a Dembrandt button win over the hint", () => {
     const withBtn = { ...raw, components: { buttons: [{ text: "Get started", confidence: "high", states: { default: { backgroundColor: "rgb(99, 91, 255)", borderRadius: "4px" } } }] } };
-    const b = normaliseDembrandt(withBtn, { cta: { text: "Start now", backgroundColor: "rgb(10, 37, 64)", borderRadius: "16777216px" } });
+    const b = normaliseReading(withBtn, { cta: { text: "Start now", backgroundColor: "rgb(10, 37, 64)", borderRadius: "16777216px" } });
     expect(b.colors.cta).toBe("#635BFF");
     expect(b.shape.radius).toBe("small");
   });
   it("ignores a hint that is just the page surface", () => {
     // A worded hint that would win on score: only its surface background keeps it out (#25).
-    const b = normaliseDembrandt(raw, { cta: { text: "Start now", backgroundColor: "rgb(255, 255, 255)", borderRadius: "999px" } });
+    const b = normaliseReading(raw, { cta: { text: "Start now", backgroundColor: "rgb(255, 255, 255)", borderRadius: "999px" } });
     expect(b.shape.radius).toBe("medium");
     expect(b.colors.cta).not.toBe("#FFFFFF");
-    expect(normaliseDembrandt(raw, { cta: { text: "Start now", backgroundColor: "rgb(250, 250, 250)", borderRadius: "999px" } }).shape.radius).toBe("medium");
+    expect(normaliseReading(raw, { cta: { text: "Start now", backgroundColor: "rgb(250, 250, 250)", borderRadius: "999px" } }).shape.radius).toBe("medium");
   });
 });
 
 describe("ctaButton ignores translucent badges", () => {
   it("skips an rgba badge with low alpha and takes the real button", async () => {
-    const { ctaButton } = await import("../src/providers/brandlore/dembrandt.js");
-    const raw: DembrandtResult = { components: { buttons: [
+    const { ctaButton } = await import("../src/providers/brandlore/reading.js");
+    const raw: PageReading = { components: { buttons: [
       { text: "New Introducing Stripe Terminal", confidence: "high", states: { default: { backgroundColor: "rgba(0, 0, 140, 0.08)", borderRadius: "15px" } } },
       { text: "Start Now", confidence: "medium", states: { default: { backgroundColor: "rgb(62, 207, 142)", borderRadius: "4px" } } },
     ] } };
@@ -147,9 +147,9 @@ describe("ctaButton ignores translucent badges", () => {
 
 describe("pill by proportion", () => {
   it("reads a 16.5px radius on a 33px button as a pill, and 4px on 40px as small", () => {
-    const raw: DembrandtResult = { colors: { semantic: { background: "#FFFFFF", text: "#0A2540" }, palette: [{ normalized: "#0a2540", count: 10 }, { normalized: "#ffffff", count: 5 }] } };
-    expect(normaliseDembrandt(raw, { cta: { text: "Start now", backgroundColor: "rgb(10, 37, 64)", borderRadius: "16.5px", height: 33 } }).shape.radius).toBe("full");
-    expect(normaliseDembrandt(raw, { cta: { text: "Start now", backgroundColor: "rgb(10, 37, 64)", borderRadius: "4px", height: 40 } }).shape.radius).toBe("small");
+    const raw: PageReading = { colors: { semantic: { background: "#FFFFFF", text: "#0A2540" }, palette: [{ normalized: "#0a2540", count: 10 }, { normalized: "#ffffff", count: 5 }] } };
+    expect(normaliseReading(raw, { cta: { text: "Start now", backgroundColor: "rgb(10, 37, 64)", borderRadius: "16.5px", height: 33 } }).shape.radius).toBe("full");
+    expect(normaliseReading(raw, { cta: { text: "Start now", backgroundColor: "rgb(10, 37, 64)", borderRadius: "4px", height: 40 } }).shape.radius).toBe("small");
   });
 });
 
@@ -189,26 +189,26 @@ describe("accent by rendered area", async () => {
 describe("button radius fallback", () => {
 
   it("uses the measured buttons' radius mode when there is no CTA", () => {
-    const raw: DembrandtResult = { colors: { semantic: { background: "#FFFFFF", text: "#000000" }, palette: [{ normalized: "#000000", count: 5 }] }, borderRadius: { values: [{ value: "8px", numericValue: 8, count: 40, confidence: "high" }] } };
-    expect(normaliseDembrandt(raw, { buttonRadii: { full: 50000, small: 2000 } }).shape.radius).toBe("full");
-    expect(normaliseDembrandt(raw).shape.radius).toBe("medium");
+    const raw: PageReading = { colors: { semantic: { background: "#FFFFFF", text: "#000000" }, palette: [{ normalized: "#000000", count: 5 }] }, borderRadius: { values: [{ value: "8px", numericValue: 8, count: 40, confidence: "high" }] } };
+    expect(normaliseReading(raw, { buttonRadii: { full: 50000, small: 2000 } }).shape.radius).toBe("full");
+    expect(normaliseReading(raw).shape.radius).toBe("medium");
   });
 });
 
 describe("primary band waives lightness for saturated colours (#6)", () => {
-  const raw = (hex: string): DembrandtResult => ({ colors: { semantic: { background: "#FFFFFF", text: "#111111" }, palette: [{ normalized: "#ffffff", count: 50 }, { normalized: "#111111", count: 40 }, { normalized: hex, count: 10 }] } });
+  const raw = (hex: string): PageReading => ({ colors: { semantic: { background: "#FFFFFF", text: "#111111" }, palette: [{ normalized: "#ffffff", count: 50 }, { normalized: "#111111", count: 40 }, { normalized: hex, count: 10 }] } });
   it("lets a pale but saturated brand yellow be primary and keeps a pale tint out", () => {
-    const yellow = normaliseDembrandt(raw("#fffc00"));
+    const yellow = normaliseReading(raw("#fffc00"));
     expect(yellow.colors.primary).toBe("#FFFC00");
     expect(yellow.evidence?.primary_confidence).toBe("share");
-    const tint = normaliseDembrandt(raw("#fef9c3"));
+    const tint = normaliseReading(raw("#fef9c3"));
     expect(tint.colors.primary).not.toBe("#FEF9C3");
   });
 });
 
 describe("dark-mode colour roles (#6)", () => {
   it("takes a white button on a black page as the CTA and drops only a button near the surface", () => {
-    const raw: DembrandtResult = {
+    const raw: PageReading = {
       colors: { semantic: { background: "#000000", text: "#FFFFFF" }, palette: [{ normalized: "#000000", count: 60 }, { normalized: "#ffffff", count: 30 }, { normalized: "#111111", count: 10 }] },
       components: { buttons: [
         { text: "Learn more", confidence: "high", count: 3, states: { default: { backgroundColor: "rgb(17, 17, 17)", borderRadius: "6px" } } },
@@ -217,21 +217,21 @@ describe("dark-mode colour roles (#6)", () => {
         { text: "Get started", confidence: "high", count: 5, states: { default: { backgroundColor: "rgb(0, 0, 0)", borderRadius: "6px" } } },
       ] },
     };
-    const b = normaliseDembrandt(raw);
+    const b = normaliseReading(raw);
     expect(b.colors.cta).toBe("#FFFFFF");
     expect(b.evidence?.radius_source ?? "").not.toContain("Get started");
     expect(b.colors.surface).toBe("#000000");
   });
   it("accepts a CTA in the ink colour on a light page", () => {
-    const raw: DembrandtResult = {
+    const raw: PageReading = {
       colors: { semantic: { background: "#FAFAFA", text: "#171717" }, palette: [{ normalized: "#fafafa", count: 60 }, { normalized: "#171717", count: 30 }] },
       components: { buttons: [{ text: "Sign Up", confidence: "high", count: 1, states: { default: { backgroundColor: "rgb(23, 23, 23)", borderRadius: "6px" } } }] },
     };
-    expect(normaliseDembrandt(raw).colors.cta).toBe("#171717");
+    expect(normaliseReading(raw).colors.cta).toBe("#171717");
   });
   it("falls back to the most used palette colour as the surface, not the lightest, and to a readable ink", () => {
-    const raw: DembrandtResult = { colors: { palette: [{ normalized: "#0b0b0b", count: 500 }, { normalized: "#ffffff", count: 50 }, { normalized: "#e5e5e5", count: 200 }, { normalized: "#333333", count: 40 }] } };
-    const b = normaliseDembrandt(raw);
+    const raw: PageReading = { colors: { palette: [{ normalized: "#0b0b0b", count: 500 }, { normalized: "#ffffff", count: 50 }, { normalized: "#e5e5e5", count: 200 }, { normalized: "#333333", count: 40 }] } };
+    const b = normaliseReading(raw);
     expect(b.colors.surface).toBe("#0B0B0B");
     expect(b.colors.text).toBe("#E5E5E5");
   });
@@ -239,70 +239,70 @@ describe("dark-mode colour roles (#6)", () => {
 
 describe("primary confidence and the weak tier (#13)", () => {
   const palette = [{ normalized: "#ffffff", count: 600 }, { normalized: "#111111", count: 300 }, { normalized: "#ff385c", count: 12 }, { normalized: "#8899aa", count: 40 }];
-  const raw: DembrandtResult = { colors: { semantic: { background: "#FFFFFF", text: "#111111" }, palette } };
+  const raw: PageReading = { colors: { semantic: { background: "#FFFFFF", text: "#111111" }, palette } };
   it("takes the most saturated chromatic colour above the token floor as a weak primary before the ink", () => {
-    const b = normaliseDembrandt(raw);
+    const b = normaliseReading(raw);
     expect(b.colors.primary).toBe("#FF385C");
     expect(b.evidence?.primary_confidence).toBe("weak");
   });
   it("is monochrome when nothing chromatic is in use, and says so", () => {
-    const b = normaliseDembrandt({ colors: { semantic: { background: "#FFFFFF", text: "#111111" }, palette: palette.filter((p) => p.normalized !== "#ff385c") } });
+    const b = normaliseReading({ colors: { semantic: { background: "#FFFFFF", text: "#111111" }, palette: palette.filter((p) => p.normalized !== "#ff385c") } });
     expect(b.colors.primary).toBe("#111111");
     expect(b.evidence?.primary_confidence).toBe("monochrome");
   });
   it("labels token, share and cta picks", () => {
-    expect(normaliseDembrandt({ colors: { semantic: { background: "#FFFFFF", text: "#111111" }, palette: [...palette, { normalized: "#2563eb", count: 20, tokens: ["--color-brand"] }] } }).evidence?.primary_confidence).toBe("token");
-    expect(normaliseDembrandt({ colors: { semantic: { background: "#FFFFFF", text: "#111111" }, palette: [{ normalized: "#ffffff", count: 60 }, { normalized: "#111111", count: 30 }, { normalized: "#2563eb", count: 10 }] } }).evidence?.primary_confidence).toBe("share");
-    const cta = normaliseDembrandt({ colors: { semantic: { background: "#FFFFFF", text: "#111111" }, palette: [{ normalized: "#ffffff", count: 600 }, { normalized: "#111111", count: 300 }, { normalized: "#2563eb", count: 2 }] }, components: { buttons: [{ text: "Start now", confidence: "high", states: { default: { backgroundColor: "rgb(37, 99, 235)" } } }] } });
+    expect(normaliseReading({ colors: { semantic: { background: "#FFFFFF", text: "#111111" }, palette: [...palette, { normalized: "#2563eb", count: 20, tokens: ["--color-brand"] }] } }).evidence?.primary_confidence).toBe("token");
+    expect(normaliseReading({ colors: { semantic: { background: "#FFFFFF", text: "#111111" }, palette: [{ normalized: "#ffffff", count: 60 }, { normalized: "#111111", count: 30 }, { normalized: "#2563eb", count: 10 }] } }).evidence?.primary_confidence).toBe("share");
+    const cta = normaliseReading({ colors: { semantic: { background: "#FFFFFF", text: "#111111" }, palette: [{ normalized: "#ffffff", count: 600 }, { normalized: "#111111", count: 300 }, { normalized: "#2563eb", count: 2 }] }, components: { buttons: [{ text: "Start now", confidence: "high", states: { default: { backgroundColor: "rgb(37, 99, 235)" } } }] } });
     expect(cta.colors.primary).toBe("#2563EB");
     expect(cta.evidence?.primary_confidence).toBe("cta");
   });
   it("reads a chromatic theme-color that is in use ahead of the weak share pick, and ignores a neutral or unused one", async () => {
-    const { themeColorFromHtml } = await import("../src/providers/brandlore/dembrandt.js");
+    const { themeColorFromHtml } = await import("../src/providers/brandlore/reading.js");
     expect(themeColorFromHtml(`<html><head><meta name="theme-color" content="#08090a"></head></html>`)).toBe("#08090A");
     expect(themeColorFromHtml(`<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000"><meta name="theme-color" content="#FAFAFA">`)).toBe("#FAFAFA");
     expect(themeColorFromHtml(`<title>x</title>`)).toBeUndefined();
     const two = { colors: { semantic: { background: "#FFFFFF", text: "#111111" }, palette: [...palette, { normalized: "#3b82f6", count: 14 }] } };
-    expect(normaliseDembrandt(two).colors.primary).toBe("#FF385C");
-    const b = normaliseDembrandt(two, { themeColor: "#3B82F6" });
+    expect(normaliseReading(two).colors.primary).toBe("#FF385C");
+    const b = normaliseReading(two, { themeColor: "#3B82F6" });
     expect(b.colors.primary).toBe("#3B82F6");
     expect(b.evidence?.primary_confidence).toBe("weak");
     expect(b.evidence?.primary_definition).toMatch(/theme-color/);
-    expect(normaliseDembrandt(two, { themeColor: "#FFFFFF" }).colors.primary).toBe("#FF385C");
-    expect(normaliseDembrandt(two, { themeColor: "#00FF00" }).colors.primary).toBe("#FF385C");
+    expect(normaliseReading(two, { themeColor: "#FFFFFF" }).colors.primary).toBe("#FF385C");
+    expect(normaliseReading(two, { themeColor: "#00FF00" }).colors.primary).toBe("#FF385C");
   });
 });
 
 describe("CTA candidates measured at capture share the scorer (#10)", () => {
-  const raw: DembrandtResult = { colors: { semantic: { background: "#FFFFFF", text: "#0A2540" }, palette: [{ normalized: "#0a2540", count: 100 }, { normalized: "#ffffff", count: 50 }, { normalized: "#635bff", count: 20 }] } };
+  const raw: PageReading = { colors: { semantic: { background: "#FFFFFF", text: "#0A2540" }, palette: [{ normalized: "#0a2540", count: 100 }, { normalized: "#ffffff", count: 50 }, { normalized: "#635bff", count: 20 }] } };
   const candidates = [
     { text: "Skip to content", backgroundColor: "rgb(255, 255, 255)", area: 9000, top: 0, height: 40, borderRadius: "0px" },
     { text: "Accept all", backgroundColor: "rgb(10, 37, 64)", area: 12000, top: 860, height: 44, borderRadius: "4px" },
     { text: "無料で始める", href: "/signup", className: "btn btn-primary", backgroundColor: "rgb(99, 91, 255)", area: 9000, top: 420, height: 48, borderRadius: "24px", fontWeight: "600" },
   ];
   it("picks the hero button by href, class and Japanese words, and reads its pill from height", () => {
-    const b = normaliseDembrandt(raw, { ctaCandidates: candidates });
+    const b = normaliseReading(raw, { ctaCandidates: candidates });
     expect(b.colors.cta).toBe("#635BFF");
     expect(b.shape.radius).toBe("full");
     expect(b.evidence?.radius_source).toContain("measured at capture");
     expect(b.evidence?.cta_source).toMatch(/href/);
   });
   it("falls back to the old single probe when no candidates were recorded", () => {
-    const b = normaliseDembrandt(raw, { cta: { text: "Start now", backgroundColor: "rgb(10, 37, 64)", borderRadius: "16777216px" } });
+    const b = normaliseReading(raw, { cta: { text: "Start now", backgroundColor: "rgb(10, 37, 64)", borderRadius: "16777216px" } });
     expect(b.colors.cta).toBe("#0A2540");
   });
 });
 
 describe("logo tier, source and favicon (#107)", async () => {
-  const { dembrandtLogoBytes, dembrandtFaviconBytes, normaliseLogoSource } = await import("../src/providers/brandlore/dembrandt.js");
+  const { logoBytes, faviconBytes, normaliseLogoSource } = await import("../src/providers/brandlore/reading.js");
   const png = "data:image/png;base64,iVBORw0KGgo=";
   it("tiers inline markup and fetched bytes, and never returns a favicon as the logo", () => {
-    const inline = dembrandtLogoBytes({ logo: { markup: "<svg viewBox='0 0 1 1'></svg>", inline: true } });
+    const inline = logoBytes({ logo: { markup: "<svg viewBox='0 0 1 1'></svg>", inline: true } });
     expect(inline).toMatchObject({ format: "svg", tier: "markup" });
-    const raster = dembrandtLogoBytes({ logo: { source: "css-background", url: "http://web.archive.org/web/20130424085429im_/https://a2.muscache.com/airbnb/static/logos/106x40-3425d508d5f59c9180e42348ce5a3c48.png", dataUri: png } });
+    const raster = logoBytes({ logo: { source: "css-background", url: "http://web.archive.org/web/20130424085429im_/https://a2.muscache.com/airbnb/static/logos/106x40-3425d508d5f59c9180e42348ce5a3c48.png", dataUri: png } });
     expect(raster).toMatchObject({ format: "png", tier: "bytes", source: "a2.muscache.com/airbnb/static/logos/106x40.png" });
-    expect(dembrandtLogoBytes({ favicons: [{ url: "https://x.com/favicon.ico", dataUri: "data:image/x-icon;base64,AAAB" }] })).toBeUndefined();
-    const fav = dembrandtFaviconBytes({ favicons: [{ url: "https://x.com/favicon.ico", dataUri: "data:image/x-icon;base64,AAAB" }] });
+    expect(logoBytes({ favicons: [{ url: "https://x.com/favicon.ico", dataUri: "data:image/x-icon;base64,AAAB" }] })).toBeUndefined();
+    const fav = faviconBytes({ favicons: [{ url: "https://x.com/favicon.ico", dataUri: "data:image/x-icon;base64,AAAB" }] });
     expect(fav).toMatchObject({ format: "ico" });
   });
   it("normalises the source URL: archive and local prefixes, optimiser wrappers, size and version params, content hashes", () => {
