@@ -1154,7 +1154,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 999; pointer-even
 <dialog class="share" id="share" aria-labelledby="sh-t"><div class="sh-in">
   <div class="sh-stage" id="sh-stage"></div>
   <div class="sh-side"><p class="sh-k">Share this book</p><h2 id="sh-t"></h2><p class="sh-link" id="sh-link"></p>
-    <section class="sh-cmd" id="sh-cmd" aria-labelledby="sh-cmd-h" hidden><h3 id="sh-cmd-h"></h3><p id="sh-cmd-s">Run this in Terminal, then follow the page it opens.</p>
+    <section class="sh-cmd" id="sh-cmd" aria-labelledby="sh-cmd-h" hidden><h3 id="sh-cmd-h"></h3><p id="sh-cmd-s">Run this in Terminal, then follow the page it opens. This window notices when you are in.</p>
       <button type="button" class="sh-cmd-c" id="sh-cmd-c" aria-label="Copy the command"><code id="sh-cmd-t"></code><span class="sh-clip"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path class="clip" d="M5.5 3H4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1h-1.5M6 1.8h4v2.4H6z"/><path class="tick" d="M3 8.5l3.2 3.2L13 4.8"/></svg><i id="sh-cmd-l">Copy</i></span></button>
       <div class="sh-acts"><button type="button" class="main" id="sh-cmd-k">I have signed in <i>→</i></button></div><p class="sh-cmd-e" id="sh-cmd-e" role="status"></p></section>
     <div class="sh-acts"><button type="button" id="sh-pub" hidden><span></span><i></i></button><button type="button" class="main" id="sh-copy">Copy link <i>↗</i></button><button type="button" id="sh-reel">Save the time-lapse <i></i></button><button type="button" id="sh-card">Save the card <i>PNG</i></button><button type="button" id="sh-native" hidden>Share… <i>↗</i></button></div>
@@ -2990,7 +2990,7 @@ async function pubCheck(host, pressed) {
   if (!v || v.state === "unreachable") { const why = v ? "Vercel is not answering. Check your connection, then try again." : "Brand Lore did not answer. Is npm run proto still on?"; if (was) $("sh-cmd-e").textContent = why; else { pubSet("Try again", "on Vercel"); shNote(why); } return; }
   // signing in is the one thing to do here, so it stands first and Publish steps aside until it is done
   if (v.state !== "ready") { $("sh-pub").hidden = true; $("sh-cmd").hidden = false; $("sh-cmd-t").textContent = v.command; $("sh-cmd-h").textContent = v.state === "missing" ? "Install Vercel and sign in" : "Sign in to Vercel";
-    shNote("The video and the card need no account."); if (pressed) $("sh-cmd-e").textContent = "Not signed in yet. Finish in Terminal and in the page it opened, then press again."; if (!was) $("sh-cmd-c").focus(); return; }
+    shNote("The video and the card need no account."); if (pressed) $("sh-cmd-e").textContent = "Not signed in yet. Finish in Terminal and in the page it opened, then press again."; if (!was) $("sh-cmd-c").focus(); pubWait(host); return; }
   $("sh-cmd").hidden = true; pubSet("Yes, put it online", v.user || ""); shNote(`Anyone with the link will be able to see this book: its name, its story and its homepage pictures. It goes on your Vercel account${v.user ? `, ${v.user}` : ""}.`);
   $("sh-pub").onclick = async () => { pubSet("Publishing", "", false); const r = await fetch("/api/publish", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ host }) }).catch(() => null), j = r ? await r.json().catch(() => ({})) : {};
     if (!pubHere(host)) return; if (r && r.ok) return pubWatch(host); $("sh-pub").onclick = () => pubCheck(host); pubSet("Try again", "on Vercel"); shNote(j.error || "Brand Lore did not answer. Is npm run proto still on?"); }; }
@@ -3001,6 +3001,11 @@ async function pubWatch(host) {
 $("sh-cmd-c").onclick = async () => { const c = $("sh-cmd-c"), l = $("sh-cmd-l"); try { await navigator.clipboard.writeText($("sh-cmd-t").textContent); c.classList.add("done"); l.textContent = "Copied"; } catch { getSelection().selectAllChildren($("sh-cmd-t")); l.textContent = "Press ⌘C"; }
   clearTimeout(c._t); c._t = setTimeout(() => { c.classList.remove("done"); l.textContent = "Copy"; }, 2000); };
 $("sh-cmd-k").onclick = () => SHARE.bk && pubCheck(SHARE.bk.host, true);
+// while the sign-in step is open it looks every three seconds, quietly, and moves on by itself once Vercel says yes
+async function pubWait(host) {
+  if (SHARE.waiting) return; SHARE.waiting = true;
+  try { while (pubHere(host) && !$("sh-cmd").hidden) { await new Promise((r) => setTimeout(r, 3000)); if (!pubHere(host) || $("sh-cmd").hidden || $("sh-cmd-k").disabled) continue;
+    const s = await pubAsk(host, true); if (s && s.vercel && s.vercel.state === "ready" && pubHere(host) && !$("sh-cmd").hidden && !$("sh-cmd-k").disabled) await pubCheck(host); } } finally { SHARE.waiting = false; } }
 addEventListener("focus", () => { if ($("share").open && !$("sh-cmd").hidden && SHARE.bk && !$("sh-cmd-k").disabled) pubCheck(SHARE.bk.host); }); // back from signing in
 async function openShare(host) {
   const d = $("share"), st = $("sh-stage"); if (SHARE.ac) SHARE.ac.abort();
