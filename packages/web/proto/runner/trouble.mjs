@@ -27,8 +27,8 @@ const KINDS = {
     detail: "The archive lists captures in this window but gave none back as a readable page. Try a wider window, another step, or another brand." },
   offline: { who: "mac", stop: false, title: "This Mac looks offline",
     detail: "Neither the archive nor Claude could be reached. Check the connection, then press go." },
-  browser: { who: "mac", stop: true, title: "The headless browser is not installed",
-    detail: "Reading a homepage needs Dembrandt's browser. Run npx dembrandt install-browser once, then press go." },
+  browser: { who: "mac", stop: true, title: "The browser that opens old pages is missing",
+    detail: "Stop Brand Lore with Control-C and start it again with npm run proto: it downloads the browser by itself. Then press go." },
   disk: { who: "mac", stop: true, title: "The disk is full",
     detail: "There is no room to save the homepages. Free some space, then press go." },
 };

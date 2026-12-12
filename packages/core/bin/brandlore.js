@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { spawn } from "node:child_process";
+import { ensureBrowser } from "./browser.js";
 
 const require = createRequire(import.meta.url);
 const here = dirname(fileURLToPath(import.meta.url));
@@ -15,5 +16,8 @@ const tsx = require.resolve("tsx/cli");
 const headerFlag = "--max-http-header-size=65536";
 const nodeOptions = process.env.NODE_OPTIONS ?? "";
 const env = { ...process.env, NODE_OPTIONS: nodeOptions.includes("--max-http-header-size") ? nodeOptions : `${nodeOptions} ${headerFlag}`.trim() };
-const child = spawn(process.execPath, [tsx, cli, ...process.argv.slice(2)], { stdio: "inherit", env });
+// the two commands that open pages in a browser fetch it the first time
+const args = process.argv.slice(2);
+if (["ingest", "extract"].includes(args[0]) && !args.some((a) => ["--help", "-h", "--dry-run"].includes(a))) await ensureBrowser();
+const child = spawn(process.execPath, [tsx, cli, ...args], { stdio: "inherit", env });
 child.on("exit", (code) => process.exit(code ?? 1));

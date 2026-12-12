@@ -45,11 +45,12 @@ You need:
 git clone https://github.com/notthamer/Brand-Lore.git brand-lore
 cd brand-lore
 npm install
-npx dembrandt install-browser   # once: the browser that opens each archived page
 cp .env.example .env            # your settings file
 open -e .env                    # paste your key after ANTHROPIC_API_KEY= and save
 npm run proto                   # prints the address to open, usually http://127.0.0.1:4173
 ```
+
+The first start also downloads the browser that opens old pages. It takes about a minute, once.
 
 Paste a website into the page. Brand Lore checks what the archive holds, shows the time and the cost, and waits for you to
 say go. The book lands on your shelf when it is bound.
