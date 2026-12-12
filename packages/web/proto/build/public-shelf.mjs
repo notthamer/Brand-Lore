@@ -3,6 +3,7 @@
 // the order they had. Run by dist.sh on the packaged copy; the shelf on this computer is never touched.
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { dropFromHero } from "../runner/remove.mjs";
 
 /** The list as hosts in order and hosts to leave out; blank lines and # lines are skipped. */
 export function parseOrder(text) {
@@ -22,9 +23,9 @@ if (self && self.endsWith("public-shelf.mjs") && dist && existsSync(list)) {
   for (const h of [...o.order, ...o.hidden]) if (!have.has(h)) console.log(`public shelf: ${h} is on the list but has no book`);
   const out = arrange(shelf, o); if (!out.length) { console.error("public shelf: the list leaves no books"); process.exit(1); }
   save("shelf.json", out);
-  const hero = json("hero.json"); for (const k of ["fossils", "windows", "gossip"]) if (Array.isArray(hero[k])) hero[k] = hero[k].filter((x) => !o.hidden.includes(x.host));
+  const hero = json("hero.json");
   for (const h of o.hidden.filter((x) => have.has(x))) {
-    const f = join("b", `${h}.json`); if (existsSync(join(dist, f))) { for (const [m, n] of Object.entries((json(f).d || {}).perMonth || {})) if (hero.density && hero.density[m.slice(0, 4)]) hero.density[m.slice(0, 4)] -= n; rmSync(join(dist, f)); }
+    const f = join("b", `${h}.json`), has = existsSync(join(dist, f)); dropFromHero(hero, h, has ? (json(f).d || {}).perMonth : {}); rmSync(join(dist, f), { force: true });
     rmSync(join(dist, "img", h), { recursive: true, force: true });
   }
   save("hero.json", hero);

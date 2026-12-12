@@ -9,6 +9,7 @@
 //   POST /api/run {host, step, from, to, timeline}   starts the stages in order (runner/stages.mjs); one run at a time
 //   GET  /api/run/<host>/events            Server-Sent Events: the run's state on every change
 //   POST /api/run/<host>/stop              SIGINT to the run's process group; the same run again carries on where it stopped
+//   POST /api/delete {host}                takes a book off this shelf; what was read goes to the Trash (runner/remove.mjs)
 //   GET  /api/shot/<host>/<YYYY-MM>        a month's archived homepage, the moment it is read
 //   GET  /api/status                       the run going now, if any (the page's background pill)
 import http from "node:http";
@@ -21,6 +22,7 @@ import { parseLine, lineSplitter } from "./runner/parse.mjs";
 import { ratesFrom, quote } from "./runner/quote.mjs";
 import { stagesFor, stops, exitReason, parseKey, normHost, isHost } from "./runner/stages.mjs";
 import { trouble, worst, troubleOf } from "./runner/trouble.mjs";
+import { removeBook } from "./runner/remove.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = resolve(HERE, "../../.."), DATA = resolve(process.env.BL_DATA || join(ROOT, "data"));
 // 4173 unless PORT says otherwise; with no PORT given and 4173 taken, the next free one (listen, at the end of this file)
@@ -321,6 +323,20 @@ async function api(req, res, url) {
       const lock = await lockHolder(); if (lock) { const lh = normHost(String(lock.what || "").split(" ").pop()); return send(res, 409, { error: `Another run holds the archive: ${lock.what || "a brandlore command"}. One at a time.`, ...(isHost(lh) ? { busy: lh } : {}) }); }
       CLAUDE_OK = null; const cl = await claudeCheck(); if (cl && cl.stop) return send(res, 409, { error: `${cl.title}. ${cl.detail}`, trouble: cl });
       const j = await startJob({ host, step, from, to, timeline: !!b.timeline, resume: !!b.resume }); return send(res, 202, view(j));
+    } finally { STARTING = false; }
+  }
+  if (req.method === "POST" && parts[1] === "delete" && !parts[2]) {
+    if (!sameOrigin(req) || !/^application\/json/.test(req.headers["content-type"] || "")) return send(res, 403, { error: "forbidden" });
+    const b = await body(req), host = normHost(b && b.host); if (!isHost(host)) return send(res, 400, { error: "That does not look like a website." });
+    // not while anything runs: a run writes into these folders, and its build writes the whole shelf again
+    const lock = await lockHolder(); if (JOB || STARTING || lock) return send(res, 409, { error: `${JOB ? `${JOB.host} is being read` : "A run is going"}. Stop it or let it finish, then delete.` });
+    STARTING = true; // and nothing starts while this goes
+    try {
+      const r = await removeBook({ host, data: DATA, web: HERE, work: resolve(process.env.BL_WORK || join(HERE, "work")) }).catch((e) => ({ error: e }));
+      if (r && r.error) return send(res, 500, { error: `It could not be moved to the Trash, so nothing was deleted (${r.error.code || r.error.message}).` });
+      if (!r) return send(res, 404, { error: `There is no book for ${host} here.` });
+      LAST.delete(host); FOUND.delete(host); RATES = null; for (const k of [...PLANS.keys()]) if (k.startsWith(`${host} `)) PLANS.delete(k);
+      return send(res, 200, r);
     } finally { STARTING = false; }
   }
   if (req.method === "GET" && parts[1] === "shot" && parts[2] && parts[3]) {

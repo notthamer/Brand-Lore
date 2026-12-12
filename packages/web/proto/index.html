@@ -603,8 +603,11 @@ html.snap #hero, html.snap #shelf, html.snap #dband, html.snap #s-home > .band-b
 .gf-end { display: flex; justify-content: space-between; gap: 24px; margin-top: 28px; font: 11px/1.4 "Geist Mono", var(--mono); color: #8a8a86; }
 @media (max-width: 720px) { .gf-base { flex-direction: column; } .gfoot { padding-top: 80px; } }
 .el-meta { font: 12px "Geist Mono", var(--mono); letter-spacing: .04em; color: var(--soft); white-space: nowrap; }
+.el-acts { display: flex; gap: 18px; } .eralog button.again { all: unset; cursor: pointer; } .eralog button.again:focus-visible { outline: 2px solid #EFEDE8; outline-offset: 3px; }
+.del-in { width: min(460px, calc(100vw - 32px)); box-sizing: border-box; padding: 32px; border-radius: 18px; background: #050505; border: 1px solid #262627; }
+.del-in h2 { margin: 0 0 14px; font: 900 38px/1.05 "Doto", monospace; overflow-wrap: anywhere; } .del-in .sh-note { margin: 0 0 22px; font-size: 14px; } .del-in .del-err { color: #FF8A7A; } .del-in .del-err:empty { display: none; }
 .eralog .again { font: 11px "Geist Mono", var(--mono); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; color: var(--muted); } .eralog li:hover .again { color: var(--fg); }
-@media (max-width: 720px) { .eralog li { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; } .eralog .el-meta, .eralog .again { display: none; } }
+@media (max-width: 720px) { .eralog li { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; } .eralog .el-meta, .eralog .el-acts { display: none; } }
 
 /* ---------- find, uncover, reveal: black bands ---------- */
 .flow, .reveal2 { padding-top: 132px; padding-bottom: 120px; }
@@ -1130,7 +1133,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 999; pointer-even
       <ol class="run-found" id="d-found"></ol>
       <dl class="plq-dl lv-only"><div><dt>Spent</dt><dd id="d-spent">$0.000</dd></div><div><dt>Time</dt><dd id="d-clock">starting</dd></div></dl>
       <div class="run-rail" id="d-rail"></div><p class="plq-time replay-only"><span id="d-time"></span> · replay <span class="run-speed"><button type="button" data-speed="30">30×</button><button type="button" data-speed="90" aria-pressed="true">90×</button><button type="button" data-speed="300">300×</button></span></p>
-      <p class="q-warn warn" id="lv-notice" hidden></p><div class="lv-end" id="lv-end" hidden><div class="q-warns" id="lv-warns"></div><p class="q-note" id="lv-msg"></p><button class="run-go" id="lv-open" type="button">Open your book</button><button class="run-ghost" id="lv-again" type="button">Carry on</button><button class="run-ghost" id="lv-other" type="button" hidden>Try another brand</button></div>
+      <p class="q-warn warn" id="lv-notice" hidden></p><div class="lv-end" id="lv-end" hidden><div class="q-warns" id="lv-warns"></div><p class="q-note" id="lv-msg"></p><button class="run-go" id="lv-open" type="button">Open your book</button><button class="run-ghost" id="lv-again" type="button">Carry on</button><button class="run-ghost" id="lv-other" type="button" hidden>Try another brand</button><button class="run-ghost" id="lv-del" type="button" hidden>Delete what was read</button></div>
       <button class="run-go" id="d-bg" type="button">Keep reading in the background</button><button class="run-ghost" id="d-stop" type="button">Stop</button>
       <details class="run-work"><summary>Show the work</summary><pre id="d-log"></pre></details></div>
   </div><div class="lv-strip" id="lv-strip" aria-label="Homepages read so far"></div></section>
@@ -1149,6 +1152,8 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 999; pointer-even
     <div class="sh-acts"><button type="button" class="main" id="sh-copy">Copy link <i>↗</i></button><button type="button" id="sh-reel">Save the time-lapse <i></i></button><button type="button" id="sh-card">Save the card <i>PNG</i></button><button type="button" id="sh-native" hidden>Share… <i>↗</i></button></div>
     <div class="sh-bar" id="sh-bar" hidden><i></i></div><p class="sh-note" id="sh-note"></p></div>
   <button type="button" class="sh-x" id="sh-x" aria-label="Close">✕</button></div></dialog>
+<dialog class="share" id="del" aria-labelledby="del-t"><div class="del-in"><p class="sh-k">On this computer</p><h2 id="del-t"></h2><p class="sh-note" id="del-say"></p>
+  <p class="sh-note del-err" id="del-err" role="alert"></p><div class="sh-acts"><button type="button" class="main" id="del-no">Keep it</button><button type="button" id="del-yes">Delete it <i>to the Trash</i></button></div></div></dialog>
 <div class="arrive" id="arrive" hidden role="dialog" aria-label="A book sent to you"><canvas id="ar-cv" width="1080" height="1350" aria-hidden="true"></canvas>
 <div class="ar-foot"><p id="ar-say">These are real past versions of a company’s homepage, kept by the Internet Archive. Brand Lore binds them into a book that explains each change.</p><div class="ar-btns"><button type="button" class="ar-open" id="ar-skip">Open the book</button><button type="button" class="ar-x" id="ar-x">Not now</button></div></div></div>
 <script src="paper.js"></script><script src="tone.js"></script><script src="mosaic.js"></script><script src="wall.js"></script><script src="spine.js"></script>
@@ -1203,7 +1208,7 @@ function need(host) { if (host && /\.example$/.test(host) && !FX[host]) return f
 const liteChs = (r) => (r.spans || []).map((x, i) => ({ i, n: i + 1, start: x.start, end: x.end, colour: x.colour, span: x.months }));
 const BOOKS = () => (SH || []).filter((r) => !r.example && !r.binding && (r.spans || []).length);
 const infoOf = (host) => BR[host] || (FX[host] && FX[host].brand) || {};
-function toast(t) { const e = h("div", { class: "toast", text: t }); document.body.append(e); setTimeout(() => e.remove(), 1400); }
+function toast(t, ms = 1400) { const e = h("div", { class: "toast", text: t }); document.body.append(e); setTimeout(() => e.remove(), ms); }
 const RECEIPT = '<svg viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M2 1h8v12l-2-1.2L6 13l-2-1.2L2 13z"/><path d="M4 4.5h4M4 7h4M4 9.5h2.5"/></svg>';
 
 // ---------- chapters: one per era, every line built from measured data or a fixed template ----------
@@ -1326,7 +1331,9 @@ function renderHome() {
     chs.forEach((x, k) => { if (k) sq.append(h("b", { "aria-hidden": "true" })); sq.append(h("a", { href: `#brand/${r.host}/${x.start}`, style: `--ec:${x.colour}`, title: `${ROMAN(x.n)} · ${yr(x.start)}`, "aria-label": `${r.brand}, era ${ROMAN(x.n)}, ${yr(x.start)}` })); });
     runs.append(h("li", {}, h("a", { class: "el-nm", href: `#brand/${r.host}`, text: r.brand }), sq,
       h("span", { class: "el-meta", text: (() => { const y0 = yr(chs[0].start), y1 = chs[chs.length - 1].end ? yr(chs[chs.length - 1].end) : "now"; return `${plural(chs.length, "era")} · ${plural(r.read || 0, "homepage")} · ${y0 === y1 ? y0 : `${y0}–${y1}`}`; })() }),
-      h("a", { class: "again", href: `#find/${r.host}` }, "Run again [+]"))); }
+      h("span", { class: "el-acts" }, h("a", { class: "again", href: `#find/${r.host}` }, "Run again [+]")))); }
+  // only this computer's own shelf can lose a book; the published site never shows this
+  runnerUp().then((ok) => { if (ok) [...runs.children].forEach((li, k) => { const r = recs[k], bt = h("button", { type: "button", class: "again", "aria-label": `Delete ${r.brand}` }, "Delete [×]"); bt.onclick = () => askDelete(r.host, r.brand); li.querySelector(".el-acts").append(bt); }); });
   // six at first (owner: too long); the rest unfold in place
   const FIRST = 6; [...runs.children].forEach((li, k) => li.classList.toggle("later", k >= FIRST)); runs.classList.remove("all");
   $("runs-more").replaceChildren(); if (recs.length > FIRST) { const bt = h("button", { type: "button", "aria-controls": "runs", "aria-expanded": "false", text: `[ All ${recs.length} runs ]` });
@@ -1897,6 +1904,7 @@ function renderVol(host) {
     h("li", {}, h("a", { href: `https://${host}`, target: "_blank", rel: "noopener" }, `Visit ${host}`), h("span", { text: "↗" })),
     h("li", {}, h("button", { type: "button", id: "v-copy" }, "Run it again yourself"), h("span", { text: "copy the command, for your copy of the repo" })));
   $("v-share").onclick = () => openShare(host);
+  runnerUp().then((ok) => { if (ok && $("s-vol").classList.contains("on") && location.hash.startsWith(`#vol/${host}`) && !$("v-del")) { $("v-acts").append(h("li", {}, h("button", { type: "button", id: "v-del" }, "Delete this book"), h("span", { text: "from this computer, to the Trash" }))); $("v-del").onclick = () => askDelete(host, b.name); } });
   $("v-copy").onclick = async () => { try { await navigator.clipboard.writeText(cmd); toast("Copied: " + cmd); } catch { toast(cmd); } };
   $("v-card").onclick = (e) => { if (!INLINE && !e.target.closest(".reader")) readInline(host); }; $("v-visit").href = `https://${host}`; $("v-visit").textContent = `Visit ${host} ↗`;
   // chapters, each opening the book at its era
@@ -2245,7 +2253,7 @@ function liveEras(L, er) {
   L.flipT = setTimeout(next, 600); }
 async function liveEnd(L, st) {
   if (L.done) return; L.done = true; $("d-bg").hidden = true; $("d-stop").hidden = true; $("lv-end").hidden = false; $("lv-notice").hidden = true; const host = L.host;
-  $("lv-warns").replaceChildren(...(st.trouble ? [warnEl(st.trouble)] : [])); $("lv-other").hidden = st.state === "done";
+  $("lv-warns").replaceChildren(...(st.trouble ? [warnEl(st.trouble)] : [])); $("lv-other").hidden = $("lv-del").hidden = st.state === "done"; $("lv-del").onclick = () => askDelete(host, host, KNOWN.has(host));
   if (st.trouble) { $("d-latest").textContent = st.trouble.title; requestAnimationFrame(() => $("lv-end").scrollIntoView({ block: "end", behavior: reduce ? "auto" : "smooth" })); }
   if (st.state === "done") {
     $("lv-msg").textContent = `Bound in ${dur((st.endedAt - st.startedAt) / 1000)} for $${spentOf(st).toFixed(2)}. It is on the shelf.`;
@@ -2259,6 +2267,17 @@ async function liveEnd(L, st) {
         if (r && r.status === 409 && j.busy === host) { pillWatch(host); renderLive(host); return; } /* this site is already being read: watch it */ if (j.trouble) $("lv-warns").replaceChildren(warnEl(j.trouble)); $("lv-msg").textContent = j.trouble ? "Still not fixed." : j.error; } }; } }
 $("d-stop").addEventListener("click", (ev) => { if (!LIVE) return; ev.stopImmediatePropagation(); fetch(`/api/run/${encodeURIComponent(LIVE.host)}/stop`, { method: "POST" }); $("d-latest").textContent = "stopping…"; }, true);
 $("d-bg").addEventListener("click", (ev) => { if (!LIVE) return; ev.stopImmediatePropagation(); pillWatch(LIVE.host); location.hash = "#home"; }, true);
+// deleting a book: asked once, with keeping it as the first answer; the page then loads afresh, since the hero and the wall draw on every book
+function askDelete(host, name, bound = true) {
+  const d = $("del"), yes = $("del-yes"); $("del-t").textContent = `Delete ${name}?`; $("del-err").textContent = ""; yes.disabled = false;
+  $("del-say").textContent = `${bound ? "The book leaves your shelf. " : ""}Everything read for ${host} goes to this computer's Trash, where you can still get it back until you empty it. Reading it again later costs money again.`;
+  yes.onclick = async () => { yes.disabled = true; $("del-err").textContent = "";
+    const r = await fetch("/api/delete", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ host }) }).catch(() => null), j = r ? await r.json().catch(() => ({})) : {};
+    if (!r || !r.ok) { yes.disabled = false; $("del-err").textContent = j.error || "Brand Lore did not answer. Is npm run proto still on?"; return; }
+    try { sessionStorage.setItem("bl-deleted", name); } catch { /* the note is a courtesy */ } if (!$("s-home").classList.contains("on")) history.replaceState(null, "", "#home"); location.reload(); };
+  if (!d.open) d.showModal(); $("del-no").focus(); }
+$("del-no").onclick = () => $("del").close(); $("del").addEventListener("click", (e) => { if (e.target === $("del")) $("del").close(); });
+try { const was = sessionStorage.getItem("bl-deleted"); if (was) { sessionStorage.removeItem("bl-deleted"); setTimeout(() => toast(`${was} was deleted. It is in the Trash.`, 4000), 900); } } catch { /* no storage: no note */ }
 // a finished run's book on the shelf without a reload: the index again, and that brand's data fresh
 async function shelfRefresh(host) {
   const sh = await fetch(`shelf.json?t=${Date.now()}`).then((r) => r.json()).catch(() => null); if (!Array.isArray(sh)) return;

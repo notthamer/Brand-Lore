@@ -54,6 +54,9 @@ npm run proto                   # prints the address to open, usually http://127
 Paste a website into the page. Brand Lore checks what the archive holds, shows the time and the cost, and waits for you to
 say go. The book lands on your shelf when it is bound.
 
+To remove a book, press **Delete** beside it under Runs, or on the book's own page. What was read goes to the Trash. To get
+it back, put its folder back in `data/` and run `npm run proto:build`.
+
 ![Brand Lore reading Linear's archived homepages while the cover fills in](docs/readme/run.png)
 
 ## What it costs
