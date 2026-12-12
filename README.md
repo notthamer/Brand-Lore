@@ -54,6 +54,10 @@ npm run proto                   # prints the address to open, usually http://127
 Paste a website into the page. Brand Lore checks what the archive holds, shows the time and the cost, and waits for you to
 say go. The book lands on your shelf when it is bound.
 
+To send a book to someone, open it and press **Share**. The video and the card are files you can send straight away. **Publish**
+puts that one book online and gives you a link. It uses your own [Vercel](https://vercel.com) account, and shows you the command
+to sign in if you need it. Nothing else in Brand Lore needs Vercel.
+
 To remove a book, press **Delete** beside it under Runs, or on the book's own page. What was read goes to the Trash. To get
 it back, put its folder back in `data/` and run `npm run proto:build`.
 
@@ -85,9 +89,9 @@ on where it left off, and finished work is not paid for twice.
 
 ### What leaves your computer
 
-There is no account and no tracking. Brand Lore talks to the Internet Archive, to the brand's site and the pages it cites,
+There is no Brand Lore account and no tracking. Brand Lore talks to the Internet Archive, to the brand's site and the pages it cites,
 and to Anthropic, which receives homepage screenshots, measurements and text. Your key stays in `.env`, and every book's
-data stays in `data/`. Git ignores both.
+data stays in `data/`. Git ignores both. If you press Publish, that one book goes to your Vercel account, where anyone with the link can see it.
 
 ## Command line
 

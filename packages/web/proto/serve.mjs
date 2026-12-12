@@ -10,6 +10,8 @@
 //   GET  /api/run/<host>/events            Server-Sent Events: the run's state on every change
 //   POST /api/run/<host>/stop              SIGINT to the run's process group; the same run again carries on where it stopped
 //   POST /api/delete {host}                takes a book off this shelf; what was read goes to the Trash (runner/remove.mjs)
+//   GET  /api/publish?host=[&check=1]     the book's link when it is online, how a publish is going; check=1 also asks whether Vercel is signed in
+//   POST /api/publish {host}               puts one book online on the person's own Vercel account (runner/publish.mjs)
 //   GET  /api/shot/<host>/<YYYY-MM>        a month's archived homepage, the moment it is read
 //   GET  /api/status                       the run going now, if any (the page's background pill)
 import http from "node:http";
@@ -23,6 +25,7 @@ import { ratesFrom, quote } from "./runner/quote.mjs";
 import { stagesFor, stops, exitReason, parseKey, normHost, isHost } from "./runner/stages.mjs";
 import { trouble, worst, troubleOf } from "./runner/trouble.mjs";
 import { removeBook } from "./runner/remove.mjs";
+import { publishBook, published, vercelState } from "./runner/publish.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = resolve(HERE, "../../.."), DATA = resolve(process.env.BL_DATA || join(ROOT, "data"));
 // 4173 unless PORT says otherwise; with no PORT given and 4173 taken, the next free one (listen, at the end of this file)
@@ -149,6 +152,7 @@ function runFounded(host, first) {
 }
 
 // ---------- the run ----------
+let PUB = null; // the publish going now, or the last one
 let JOB = null, STARTING = false; const LAST = new Map(), SUBS = new Map(); // host -> last job state; host -> Set of SSE responses
 const lockHolder = async () => { const l = await readJson(join(DATA, ".lock")); return l && l.pid && alive(l.pid) ? l : null; };
 function view(j) { // what the page sees
@@ -325,10 +329,23 @@ async function api(req, res, url) {
       const j = await startJob({ host, step, from, to, timeline: !!b.timeline, resume: !!b.resume }); return send(res, 202, view(j));
     } finally { STARTING = false; }
   }
+  if (parts[1] === "publish" && !parts[2]) {
+    const post = req.method === "POST"; if (post && (!sameOrigin(req) || !/^application\/json/.test(req.headers["content-type"] || ""))) return send(res, 403, { error: "forbidden" });
+    const b = post ? await body(req) : null, host = normHost(post ? b && b.host : url.searchParams.get("host")); if (!isHost(host)) return send(res, 400, { error: "That does not look like a website." });
+    const rec = await published(DATA, host), going = PUB && PUB.host === host ? { state: PUB.state, step: PUB.step, error: PUB.error } : null;
+    if (!post) return send(res, 200, { host, url: (rec && rec.url) || null, going, ...(url.searchParams.get("check") ? { vercel: await vercelState() } : {}) });
+    if (PUB && PUB.state === "going") return send(res, 409, { error: `${PUB.host} is being published. One at a time.` });
+    if (JOB || STARTING) return send(res, 409, { error: "A run is going. Publish when it has finished." }); // its build writes the files a publish packs
+    if (!fs.existsSync(join(DATA, host)) || !fs.existsSync(join(HERE, "b", `${host}.json`))) return send(res, 404, { error: `There is no book for ${host} here.` });
+    const job = (PUB = { host, state: "going", step: "pack", error: null }), v = await vercelState(); if (v.state !== "ready") { PUB = null; return send(res, 409, { error: "Vercel is not signed in.", vercel: v }); }
+    publishBook({ host, web: HERE, data: DATA, user: v.user, onStep: (s) => { job.step = s; } }).then(() => { job.state = "done"; }, (e) => { job.state = "failed"; job.error = e.plain ? e.message : "The book could not be published."; console.error(`publish ${host}: ${e.message}`); });
+    return send(res, 202, { host, going: { state: job.state, step: job.step } });
+  }
   if (req.method === "POST" && parts[1] === "delete" && !parts[2]) {
     if (!sameOrigin(req) || !/^application\/json/.test(req.headers["content-type"] || "")) return send(res, 403, { error: "forbidden" });
     const b = await body(req), host = normHost(b && b.host); if (!isHost(host)) return send(res, 400, { error: "That does not look like a website." });
     // not while anything runs: a run writes into these folders, and its build writes the whole shelf again
+    if (PUB && PUB.state === "going") return send(res, 409, { error: `${PUB.host} is being published. Wait for it to finish, then delete.` });
     const lock = await lockHolder(); if (JOB || STARTING || lock) return send(res, 409, { error: `${JOB ? `${JOB.host} is being read` : "A run is going"}. Stop it or let it finish, then delete.` });
     STARTING = true; // and nothing starts while this goes
     try {

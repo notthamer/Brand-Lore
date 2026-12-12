@@ -36,6 +36,8 @@ if [ -n "${ONLY:-}" ]; then
   [ -f "$out/b/$ONLY.json" ] || { echo "no book for $ONLY" >&2; exit 1; }
   find "$out/b" -name '*.json' ! -name "$ONLY.json" -delete
   ONLY="$ONLY" node -e 'const fs=require("fs"),f=process.argv[1],s=JSON.parse(fs.readFileSync(f,"utf8")).filter((r)=>r.host===process.env.ONLY);if(!s.length){console.error("not on the shelf: "+process.env.ONLY);process.exit(1)}fs.writeFileSync(f,JSON.stringify(s))' "$out/shelf.json"
+  # the hero's file names every brand on this computer; a book sent on its own says nothing of the others
+  ONLY="$ONLY" node -e 'const fs=require("fs"),[f,b]=process.argv.slice(1),r=(x)=>JSON.parse(fs.readFileSync(x,"utf8")),h=r(f),o={density:{}};for(const k of ["fossils","windows","gossip"])o[k]=(h[k]||[]).filter((x)=>x.host===process.env.ONLY);for(const [m,n] of Object.entries((r(b).d||{}).perMonth||{}))o.density[m.slice(0,4)]=(o.density[m.slice(0,4)]||0)+n;fs.writeFileSync(f,JSON.stringify(o))' "$out/hero.json" "$out/b/$ONLY.json"
   sed -i.bak "s#<meta name=\"bl-share\" content=\"books\">#<meta name=\"bl-share\" content=\"books\"><meta name=\"bl-only\" content=\"$ONLY\">#" "$out/index.html" && rm "$out/index.html.bak"
   grep -q 'name="bl-only"' "$out/index.html" || { echo "could not mark the page for one brand" >&2; exit 1; }
 fi

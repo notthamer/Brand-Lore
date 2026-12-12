@@ -1,5 +1,5 @@
 // The share window on a book that is only on this computer (npm run proto, any port in PORT, 4173 by default): it never offers a local
-// address as something to send, it leads with the video, and no frame of the video carries the local address. The same page marked as
+// address as something to send, it leads with Publish (checks/publish.mjs goes the whole way), and no frame of the video carries the local address. The same page marked as
 // published leads with the link. Skips when this machine has no book yet.
 import { chromium } from "playwright";
 const U = `http://127.0.0.1:${process.env.PORT || 4173}/`; let failed = 0; const ok = (name, yes, why = "") => { if (!yes) failed++; console.log(yes ? "ok  " : "FAIL", name, yes ? "" : why); };
@@ -11,7 +11,7 @@ const open = async (published) => { const p = await b.newPage({ viewport: { widt
   await p.goto(`${U}#vol/${host}`); await p.waitForSelector("#v-share"); await p.waitForTimeout(800); await p.click("#v-share"); await p.waitForFunction(() => document.getElementById("share").open); await p.waitForTimeout(600);
   return { p, side: await p.locator("#share .sh-side").innerText(), main: await p.evaluate(() => [...document.querySelectorAll("#share .sh-acts .main")].map((x) => x.id)) }; };
 { const { p, side, main } = await open(false);
-  ok("here: no local address is shown", !/127\.0\.0\.1|localhost/.test(side), side); ok("here: it says nobody else can open the link", /nobody else can open its link/.test(side)); ok("here: the video leads", main.join() === "sh-reel", main.join());
+  ok("here: no local address is shown", !/127\.0\.0\.1|localhost/.test(side), side); if (/update it/i.test(side)) console.log("note: this book is already online; its own link shows"); else { ok("here: it says how to get a link", /put the book online/.test(side), side); ok("here: Publish leads", main.join() === "sh-pub", main.join()); }
   const dl = p.waitForEvent("download", { timeout: 90000 }); await p.click("#sh-reel"); await dl; const drawn = await p.evaluate(() => [...window.__drawn]);
   ok("here: the video names the brand's site", drawn.some((t) => t.includes(host))); ok("here: no frame carries the local address", !drawn.some((t) => /127\.0\.0\.1|localhost/.test(t)), drawn.filter((t) => /127\.|localhost/.test(t)).join()); await p.close(); }
 { const { side, main } = await open(true); ok("published: the link leads, with the book's own page", main.join() === "sh-copy" && side.includes(`books/${host}/`), `${main} ${side}`); }
