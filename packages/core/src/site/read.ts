@@ -23,6 +23,7 @@ import { log } from "../util/log.js";
 import { acquireLock, Breaker, pace } from "../util/pace.js";
 import { labelFromPath, leftOut, pageKey, pageKind, pagePath, type PageKind } from "./discover.js";
 import { suggestPages } from "./run.js";
+import { writeFacts } from "./facts.js";
 
 export const SITE_READINGS_VERSION = "site-readings.v0";
 /** Pages read in one run at most: each is a render per era, at the archive's pace. */
@@ -257,6 +258,8 @@ export async function readPages(opts: ReadOptions): Promise<ReadingsFile> {
     await writeFile(join(siteDir, "readings.json"), JSON.stringify(file, null, 2));
     log.info(`done: ${file.ok} read, ${file.gaps} gap(s), ${file.none} with no copy in the archive, ${(file.durationMs / 1000).toFixed(0)}s`);
     if (file.retryable) log.warn(`${file.retryable} reading(s) failed because the archive was busy or the month has not settled; rerun the same command to retry them`);
+    // what the readings say (titles, lead lines, prices, first and last seen): rules only, written even after a stopped run
+    await writeFacts(siteDir, target.host, now).catch((e) => log.warn(`the facts of the readings could not be written (${(e as Error).message.split("\n")[0]})`));
   }
   return (await readJson<ReadingsFile>(join(siteDir, "readings.json")))!;
 }
