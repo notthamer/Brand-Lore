@@ -374,12 +374,12 @@ const server = http.createServer((req, res) => {
 await restore();
 // the browser that opens old pages comes by itself on the first start; with no connection the shelf still opens (the checks' stand-in needs none)
 if (!process.env.BL_CLI) await import(join(ROOT, "packages/core/bin/browser.js")).then((m) => m.ensureBrowser(console.log)).catch(() => {});
-const FIRST = PORT, badPort = () => { console.error(`Port ${ASKED} cannot be used. Pick a number from 1024 to 65535: PORT=4200 npm run proto`); process.exit(1); };
+const FIRST = PORT, badPort = () => { console.error(`Port ${ASKED} cannot be used. Pick a number from 1024 to 65535: PORT=4200 npm run brandlore`); process.exit(1); };
 if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) badPort();
 server.on("error", (e) => {
   if (e.code === "EADDRINUSE" && !ASKED && PORT < FIRST + 20) { PORT++; return server.listen(PORT, BIND); }
   if (e.code === "EACCES") badPort();
-  console.error(e.code === "EADDRINUSE" ? `Port ${PORT} is already in use by another program. Start Brand Lore on another one: PORT=${PORT + 1} npm run proto`
+  console.error(e.code === "EADDRINUSE" ? `Port ${PORT} is already in use by another program. Start Brand Lore on another one: PORT=${PORT + 1} npm run brandlore`
     : `Brand Lore could not start: ${e.message}`);
   process.exit(1);
 });

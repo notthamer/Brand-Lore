@@ -36,7 +36,7 @@ try {
     await s.stop(); }
   if (usual) usual.close();
   { const s0 = await hold(0), port = s0.address().port, s = start({ PORT: String(port) }), code = await s.gone;
-    ok("a chosen port that is taken: it stops", code === 1, `exit ${code}`); ok("and says what to type", s.out().includes(`PORT=${port + 1} npm run proto`), s.out()); ok("with no wall of code", !/\n\s+at |node:net|throw er/.test(s.out()), s.out()); s0.close(); }
+    ok("a chosen port that is taken: it stops", code === 1, `exit ${code}`); ok("and says what to type", s.out().includes(`PORT=${port + 1} npm run brandlore`), s.out()); ok("with no wall of code", !/\n\s+at |node:net|throw er/.test(s.out()), s.out()); s0.close(); }
   for (const bad of ["99999", "abc"]) { const s = start({ PORT: bad }), code = await Promise.race([s.gone, new Promise((r) => setTimeout(() => r("still running"), 5000))]);
     ok(`PORT=${bad}: it stops and explains`, code === 1 && /Pick a number/.test(s.out()) && !/\n\s+at /.test(s.out()), `${code} ${s.out()}`); await s.stop(); }
 
@@ -60,7 +60,7 @@ try {
       const f = join(WEB, p === "/" ? "index.html" : decodeURIComponent(p)); if (p.startsWith("/api/") || !f.startsWith(WEB) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": TYPES[extname(f)] || "application/octet-stream" }); r.end(fs.readFileSync(f)); });
     await new Promise((r) => srv.listen(0, "127.0.0.1", r)); const b = await chromium.launch(), p = await b.newPage();
     await p.goto(`http://127.0.0.1:${srv.address().port}/#find/new.example`); await p.waitForFunction(() => !document.getElementById("f-none").hidden, null, { timeout: 15000 });
-    const text = await p.textContent("#f-cmd"), lines = text.split("\n").filter((l) => l && !l.startsWith("#")), cmds = lines.map((l) => (l === "npm run proto:build" ? "build" : (/^npx brandlore (\w+) https:\/\/new\.example$/.exec(l) || [])[1]));
+    const text = await p.textContent("#f-cmd"), lines = text.split("\n").filter((l) => l && !l.startsWith("#")), cmds = lines.map((l) => (l === "npm run brandlore:build" ? "build" : (/^npx brandlore (\w+) https:\/\/new\.example$/.exec(l) || [])[1]));
     const want = ["plan", ...stagesFor({ host: "new.example", timeline: true }).map((s) => (s.build ? "build" : s.cli[0]))];
     ok("the commands match the app's own stages, in order", JSON.stringify(cmds) === JSON.stringify(want), `${cmds} / wanted ${want}`); ok("the story is written before the book is bound", cmds.includes("lore") && cmds.indexOf("lore") < cmds.indexOf("build"));
     await b.close(); srv.close(); }

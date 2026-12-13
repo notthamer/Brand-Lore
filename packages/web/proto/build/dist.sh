@@ -6,7 +6,7 @@
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 out="${DIST:-$here/dist}"; export DIST="$out"
-[ -f "$here/shelf.json" ] || { echo "no shelf.json: run npm run proto:build first" >&2; exit 1; }
+[ -f "$here/shelf.json" ] || { echo "no shelf.json: run npm run brandlore:build first" >&2; exit 1; }
 rm -rf "$out"; mkdir -p "$out/img" "$out/b"
 cp "$here"/index.html "$here"/tone.js "$here"/mosaic.js "$here"/wall.js "$here"/spine.js "$here"/book3d.js "$here"/leaf.js "$here"/paper.js "$here"/reel.js "$here"/recap.js "$here"/shelf.json "$here"/hero.json "$out/"
 cp -R "$here/vendor" "$here/assets" "$out/"

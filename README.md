@@ -47,7 +47,7 @@ cd brand-lore
 npm install
 cp .env.example .env            # your settings file
 open -e .env                    # paste your key after ANTHROPIC_API_KEY= and save
-npm run proto                   # prints the address to open, usually http://127.0.0.1:4173
+npm run brandlore               # prints the address to open, usually http://127.0.0.1:4173
 ```
 
 The first start also downloads the browser that opens old pages. It takes about a minute, once.
@@ -60,7 +60,7 @@ puts that one book online and gives you a link. It uses your own [Vercel](https:
 to sign in if you need it. Nothing else in Brand Lore needs Vercel.
 
 To remove a book, press **Delete** beside it under Runs, or on the book's own page. What was read goes to the Trash. To get
-it back, put its folder back in `data/` and run `npm run proto:build`.
+it back, put its folder back in `data/` and run `npm run brandlore:build`.
 
 ![Brand Lore reading Linear's archived homepages while the cover fills in](docs/readme/run.png)
 
@@ -106,7 +106,7 @@ npx brandlore detect https://example.com    # find the eras (paid)
 npx brandlore history https://example.com   # put the history together
 npx brandlore events https://example.com    # find what the homepages announced
 npx brandlore lore https://example.com      # write the story (paid)
-npm run proto:build                         # bind the books on your shelf
+npm run brandlore:build                     # bind the books on your shelf
 ```
 
 For the company's story, run `npx brandlore timeline https://example.com` (paid), then `history` again, before `lore`.

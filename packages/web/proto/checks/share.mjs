@@ -1,4 +1,4 @@
-// The share window on a book that is only on this computer (npm run proto, any port in PORT, 4173 by default): it never offers a local
+// The share window on a book that is only on this computer (npm run brandlore, any port in PORT, 4173 by default): it never offers a local
 // address as something to send, it leads with Publish (checks/publish.mjs goes the whole way), and no frame of the video carries the local address. The same page marked as
 // published leads with the link. Skips when this machine has no book yet.
 import { chromium } from "playwright";

@@ -2153,7 +2153,7 @@ function tryOther() { location.hash = "#home"; setTimeout(() => { const u = $("u
 $("f-other").onclick = tryOther; $("lv-other").onclick = tryOther;
 function showCmds(host) {
   $("f-cmd").textContent = "# inside your copy of github.com/notthamer/Brand-Lore\n" + [`plan`, `ingest`, `extract`, `detect`, `history`, `events`].map((c) => `npx brandlore ${c} https://${host}`).join("\n")
-    + `\n# optional, about $1.00: the company's own story beside the design\nnpx brandlore timeline https://${host}\nnpx brandlore history https://${host}\n# write the story, then bind the book\nnpx brandlore lore https://${host}\nnpm run proto:build`; $("f-none").hidden = false; }
+    + `\n# optional, about $1.00: the company's own story beside the design\nnpx brandlore timeline https://${host}\nnpx brandlore history https://${host}\n# write the story, then bind the book\nnpx brandlore lore https://${host}\nnpm run brandlore:build`; $("f-none").hidden = false; }
 
 // ---------- the live run: everything on this screen moves only when the run does ----------
 let CAPS = null, LIVE = null; const RAIL = { ingest: "Archive", extract: "Looks", detect: "Eras", history: "Facts", events: "Pages", timeline: "Company", history2: "Refacts", lore: "Lore", build: "Bind" };
@@ -2175,7 +2175,7 @@ async function renderLive(host) {
   if (window.BLWall && !reduce) { L.wall = BLWall.mount($("lv-wall"), {}); L.wall.onResize(() => { if (L.weave) L.weave("instant"); }); }
   L.es = new EventSource(`/api/run/${encodeURIComponent(host)}/events`);
   L.es.onmessage = (ev) => { if (LIVE === L) liveUpdate(L, JSON.parse(ev.data)); };
-  L.es.onerror = () => { if (LIVE === L && !L.done) $("d-latest").textContent = "lost the local runner; is npm run proto still on?"; };
+  L.es.onerror = () => { if (LIVE === L && !L.done) $("d-latest").textContent = "lost the local runner; is npm run brandlore still on?"; };
   L.clock = setInterval(() => { if (LIVE === L && L.st) liveClock(L); }, 1000);
   // scrub: run along the strip to see any homepage read so far, large; let go and it is live again
   const strip = $("lv-strip");
@@ -2286,7 +2286,7 @@ function askDelete(host, name, bound = true) {
   $("del-say").textContent = `${bound ? "The book leaves your shelf. " : ""}Everything read for ${host} goes to this computer's Trash, where you can still get it back until you empty it. Reading it again later costs money again.`;
   yes.onclick = async () => { yes.disabled = true; $("del-err").textContent = "";
     const r = await fetch("/api/delete", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ host }) }).catch(() => null), j = r ? await r.json().catch(() => ({})) : {};
-    if (!r || !r.ok) { yes.disabled = false; $("del-err").textContent = j.error || "Brand Lore did not answer. Is npm run proto still on?"; return; }
+    if (!r || !r.ok) { yes.disabled = false; $("del-err").textContent = j.error || "Brand Lore did not answer. Is npm run brandlore still on?"; return; }
     try { sessionStorage.setItem("bl-deleted", name); } catch { /* the note is a courtesy */ } if (!$("s-home").classList.contains("on")) history.replaceState(null, "", "#home"); location.reload(); };
   if (!d.open) d.showModal(); $("del-no").focus();
   pubAsk(host).then((s) => { if (s && s.url && d.open && $("del-t").textContent === `Delete ${name}?`) $("del-say").textContent += " Its published link stays online: take that down in your Vercel account."; }); }
@@ -2998,17 +2998,17 @@ async function pubReady(host) {
 async function pubCheck(host, pressed) {
   const k = $("sh-cmd-k"), was = !$("sh-cmd").hidden; if (was) { k.disabled = true; k.firstChild.textContent = "Checking… "; $("sh-cmd-e").textContent = ""; } else pubSet("Checking Vercel", "", false);
   const s = await pubAsk(host, true); k.disabled = false; k.firstChild.textContent = "I have signed in "; if (!pubHere(host)) return; const v = s && s.vercel;
-  if (!v || v.state === "unreachable") { const why = v ? "Vercel is not answering. Check your connection, then try again." : "Brand Lore did not answer. Is npm run proto still on?"; if (was) $("sh-cmd-e").textContent = why; else { pubSet("Try again", "on Vercel"); shNote(why); } return; }
+  if (!v || v.state === "unreachable") { const why = v ? "Vercel is not answering. Check your connection, then try again." : "Brand Lore did not answer. Is npm run brandlore still on?"; if (was) $("sh-cmd-e").textContent = why; else { pubSet("Try again", "on Vercel"); shNote(why); } return; }
   // signing in is the one thing to do here, so it stands first and Publish steps aside until it is done
   if (v.state !== "ready") { $("sh-pub").hidden = true; $("sh-cmd").hidden = false; $("sh-cmd-t").textContent = v.command; $("sh-cmd-h").textContent = v.state === "missing" ? "Install Vercel and sign in" : "Sign in to Vercel";
     shNote("The video and the card need no account."); if (pressed) $("sh-cmd-e").textContent = "Not signed in yet. Finish in Terminal and in the page it opened, then press again."; if (!was) $("sh-cmd-c").focus(); pubWait(host); return; }
   $("sh-cmd").hidden = true; pubSet("Yes, put it online", v.user || ""); shNote(`Anyone with the link will be able to see this book: its name, its story and its homepage pictures. It goes on your Vercel account${v.user ? `, ${v.user}` : ""}.`);
   $("sh-pub").onclick = async () => { pubSet("Publishing", "", false); const r = await fetch("/api/publish", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ host }) }).catch(() => null), j = r ? await r.json().catch(() => ({})) : {};
-    if (!pubHere(host)) return; if (r && r.ok) return pubWatch(host); $("sh-pub").onclick = () => pubCheck(host); pubSet("Try again", "on Vercel"); shNote(j.error || "Brand Lore did not answer. Is npm run proto still on?"); }; }
+    if (!pubHere(host)) return; if (r && r.ok) return pubWatch(host); $("sh-pub").onclick = () => pubCheck(host); pubSet("Try again", "on Vercel"); shNote(j.error || "Brand Lore did not answer. Is npm run brandlore still on?"); }; }
 async function pubWatch(host) {
   for (;;) { const s = await pubAsk(host); if (!pubHere(host)) return; const g = s && s.going;
     if (g && g.state === "going") { pubSet("Publishing", "about a minute", false); shNote(`${PUB_STEP[g.step] || "Publishing…"} You can close this window; it carries on.`); await new Promise((r) => setTimeout(r, 900)); continue; }
-    await pubReady(host); if (g && g.state === "done") shNote("It is online. Paste the link anywhere: it opens on this book."); else if (g) { pubSet("Try again", "on Vercel"); shNote(g.error || "The book could not be published."); } else if (!s) shNote("Brand Lore did not answer. Is npm run proto still on?"); return; } }
+    await pubReady(host); if (g && g.state === "done") shNote("It is online. Paste the link anywhere: it opens on this book."); else if (g) { pubSet("Try again", "on Vercel"); shNote(g.error || "The book could not be published."); } else if (!s) shNote("Brand Lore did not answer. Is npm run brandlore still on?"); return; } }
 $("sh-cmd-c").onclick = async () => { const c = $("sh-cmd-c"), l = $("sh-cmd-l"); try { await navigator.clipboard.writeText($("sh-cmd-t").textContent); c.classList.add("done"); l.textContent = "Copied"; } catch { getSelection().selectAllChildren($("sh-cmd-t")); l.textContent = "Press ⌘C"; }
   clearTimeout(c._t); c._t = setTimeout(() => { c.classList.remove("done"); l.textContent = "Copy"; }, 2000); };
 $("sh-cmd-k").onclick = () => SHARE.bk && pubCheck(SHARE.bk.host, true);

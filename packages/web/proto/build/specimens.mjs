@@ -1,7 +1,7 @@
 // Type specimens for every era: the heading typeface the era's plate homepage loaded, fetched from that month's archived copy and set
 // in a specimen card (Aa, the alphabet, the era's own headline, its weights), saved as an image under work/atlas/specimens/<host>/.
 // The font bytes are only held in memory to draw the card; no font file is ever written or published (README). Eras that already
-// have a specimen keep it. Run: node packages/web/proto/build/specimens.mjs [host ...]   (then npm run proto:build)
+// have a specimen keep it. Run: node packages/web/proto/build/specimens.mjs [host ...]   (then npm run brandlore:build)
 import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { createRequire } from "node:module";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";

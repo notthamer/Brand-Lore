@@ -53,7 +53,7 @@ for (const g of greys) { const t = props(g, ["#5E6AD2"], `grey ${g}`); if (!t.ne
 for (const x of ["#abc", "ABCDEF", " #5e6ad2 ", "", null, undefined, "not a colour", "#12345", "#gggggg", "rgb(1,2,3)"]) { try { props(x, ["#zzz", null, "#FF385C"], `edge ${JSON.stringify(x)}`); } catch (e) { bad(`edge ${JSON.stringify(x)} threw ${e.message}`); } }
 if (T.tone("#abc").hex.cloth !== T.tone("#aabbcc").hex.cloth) bad("3-digit hex differs from its 6-digit form");
 // 4. every built brand and example (whatever is on file)
-let shelf = []; try { shelf = JSON.parse(readFileSync(new URL("../shelf.json", import.meta.url))); } catch { console.log("no shelf.json yet: run npm run proto:build"); }
+let shelf = []; try { shelf = JSON.parse(readFileSync(new URL("../shelf.json", import.meta.url))); } catch { console.log("no shelf.json yet: run npm run brandlore:build"); }
 for (const b of shelf) if (!b.binding) props(b.colour, b.palette, `book ${b.host}`);
 // 5. hue is kept exactly: two brands a few degrees apart stay apart
 { const a = T.tone("#635BFF").lch.cloth.h, z = T.tone("#5B6BFF").lch.cloth.h; if (Math.abs(a - z) < 2) bad("nearby hues collapsed"); }

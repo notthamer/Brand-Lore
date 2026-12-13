@@ -28,7 +28,7 @@ const KINDS = {
   offline: { who: "mac", stop: false, title: "This Mac looks offline",
     detail: "Neither the archive nor Claude could be reached. Check the connection, then press go." },
   browser: { who: "mac", stop: true, title: "The browser that opens old pages is missing",
-    detail: "Stop Brand Lore with Control-C and start it again with npm run proto: it downloads the browser by itself. Then press go." },
+    detail: "Stop Brand Lore with Control-C and start it again with npm run brandlore: it downloads the browser by itself. Then press go." },
   disk: { who: "mac", stop: true, title: "The disk is full",
     detail: "There is no room to save the homepages. Free some space, then press go." },
 };

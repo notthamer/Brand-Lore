@@ -7,10 +7,16 @@
   "scripts": {
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "proto:build": "sh packages/web/proto/build/build.sh",
-    "proto": "node packages/web/proto/serve.mjs",
-    "proto:check:gpu": "node packages/web/proto/checks/gpu-book.mjs",
-    "proto:check": "for c in paper runner newcomer delete tone mosaic wall shelf share publish chronicle run-live run-trouble perf; do node packages/web/proto/checks/$c.mjs || exit 1; done",
-    "proto:static": "python3 -m http.server 4173 --bind 127.0.0.1 --directory packages/web/proto"
+    "brandlore:build": "sh packages/web/proto/build/build.sh",
+    "brandlore": "node packages/web/proto/serve.mjs",
+    "brandlore:check:gpu": "node packages/web/proto/checks/gpu-book.mjs",
+    "brandlore:check": "for c in paper runner newcomer delete tone mosaic wall shelf share publish chronicle run-live run-trouble perf; do node packages/web/proto/checks/$c.mjs || exit 1; done",
+    "brandlore:static": "python3 -m http.server 4173 --bind 127.0.0.1 --directory packages/web/proto",
+    "start": "node packages/web/proto/serve.mjs",
+    "proto:build": "npm run brandlore:build",
+    "proto": "npm run brandlore",
+    "proto:check:gpu": "npm run brandlore:check:gpu",
+    "proto:check": "npm run brandlore:check",
+    "proto:static": "npm run brandlore:static"
   }
 }
