@@ -5,6 +5,7 @@ import { buildPlan, DEFAULT_STEP, formatPlan } from "./plan.js";
 import { precheckCapture } from "./precheck.js";
 import { type CandidateHooks, gapReason, type RecheckFailure, redoPlan, tryCandidates } from "./candidates.js";
 import { classify } from "./checks.js";
+import { picturesMissing } from "./settle.js";
 import { archiveUrl, renderSnapshot, type RenderResult, VIEWPORT } from "./render.js";
 import { archiveErrorDays, BrandStore, MAX_ARCHIVE_ERROR_DAYS, retryableGap } from "./store.js";
 import { withContext } from "./exit.js";
@@ -166,17 +167,22 @@ export async function runMonth(p: MonthPlan, hooks: CandidateHooks, breaker: Pic
   return { ...base, status: "gap", reason, picked: undefined, attempts: run.attempts, archiveErrorDays: days };
 }
 
+/** The pause before a page shot with pictures missing is read again: long enough for an archive that was refusing requests to ease. */
+export const RESHOOT_WAIT_MS = 10_000;
+
 /**
  * Render one capture and judge it. Archive trouble (a refused connection, a 408, 429 or 5xx, the outage
- * page) waits behind the backoff and, if it outlasts it, becomes an archive_error attempt.
+ * page) waits behind the backoff and, if it outlasts it, becomes an archive_error attempt. A readable page shot while
+ * first-screen pictures were still missing is read once more after a pause, and the shot with fewer missing is the one kept:
+ * a busy archive serves the page and refuses its pictures, and a homepage of empty frames is not what a visitor saw.
  */
-export async function attemptCapture(render: (url: string) => Promise<RenderResult>, store: BrandStore, host: string, month: string, capture: Capture, backoff: { attempts?: number; baseMs?: number } = {}): Promise<Attempt> {
+export async function attemptCapture(render: (url: string) => Promise<RenderResult>, store: BrandStore, host: string, month: string, capture: Capture, backoff: { attempts?: number; baseMs?: number; reshootMs?: number } = {}): Promise<Attempt> {
   const url = archiveUrl(capture.timestamp, capture.original);
   const t0 = Date.now();
   try {
     // The archive's outage page arrives as a normal render; classify names it archive_error, and it waits
     // behind the same backoff as a refused connection or a 5xx.
-    const { facts, artifacts, check } = await withBackoff(async () => {
+    let { facts, artifacts, check } = await withBackoff(async () => {
       const r = await render(url);
       const verdict = classify(r.facts, host);
       if (!verdict.ok && verdict.reason === "archive_error") throw new RetryableError(verdict.detail ?? "archive trouble");
@@ -185,6 +191,16 @@ export async function attemptCapture(render: (url: string) => Promise<RenderResu
       ...backoff,
       onRetry: (err, delay, n) => log.warn(`${month} archive unreachable (${err.message.split("\n")[0]}), retry ${n} in ${(delay / 1000).toFixed(0)}s`),
     });
+    const missing = picturesMissing(facts);
+    if (check.ok && artifacts && missing > 0) {
+      log.warn(`${month} ${capture.timestamp} shot with ${missing} first-screen picture(s) missing; reading the same copy once more`);
+      await new Promise((r) => setTimeout(r, backoff.reshootMs ?? RESHOOT_WAIT_MS));
+      const again = await render(url).catch(() => null);
+      const verdict = again ? classify(again.facts, host) : null;
+      if (again?.artifacts && verdict?.ok && picturesMissing(again.facts) < missing) ({ facts, artifacts, check } = { ...again, check: verdict });
+      const left = picturesMissing(facts);
+      if (left > 0) log.warn(`${month} ${capture.timestamp} kept with ${left} picture(s) still missing; "ingest --rerender-unsettled" reads it again later`);
+    }
     // Keep bulky text out of meta.json; the sample is only for error sniffing.
     const slimFacts = { ...facts, bodyTextSample: facts.bodyTextSample.slice(0, 200) };
     if (check.ok && artifacts) {

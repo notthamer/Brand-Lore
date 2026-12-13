@@ -60,6 +60,22 @@ describe("archive trouble during a month (#5)", () => {
     expect(attempt).toMatchObject({ result: "error", reason: "archive_error" });
   });
 
+  it("a page shot with first-screen pictures missing is read once more, and the better shot is kept", async () => {
+    const shot = (imagesBroken: number, html: string): RenderResult => ({ facts: { ...healthy, settle: { ms: 1, imagesBroken, videosReady: true, stable: true } }, artifacts: { html, css: [], hero: Buffer.from(""), full: Buffer.from("") } });
+    const read = async (shots: (RenderResult | Error)[]) => { let n = 0; const render = vi.fn(async (): Promise<RenderResult> => { const r = shots[Math.min(n++, shots.length - 1)]; if (r instanceof Error) throw r; return r; });
+      const attempt = await attemptCapture(render, store, "example.com", plan.month, row("20240115000000"), { ...fastBackoff, reshootMs: 0 }); return { attempt, calls: render.mock.calls.length }; };
+    // every picture there: one reading
+    let r = await read([shot(0, "<a>")]); expect(r.calls).toBe(1); expect(r.attempt.result).toBe("ok");
+    // pictures missing, there on the second reading: the second is kept
+    r = await read([shot(4, "<a>"), shot(0, "<b>")]); expect(r.calls).toBe(2); expect(r.attempt.facts?.settle?.imagesBroken).toBe(0);
+    // never more than one extra reading; fewer missing still wins
+    r = await read([shot(4, "<a>"), shot(2, "<b>"), shot(0, "<c>")]); expect(r.calls).toBe(2); expect(r.attempt.facts?.settle?.imagesBroken).toBe(2);
+    // a second reading that is no better, unreadable, or fails outright never loses the first
+    r = await read([shot(2, "<a>"), shot(5, "<b>")]); expect(r.attempt).toMatchObject({ result: "ok" }); expect(r.attempt.facts?.settle?.imagesBroken).toBe(2);
+    r = await read([shot(2, "<a>"), { facts: { ...healthy, httpStatus: 502 } }]); expect(r.attempt.result).toBe("ok"); expect(r.attempt.facts?.settle?.imagesBroken).toBe(2);
+    r = await read([shot(2, "<a>"), new Error("net::ERR_CONNECTION_REFUSED")]); expect(r.calls).toBe(2); expect(r.attempt.result).toBe("ok");
+  });
+
   it("an outage that clears inside the backoff renders the month ok", async () => {
     let n = 0;
     const artifacts = { html: "<html></html>", css: [], hero: Buffer.from(""), full: Buffer.from("") };

@@ -106,8 +106,8 @@ const toHex = (c: Rgb) => `#${hex2(c.r)}${hex2(c.g)}${hex2(c.b)}`;
 
 /**
  * Let the first screen finish arriving before it is shot, as a visitor would have seen it (ingest/settle.ts says why). First its
- * media: every image in the first screen complete (one that failed is asked for once more, since archive assets fail
- * transiently), every video filling a fifth of it or more at a frame, the web fonts loaded. Then the screen itself: small frames
+ * media: every image in the first screen complete (one that failed is asked for again, at once and then after two pauses,
+ * since archive assets fail transiently), every video filling a fifth of it or more at a frame, the web fonts loaded. Then the screen itself: small frames
  * every SETTLE_STEP_MS until two in a row barely differ, with videos and canvases masked (a looping hero never holds still), which
  * lets an intro animation or a preloader play out. Nothing is started or reloaded; the page's own scripts decide what plays.
  */
@@ -117,13 +117,22 @@ async function settleFirstScreen(page: Page): Promise<NonNullable<RenderFacts["s
     const sleep = (t: number) => new Promise((r) => setTimeout(r, t)), until = Date.now() + ms;
     const inView = (el: Element) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
     const imgs = [...document.images].filter((im) => inView(im) && !!im.currentSrc);
-    for (const im of imgs) if (im.complete && im.naturalWidth === 0) { const s = im.src; im.src = ""; im.src = s; }
+    const failed = () => imgs.filter((im) => im.complete && im.naturalWidth === 0);
+    const askAgain = () => { for (const im of failed()) { const s = im.src; im.src = ""; im.src = s; } };
+    askAgain();
     const vids = [...document.querySelectorAll("video")].filter((v) => {
       const r = v.getBoundingClientRect();
       return inView(v) && r.width * r.height >= innerWidth * innerHeight * 0.2 && !!(v.currentSrc || v.querySelector("source"));
     });
     const pending = () => imgs.some((im) => !im.complete) || vids.some((v) => v.readyState < 2 && !v.error);
     while (Date.now() < until && pending()) await sleep(250);
+    // a picture the archive refused is asked for again after a pause, twice at most: its refusals pass in seconds, and asking at
+    // once (above) meets the same refusal (owner's run of 2026-12-14: the page arrived, its pictures did not)
+    for (const wait of [2500, 6000]) {
+      if (!failed().length || Date.now() + wait >= until) break;
+      await sleep(wait); askAgain();
+      while (Date.now() < until && pending()) await sleep(250);
+    }
     await Promise.race([document.fonts.ready, sleep(Math.max(0, until - Date.now()))]);
     return { imagesBroken: imgs.filter((im) => !im.complete || im.naturalWidth === 0).length, videosReady: vids.every((v) => v.readyState >= 2) };
   }, SETTLE_MEDIA_MS).catch(() => ({ imagesBroken: 0, videosReady: true }));

@@ -37,6 +37,9 @@ export function frameChange(a: Float32Array, b: Float32Array, delta = CELL_DELTA
   return changed / a.length;
 }
 
+/** How many first-screen pictures had not arrived when the page was shot; 0 for a render without the settle step. */
+export const picturesMissing = (facts: Pick<RenderFacts, "settle"> | undefined): number => facts?.settle?.imagesBroken ?? 0;
+
 /**
  * Why a captured month's first screen may not be what a visitor saw, or undefined. A render with the settle step says so itself
  * (a hero video that never reached a frame, first-screen images that never loaded); an older render is suspect when a video
