@@ -233,6 +233,8 @@ body.shared .mb-nav, body.shared .v-top, body.shared .v-titles, body.shared .v-n
 .mbar a { color: inherit; text-decoration: none; transition: color .25s; }
 .mb-word { font: 900 24px/1 "Doto", ui-monospace, monospace; color: #efede8 !important; letter-spacing: 0; text-transform: none; }
 /* the mark (owner's pick, 2026-12-11: "The Watching Eye, in dots"): the archive's eye, its pupil a star of dots, made of the dots it kept */
+.mb-mark { isolation: isolate; } .mb-mark .mb-glint { display: none; mix-blend-mode: multiply; } .mb-word.glint .mb-glint { display: inline; }
+.mb-word.glint span { background: #efede8 linear-gradient(100deg, #efede8 0, #FF3C00 20%, #CD8407 32%, #E4F222 44%, #455DD3 56%, #533AFD 68%, #FF385C 80%, #efede8 100%) no-repeat -9999px 0; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 .mb-word { display: inline-flex; align-items: center; gap: 12px; } .mb-mark { height: 26px; width: auto; flex: none; }
 .mb-nav { display: flex; gap: 30px; margin-left: auto; }
 .mb-nav a { position: relative; } .mb-nav a:hover, .mb-nav a:focus-visible, .mb-nav a[aria-current="true"] { color: #efede8; }
@@ -354,7 +356,7 @@ html.snap #hero, html.snap #shelf, html.snap #dband, html.snap #s-home > .band-b
 /* ---------- the live run (#draw/<host>/live): the wall weaves from each homepage as it is read, a strip of everything read so far to scrub,
    the year ticking, the eras splitting the strip, before and after at every change ---------- */
 #s-draw:not(.live) :is(.lv-wall, .lv-peek, .lv-flip, .lv-year, .lv-strip, .lv-only, .lv-end) { display: none !important; } #s-draw.live .replay-only, #s-draw.live #d-plates { display: none; }
-#s-draw.live { overflow: hidden; padding-bottom: 150px; } #s-draw.live .run-grid, #s-draw.live .run-back { position: relative; z-index: 2; }
+#s-draw.live { overflow: hidden; padding-top: 76px; padding-bottom: 150px; } #s-draw.live .run-grid, #s-draw.live .run-back { position: relative; z-index: 2; }
 .lv-wall { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: .55; }
 .lv-peek { position: fixed; left: 4%; top: 90px; width: 52%; aspect-ratio: 16 / 10; z-index: 1; opacity: 0; transform: scale(.98); transition: opacity .25s, transform .25s; pointer-events: none; border-radius: 10px; overflow: hidden; box-shadow: 0 40px 90px -20px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.14); }
 .lv-peek.on { opacity: 1; transform: none; } .lv-peek img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; background: #fff; }
@@ -962,8 +964,8 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 999; pointer-even
 /* the color band of the website's footer: it crosses the home hero once when the platform opens, tinting the wall and the lettering (multiply leaves the black black), then it is removed */
 .g-band { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; mix-blend-mode: multiply; } /* the box stays the hero's size; only its ::before moves, so nothing ever reaches past the screen */
 .g-band::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 60%; transform: translateX(-110%); -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); background: linear-gradient(100deg, transparent 0, #FF3C00 20%, #CD8407 32%, #E4F222 44%, #455DD3 56%, #533AFD 68%, #FF385C 80%, transparent 100%); }
-.g-band.sweep::before { animation: g-sweep 2.6s cubic-bezier(.45,.05,.35,1) .35s both; } .g-band.now::before { animation-delay: 0s; } /* asked for by a hover on the logo: no wait */
-.g-band-across { position: fixed; z-index: 940; mix-blend-mode: color; } /* off the home hero the same band crosses the whole window, under the top bar; it colors what is there and leaves its brightness, so a book's own page stays readable (multiply turned a colored page black) */ @keyframes g-sweep { from { transform: translateX(-110%); } to { transform: translateX(180%); } }
+.g-band.sweep::before { animation: g-sweep 2.6s cubic-bezier(.45,.05,.35,1) .35s both; }
+@keyframes g-sweep { from { transform: translateX(-110%); } to { transform: translateX(180%); } }
 .ghero > .gbar, .ghero > .gsent { position: relative; z-index: 1; }
 .ghero { cursor: crosshair; } .ghero .gbar, .ghero .gsent > * { cursor: auto; }
 /* the era line and the pills sit on frosted glass, so they read over the busiest part of the wall (owner, 2026-12-05: "this part seems not really clear") */
@@ -3039,16 +3041,21 @@ let SWEPT = false; function sweepOnce() { const b = $("g-band"); if (!b || SWEPT
   b.addEventListener("animationend", () => b.remove(), { once: true });
   const go = () => requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add("sweep"))), ready = () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(go, go);
   if (document.readyState === "complete") ready(); else addEventListener("load", ready, { once: true }); }
-// A hover on the logo sends the band across again, every time (owner, 2026-12-13). On the home hero it is the opening's own band, in
-// the same place; anywhere else it crosses the window. One at a time: a second hover while one is crossing does nothing.
-function sweepAgain() { if (reduce) return;
-  // a band left on a screen that was closed mid-crossing never ends (a hidden element's animation stops): it is cleared, not waited for
-  for (const o of document.querySelectorAll(".g-band.sweep")) { if (o.getClientRects().length) return; o.remove(); }
-  const b = h("i", { class: "g-band sweep now", "aria-hidden": "true" }), hero = $("hero"), shade = hero && hero.querySelector(".g-shade");
-  b.addEventListener("animationend", () => b.remove(), { once: true });
-  const r = hero ? hero.getBoundingClientRect() : null, seen = r && r.height > 0 && r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5; // the hero fills most of the window
-  if (shade && seen) shade.after(b); else { b.classList.add("g-band-across"); document.body.append(b); } }
-$("mb-home").addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") sweepAgain(); });
+// A hover on the logo passes the shelf's colors through the logo itself, the mark's pixels and the letters, and through nothing
+// else on the page (owner, 2026-12-14; it used to cross the hero or the whole window). One at a time; none with reduced motion.
+function logoGlint() { const a = $("mb-home"), svg = a.querySelector("svg"), word = a.querySelector("span"); if (reduce || !svg || !word || a.classList.contains("glint")) return;
+  const NS = "http://www.w3.org/2000/svg", ar = a.getBoundingClientRect(), sr = svg.getBoundingClientRect(), wr = word.getBoundingClientRect(), L = ar.width, B = Math.round(L * 0.9), k = sr.width / 18.667, ms = 1100;
+  if (!svg.querySelector("#mb-grad")) { // the band inside the mark: multiplied over the mark's own pixels, so the dark ground stays dark
+    const g = document.createElementNS(NS, "linearGradient"); g.id = "mb-grad"; for (const [o, c] of [[0, "#fff"], [20, "#FF3C00"], [32, "#CD8407"], [44, "#E4F222"], [56, "#455DD3"], [68, "#533AFD"], [80, "#FF385C"], [100, "#fff"]]) { const st = document.createElementNS(NS, "stop"); st.setAttribute("offset", `${o}%`); st.setAttribute("stop-color", c); g.append(st); }
+    const r = document.createElementNS(NS, "rect"); r.setAttribute("class", "mb-glint"); r.setAttribute("height", "11"); r.setAttribute("fill", "url(#mb-grad)"); svg.append(g, r); }
+  const band = svg.querySelector(".mb-glint"); band.setAttribute("width", (B / k).toFixed(3)); a.classList.add("glint");
+  // one band for the whole logo: each part shows the piece of it that is over that part
+  const x0 = wr.left - ar.left, opts = { duration: ms, easing: "cubic-bezier(.45,.05,.35,1)" };
+  word.style.backgroundSize = `${B}px 100%`;
+  band.animate([{ transform: `translateX(${(-B / k).toFixed(3)}px)` }, { transform: `translateX(${(L / k).toFixed(3)}px)` }], opts);
+  const an = word.animate([{ backgroundPositionX: `${Math.round(-B - x0)}px` }, { backgroundPositionX: `${Math.round(L - x0)}px` }], opts);
+  const done = () => { a.classList.remove("glint"); word.style.backgroundSize = ""; }; an.onfinish = done; an.oncancel = done; }
+$("mb-home").addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") logoGlint(); });
 addEventListener("hashchange", route);
 // a tab left open (a long run is watched for hours) keeps the code it loaded; when the page on disk changes, say so once, quietly, and let the reader reload
 { let was = null; const look = () => fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then((r) => { const v = r.headers.get("last-modified") || r.headers.get("etag"); if (!v) return; if (was === null) { was = v; return; }
