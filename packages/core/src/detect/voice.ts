@@ -126,7 +126,7 @@ export function heroCopy(html: string, opts: { brand?: string; host?: string } =
   }
   const ctas: string[] = [];
   for (const m of h.matchAll(/<(a|button)\b[^>]*(?:class="[^"]*(?:btn|button|cta)[^"]*"|type="submit")[^>]*>([\s\S]*?)<\/\1>/gi)) {
-    const t = text(m[2]); if (t && t.length <= 40 && !ctas.includes(t)) ctas.push(t);
+    const t = once(lineText(m[2])); if (t && t.length <= 40 && !ctas.includes(t)) ctas.push(t);
     if (ctas.length >= 6) break;
   }
   return { headline, subhead, ctas };

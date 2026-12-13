@@ -7,7 +7,7 @@ import { chromium, type Browser } from "playwright";
 import { MEASURE_VIEWPORT } from "./measure.js";
 import { NOWHERE } from "./reading.js";
 
-export const WORDS_VERSION = 1;
+export const WORDS_VERSION = 2;
 /** One line of the first screen that could be its headline, and the line a visitor reads under it. */
 export interface SeenLine { text: string; under: string; size: number; tag: string }
 /** The first screen's lines, the likeliest headline first. */
@@ -50,7 +50,9 @@ function readWords(): SeenLine[] {
     let out = "", last: Bit | undefined;
     for (const b of list) {
       const t = b.node.data.replace(/\s+/g, " ");
-      const apart = last && (b.top > last.bottom - last.size * 0.3 || b.bottom < last.top + last.size * 0.3 || b.left - last.right > b.size * 0.12 || last.right - b.left > b.size);
+      // letters drawn one by one stand further apart than letters set together
+      const loose = last && last.node.data.trim().length === 1 && b.node.data.trim().length === 1 ? 0.4 : 0.12;
+      const apart = last && (b.top > last.bottom - last.size * 0.3 || b.bottom < last.top + last.size * 0.3 || b.left - last.right > b.size * loose! || last.right - b.left > b.size);
       out += (apart ? " " : "") + t; last = b;
     }
     return out.replace(/\s+/g, " ").replace(/ +([.,!?])(?=\s|$)/g, "$1").trim();

@@ -54,7 +54,7 @@ describe("the design kit", () => {
   it("says the era's type, sizes, colours with contrast, palette, corners, depth, motion, icons and style", () => {
     const t = kitText(4, kit);
     for (const bit of ["Era 4's kit, measured on its April 2022 homepage", "display type Sohne by Klim (sans grotesk, weights 300 to 700, variable)", "the page's largest heading 94 px with -0.04 em tracking, body 14 px at 1.43 line height",
-      "primary colour #635BFF, button #0A2540, text #0A2540 on #FFFFFF", "text contrast 15.5:1", "palette #0A2540 54%, #FFFFFF 17%", "corners full (17 px)", "shadow depth 3 of 4", "motion moderate 200 ms ease-out, hover fade", "icons outline 1.5 px stroke (svg-inline)", "style Gradient / Aurora (gradient-rich, polished), textures gradient"])
+      "primary colour #635BFF, button #0A2540, text #0A2540 on #FFFFFF", "text contrast 15.5:1", "flat colours besides any photo or picture: #0A2540, #FFFFFF", "corners full (17 px)", "shadow depth 3 of 4", "motion moderate 200 ms ease-out, hover fade", "icons outline 1.5 px stroke (svg-inline)", "style Gradient / Aurora (gradient-rich, polished), textures gradient"])
       expect(t).toContain(bit);
     expect(t).not.toMatch(/monospace/);
   });

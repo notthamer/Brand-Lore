@@ -78,7 +78,8 @@ export function kitText(n: number, k: KitInput): string {
   if (c.primary) parts.push(`primary colour ${c.primary}${c.cta && c.cta !== c.primary ? `, button ${c.cta}` : ""}${c.text ? `, text ${c.text}` : ""}${c.surface ? ` on ${c.surface}` : ""}`);
   if (c.text && c.surface && HEX.test(c.text) && HEX.test(c.surface)) parts.push(`text contrast ${contrast(c.text, c.surface).toFixed(1)}:1`);
   const pal = (c.palette ?? []).slice(0, 5).filter((x) => HEX.test(x.hex));
-  if (pal.length) parts.push(`palette ${pal.map((x) => `${x.hex} ${Math.round(x.share * 100)}%`).join(", ")}`);
+  // no shares: photos and pictures are not counted, so a share of the palette is never a share of the page a reader sees
+  if (pal.length) parts.push(`flat colours besides any photo or picture: ${pal.map((x) => x.hex).join(", ")}`);
   if (k.shape?.radius) parts.push(`corners ${k.shape.radius}${k.shape.radiusPx !== undefined && k.shape.radiusPx < PILL_PX ? ` (${Math.round(k.shape.radiusPx)} px)` : ""}`);
   if (k.elevation?.shadowDepth !== undefined) parts.push(`shadow depth ${k.elevation.shadowDepth} of 4`);
   const m = k.motion; if (m?.durations?.medianMs) parts.push(`motion ${m.durations.tempo ?? ""} ${m.durations.medianMs} ms${m.easing?.family ? ` ${m.easing.family}` : ""}${m.hover?.dominant ? `, hover ${m.hover.dominant}` : ""}`.replace("  ", " "));
@@ -139,7 +140,7 @@ export function buildFacts(h: HistoryInput, copy: CopyInput | null, lastMonth?: 
     if (e.titleDraft?.text) parts.push(`its ${e.titleDraft.rule === "title_tag" ? "browser-tab title (not a headline on the page)" : "homepage headline"} was "${visible(e.titleDraft.text)}"`);
     if (v?.one_line) parts.push(`its voice: ${v.one_line.replace(/\.$/, "")}`);
     if (v?.audience) parts.push(`it spoke to ${v.audience}`);
-    if (v?.category_phrase) parts.push(`it called itself "${v.category_phrase}"`);
+    if (v?.category_phrase) parts.push(`its copy names what it offers as "${v.category_phrase}"`);
     if (e.reading?.voiceDrift?.audienceChanged) parts.push("its audience changed from the era before");
     if (e.reading?.voiceDrift?.categoryChanged) parts.push("how it named its category changed from the era before");
     facts.push({ id: `E${e.number}`, kind: "era", era: e.number, month: e.start, text: sentence(parts.join("; ")) });

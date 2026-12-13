@@ -25,7 +25,7 @@ describe("the headline a visitor reads (real Chromium)", () => {
   it("puts a headline in pieces back together", async () => {
     expect((await read("<h1>Fresh bread,</h1><h1>every single day</h1>")).headline).toBe("Fresh bread, every single day");
     expect((await read('<h1 style="position:absolute;width:1px;height:1px;overflow:hidden">Learns how you bake, then bakes.</h1><p style="font-size:60px">Learns how you bake,</p><div style="height:300px"></div><p style="font-size:60px;text-align:right">then bakes.</p>')).headline).toBe("Learns how you bake, then bakes.");
-    expect((await read('<h1 style="display:flex"><span>B</span><span>a</span><span>k</span><span>e</span><span style="margin-left:14px">b</span><span>read</span></h1>')).headline).toBe("Bake bread");
+    expect((await read('<h1 style="display:flex"><span>B</span><span style="margin-left:8px">a</span><span style="margin-left:8px">k</span><span style="margin-left:8px">e</span><span style="margin-left:26px">b</span><span>read</span></h1>')).headline).toBe("Bake bread");
   }, 30_000);
 });
 
