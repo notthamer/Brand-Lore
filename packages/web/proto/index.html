@@ -333,6 +333,7 @@ html.snap #hero, html.snap #shelf, html.snap #dband, html.snap #s-home > .band-b
 .q-why summary::-webkit-details-marker, .q-more summary::-webkit-details-marker { display: none; }
 .q-why summary::after, .q-more summary::after { content: " +"; } .q-why[open] summary::after, .q-more[open] summary::after { content: " –"; }
 .q-why summary:hover, .q-more summary:hover { color: #EFEDE8; } .q-why small { display: block; margin-top: 6px; }
+.q-stop { display: block; margin-top: 6px; border: 0; background: none; padding: 0; cursor: pointer; font: 11px "Geist Mono", var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #9A968F; text-decoration: underline; text-underline-offset: 3px; } .q-stop:hover, .q-stop:focus-visible { color: #EFEDE8; }
 .q-more { margin-top: -4px; } .q-more[open] .q-parts { margin-top: 10px; }
 .q-parts { margin: 0; display: grid; gap: 6px; } .q-parts div { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: baseline; font-size: 13px; color: #B9B6B0; }
 .q-parts dt small { color: #8F8B85; font-size: 12px; margin-left: 6px; } .q-parts dd { margin: 0; font: 12px "Geist Mono", var(--mono); color: #9A968F; text-align: right; } .q-parts dd.usd { color: #EFEDE8; min-width: 92px; }
@@ -2044,18 +2045,27 @@ async function renderQuote(host) {
   // with no working key Claude can read nothing, so nothing is said to be on its way: both readings wait for Check again
   // (owner, 2026-12-14: it said "Searching the web", then "Claude is reading" for 100 seconds, under the notice that there is no key)
   const noClaude = !!(blocked && blocked.who === "claude"); if (noClaude) d.identityPending = false;
-  let idEls = [], fd = d.founded || null, fdPending = !fd && !noClaude;
+  // "Stop the search" (owner, 2026-12-14: a personal website has no company to look up): both readings end, here and on the server, and
+  // the choice is kept for this site on this computer until "Search after all"
+  const NOS = `bl-nosearch:${host}`; let skipped = false; try { skipped = localStorage.getItem(NOS) === "1"; } catch { /* no storage: it is asked each time */ }
+  if (skipped) d.identityPending = false;
+  let idEls = [], fd = d.founded || null, fdPending = !fd && !noClaude && !skipped;
+  const stopSearch = () => { skipped = true; fdPending = false; d.identityPending = false; try { localStorage.setItem(NOS, "1"); } catch {}
+    fetch("/api/quote/stop", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ host }) }).catch(() => {}); showId(); update(); };
+  const stopBt = () => { const bt = h("button", { type: "button", class: "q-stop", text: "Stop the search" }); bt.onclick = stopSearch; return bt; };
+  const againBt = () => { const bt = h("button", { type: "button", class: "q-stop", text: "Search after all" }); bt.onclick = () => { try { localStorage.removeItem(NOS); } catch {} renderQuote(host); }; return bt; };
   const fy = (x) => (x && x.length === 4 ? x : fm(x)), site = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
   const showId = () => { idEls.forEach((e) => e.remove()); idEls = [];
-    if (fdPending) idEls.push(row(`When ${name} began`, h("span", { class: "q-wait" }, h("i"), "Searching the web"), "A few seconds. You can bind now or wait."));
+    if (fdPending) idEls.push(row(`When ${name} began`, h("span", { class: "q-wait" }, h("i"), "Searching the web"), ["A few seconds. You can bind now or wait.", stopBt()]));
     else if (fd && fd.startMonth) {
       // a brand of a larger company is dated by its own launch, its parent named beside it (Stripe Press is 2018, not Stripe's 2010)
       const own = !!(fd.parentCompany && fd.brandStart), launch = fd.brandStart && fd.brandStart !== fd.companyFounded ? ` · launched ${fy(fd.brandStart)}` : "";
       const when = own ? `${fy(fd.brandStart)} · part of ${fd.parentCompany}${fd.companyFounded ? `, founded ${fy(fd.companyFounded)}` : ""}` : `${fy(fd.companyFounded || fd.brandStart)}${fd.companyFounded ? launch : ""}`;
       idEls.push(row(own || !fd.companyFounded ? "Launched" : "Founded", h("span", {}, `${when} `, h("span", { class: `q-conf ${fd.confidence}`, text: `${fd.confidence} confidence` })),
         [fd.reason, " ", ...(fd.sources || []).flatMap((x, i) => [i ? " · " : "", h("a", { href: x.url, target: "_blank", rel: "noopener", title: x.title }, site(x.url))])], "Why, and sources")); }
-    else if (d.identityPending) idEls.push(row(`Where ${name} begins`, h("span", { class: "q-wait" }, h("i"), "Claude is reading its old homepages"), "A minute or two on a slow day; it lands on the window when done. You can bind now or wait."));
+    else if (d.identityPending) idEls.push(row(`Where ${name} begins`, h("span", { class: "q-wait" }, h("i"), "Claude is reading its old homepages"), ["A minute or two on a slow day; it lands on the window when done. You can bind now or wait.", stopBt()]));
     else if (id.startMonth) idEls.push(row(`Where ${name} begins`, fm(id.startMonth), [id.startReason, `Claude's reading (${id.model || "model not recorded"}, ${id.confidence || "unrated"} confidence)`].filter(Boolean).join(" ")));
+    else if (skipped) idEls.push(row(`Where ${name} begins`, "Not searched", ["You stopped the search, so the window starts at the archive's first capture.", againBt()]));
     if (!d.identityPending && id.previousOwner && id.previousOwnerUntil) idEls.push(row("Before that", `to ${fm(id.previousOwnerUntil)}`, "Captures before then belong to someone else."));
     $("f-facts").append(...idEls); };
   showId();
@@ -2130,12 +2140,12 @@ async function renderQuote(host) {
     requestAnimationFrame(go); };
   const named = (n) => { if (n && name === host) { name = n; $("f-title").textContent = name; } };
   // the web's answer (a few seconds): when the company was founded, with a confidence and sources
-  const landFounded = (f, trouble) => { if (!here()) return; fdPending = false; fd = f && f.startMonth ? f : null; if (fd) named(fd.brandName);
+  const landFounded = (f, trouble) => { if (!here() || skipped) return; fdPending = false; fd = f && f.startMonth ? f : null; if (fd) named(fd.brandName);
     // one notice a problem, whichever reading meets it first (the archive's reading can land before the web's)
     if (trouble && ![...$("f-warns").children].some((x) => x.dataset.kind === trouble.kind)) $("f-warns").append(warnEl({ ...trouble, stop: false, note: "The web search did not answer; Claude's reading of the archive will place the window instead." }));
     showId(); if (fd && fd.confidence !== "low") glide(); else if (!d.identityPending && id.startMonth) glide(); else update(); };
   // the archive's reading (slower): a previous owner; it places the window only when the web had no date
-  const land = (idn, notes) => { if (!here()) return; d.identityPending = false; id = idn || {}; named(id.brandName); showId();
+  const land = (idn, notes) => { if (!here() || skipped) return; d.identityPending = false; id = idn || {}; named(id.brandName); showId();
     const said = new Set([...$("f-warns").children].map((x) => x.dataset.kind)); // one notice a problem, though two readings met it
     if (notes && notes.length && !(fd && fd.startMonth)) $("f-warns").append(...notes.filter((t) => !said.has(t.kind)).map(warnEl));
     if (fdPending || (fd && fd.startMonth)) return update(); if (id.startMonth) glide(); else update(); };

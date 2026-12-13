@@ -86,10 +86,13 @@ const PLANS = new Map();
 // one is the archive's month index alone (no identity, no daily capture lookup; about ten seconds for a new site), the second adds
 // Claude's reading of where the brand begins (half a minute more the first time, then cached in identity.json).
 const QUICK = ["--no-identity", "--no-captures"], WITH_IDENTITY = ["--no-captures"];
+// the two readings a quote starts (where the brand begins, when it was founded), by host, so "Stop the search" can end them
+const LOOKUPS = new Map(); const lookup = (host, child) => { const set = LOOKUPS.get(host) || new Set(); set.add(child); LOOKUPS.set(host, set); child.on("close", () => { set.delete(child); if (!set.size) LOOKUPS.delete(host); }); };
 function runPlan(host, extra = QUICK) {
   const key = `${host} ${extra.join(" ")}`, hit = PLANS.get(key); if (hit && Date.now() - hit.at < 10 * 60_000) return hit.p;
   const p = new Promise((ok) => {
     const child = spawn(process.execPath, [CLI, "plan", `https://${host}`, "--json", ...extra], { cwd: ROOT, env: { ...process.env, FORCE_COLOR: "0" } });
+    if (extra === WITH_IDENTITY) lookup(host, child);
     let out = "", err = ""; child.stdout.on("data", (d) => (out += d)); child.stderr.on("data", (d) => (err += d));
     const t = setTimeout(() => child.kill("SIGTERM"), 180_000);
     child.on("close", (code) => { clearTimeout(t); let plan = null; try { plan = JSON.parse(out); } catch {}
@@ -146,6 +149,7 @@ function runFounded(host, first) {
   const hit = FOUND.get(host); if (hit && Date.now() - hit.at < 10 * 60_000) return hit.p;
   const p = new Promise((ok) => {
     const child = spawn(process.execPath, [CLI, "founded", `https://${host}`, "--json", ...(first ? ["--first", first] : [])], { cwd: ROOT, env: { ...process.env, FORCE_COLOR: "0" } });
+    lookup(host, child);
     let out = "", err = ""; child.stdout.on("data", (d) => (out += d)); child.stderr.on("data", (d) => (err += d));
     const t = setTimeout(() => child.kill("SIGTERM"), 90_000);
     child.on("close", (code) => { clearTimeout(t); let f = null; try { f = JSON.parse(out); } catch {}
@@ -294,6 +298,14 @@ async function api(req, res, url) {
     const pl = await runPlan(host, WITH_IDENTITY);
     if (!pl.plan) return send(res, 502, { host, error: pl.error, trouble: pl.trouble || null });
     return send(res, 200, { host, identity: pl.plan.identity || null, from: pl.plan.from, troubles: pl.notes });
+  }
+  // "Stop the search" on the quote: ends the web search and Claude's reading for this site, if they are still going. Never while the
+  // site is being bound: a run starts the same reading for itself.
+  if (req.method === "POST" && parts[1] === "quote" && parts[2] === "stop") {
+    if (!sameOrigin(req) || !/^application\/json/.test(req.headers["content-type"] || "")) return send(res, 403, { error: "forbidden" });
+    const b = await body(req), host = normHost(b && b.host); if (!isHost(host)) return send(res, 400, { error: "That does not look like a website." });
+    const kids = JOB && JOB.host === host ? [] : [...(LOOKUPS.get(host) || [])]; for (const c of kids) c.kill("SIGTERM");
+    return send(res, 200, { host, stopped: kids.length });
   }
   if (req.method === "GET" && parts[1] === "quote") {
     const host = normHost(url.searchParams.get("host")); if (!isHost(host)) return send(res, 400, { error: "That does not look like a website." });
