@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  byLinks, candidatesFromArchive, candidatesFromLinks, homeDigests, isHomeCopy, labelFromPath, leftOut, pageKey, pageKind, pagePath, rankPages,
+  byLinks, candidatesFromArchive, candidatesFromLinks, homeDigests, isHomeCopy, labelFromPath, leftOut, nameFromText, pageKey, pageKind, pagePath, rankPages,
   linkBand, sampleCaptures, seenFromHistory, spread, type LinkSeen, type SitePage,
 } from "../src/site/discover.js";
 import { buildHostPagesUrl } from "../src/ingest/cdx.js";
@@ -114,6 +114,25 @@ describe("candidates from the homepage's links", () => {
   });
   it("labels from the path when the link's words are too long to be a name", () => {
     expect(r.candidates[2].label).toBe("A new post");
+  });
+  it("names a page by what a link calls it, never by what a link asks for", () => {
+    expect(nameFromText("pricing")).toBe("Pricing");
+    expect(nameFromText("Pricing →")).toBe("Pricing");
+    expect(nameFromText("  › Customer stories ↗ ")).toBe("Customer stories");
+    expect(nameFromText("read the announcement →")).toBeNull();
+    expect(nameFromText("Try Pro")).toBeNull();
+    expect(nameFromText("Learn more")).toBeNull();
+    expect(nameFromText("Discover")).toBe("Discover"); // one word is a name, even when it is also a verb
+    expect(nameFromText("→")).toBeNull();
+    expect(nameFromText("2024")).toBeNull();
+    expect(nameFromText("Über uns")).toBe("Über uns");
+  });
+  it("a call to action leaves the name to the path", () => {
+    const one = candidatesFromLinks([
+      { url: `https://${HOST}/blog/seed`, host: HOST, self: true, visible: true, text: "read the announcement →", month: "2020-01" },
+      { url: `https://${HOST}/changelog`, host: HOST, self: true, visible: true, text: "changelog", month: "2020-01" },
+    ] as never, HOST, 1);
+    expect(Object.fromEntries(one.candidates.map((c) => [c.path, c.label]))).toEqual({ "/blog/seed": "Seed", "/changelog": "Changelog" });
   });
   it("counts what it left out, once per page", () => {
     expect(r.left).toEqual({ sign_in: 1, legal: 1, not_a_page: 1 });

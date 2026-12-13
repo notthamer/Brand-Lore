@@ -140,6 +140,17 @@ const mostCommon = (counts: Map<string, number>): string | null => {
   return best;
 };
 
+/** Words that open a call to action ("Read the announcement", "Try Pro"): what a link asks for, not what the page is called. */
+const ACTION = /^(read|learn|see|view|get|try|start|explore|discover|check|watch|join|go|visit|find|browse|meet|book|request|contact|talk|download|open|shop|buy)\b/i;
+/** A page's name from a link's words, or null when the words are not a name: arrows and marks at either end are dropped,
+ *  two or more words that open with an action are refused (the path names the page instead), the first letter is made capital. */
+export function nameFromText(text: string): string | null {
+  const s = text.replace(/^[\s\p{S}\p{Pd}>«»‹›]+|[\s\p{S}\p{Pd}>«»‹›]+$/gu, "").replace(/\s+/g, " ");
+  if (!s || !/\p{L}/u.test(s)) return null;
+  if (/\s/.test(s) && ACTION.test(s)) return null;
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 /** A label from the path when no link gave usable words: the last segment, dashes as spaces, first letter capital. */
 export function labelFromPath(path: string): string {
   let last = path.split("/").filter(Boolean).pop() ?? "";
@@ -151,7 +162,7 @@ export function labelFromPath(path: string): string {
 /** Candidates from the homepages' links: one per page path on the brand's own host, with how many homepages linked to it. */
 export function candidatesFromLinks(links: readonly LinkSeen[], host: string, homepages: number): FromLinks {
   const own = keyHost(host);
-  interface Acc { months: Set<string>; variants: Map<string, Set<string>>; texts: Map<string, number> }
+  interface Acc { months: Set<string>; variants: Map<string, Set<string>>; texts: Map<string, number>; names: Map<string, number> }
   const by = new Map<string, Acc>();
   const leftSeen: Record<LeftReason, Set<string>> = { sign_in: new Set(), legal: new Set(), not_a_page: new Set() };
   const other = new Map<string, { months: Set<string>; texts: Map<string, number> }>();
@@ -172,11 +183,13 @@ export function candidatesFromLinks(links: readonly LinkSeen[], host: string, ho
     if (!path) continue;
     const why = leftOut(path);
     if (why) { leftSeen[why].add(path); continue; }
-    const a = by.get(path) ?? { months: new Set<string>(), variants: new Map<string, Set<string>>(), texts: new Map<string, number>() };
+    const a = by.get(path) ?? { months: new Set<string>(), variants: new Map<string, Set<string>>(), texts: new Map<string, number>(), names: new Map<string, number>() };
     a.months.add(l.month);
     const raw = u.pathname.replace(/\/{2,}/g, "/");
     a.variants.set(raw, (a.variants.get(raw) ?? new Set<string>()).add(l.month));
     if (text) a.texts.set(text, (a.texts.get(text) ?? 0) + 1);
+    const name = text ? nameFromText(text) : null;
+    if (name) a.names.set(name, (a.names.get(name) ?? 0) + 1);
     by.set(path, a);
   }
   const candidates: Candidate[] = [...by].map(([path, a]) => {
@@ -184,7 +197,7 @@ export function candidatesFromLinks(links: readonly LinkSeen[], host: string, ho
     const months = [...a.months].sort();
     const texts = [...a.texts.keys()];
     return {
-      key: pageKey(path), path, readPath: variants[0].path, variants, label: mostCommon(a.texts) ?? labelFromPath(path), kind: pageKind(path, texts),
+      key: pageKey(path), path, readPath: variants[0].path, variants, label: mostCommon(a.names) ?? labelFromPath(path), kind: pageKind(path, texts),
       linkedMonths: months.length, firstLinked: months[0], lastLinked: months[months.length - 1],
     };
   });
