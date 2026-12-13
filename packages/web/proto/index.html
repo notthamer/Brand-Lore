@@ -945,8 +945,9 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 999; pointer-even
 .g-shade { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(0,0,0,.74), rgba(0,0,0,0) 140px), linear-gradient(to top, #000 0, rgba(0,0,0,.6) 70px, rgba(0,0,0,0) 190px); }
 /* the color band of the website's footer: it crosses the home hero once when the platform opens, tinting the wall and the lettering (multiply leaves the black black), then it is removed */
 .g-band { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; mix-blend-mode: multiply; } /* the box stays the hero's size; only its ::before moves, so nothing ever reaches past the screen */
-.g-band::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 60%; transform: translateX(-110%); background: linear-gradient(100deg, transparent 0, #FF3C00 20%, #CD8407 32%, #E4F222 44%, #455DD3 56%, #533AFD 68%, #FF385C 80%, transparent 100%); }
-.g-band.sweep::before { animation: g-sweep 2.6s cubic-bezier(.45,.05,.35,1) .35s both; } @keyframes g-sweep { from { transform: translateX(-110%); } to { transform: translateX(180%); } }
+.g-band::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 60%; transform: translateX(-110%); -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); background: linear-gradient(100deg, transparent 0, #FF3C00 20%, #CD8407 32%, #E4F222 44%, #455DD3 56%, #533AFD 68%, #FF385C 80%, transparent 100%); }
+.g-band.sweep::before { animation: g-sweep 2.6s cubic-bezier(.45,.05,.35,1) .35s both; } .g-band.now::before { animation-delay: 0s; } /* asked for by a hover on the logo: no wait */
+.g-band-across { position: fixed; z-index: 940; mix-blend-mode: color; } /* off the home hero the same band crosses the whole window, under the top bar; it colors what is there and leaves its brightness, so a book's own page stays readable (multiply turned a colored page black) */ @keyframes g-sweep { from { transform: translateX(-110%); } to { transform: translateX(180%); } }
 .ghero > .gbar, .ghero > .gsent { position: relative; z-index: 1; }
 .ghero { cursor: crosshair; } .ghero .gbar, .ghero .gsent > * { cursor: auto; }
 /* the era line and the pills sit on frosted glass, so they read over the busiest part of the wall (owner, 2026-12-05: "this part seems not really clear") */
@@ -2962,6 +2963,16 @@ let SWEPT = false; function sweepOnce() { const b = $("g-band"); if (!b || SWEPT
   b.addEventListener("animationend", () => b.remove(), { once: true });
   const go = () => requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add("sweep"))), ready = () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(go, go);
   if (document.readyState === "complete") ready(); else addEventListener("load", ready, { once: true }); }
+// A hover on the logo sends the band across again, every time (owner, 2026-12-13). On the home hero it is the opening's own band, in
+// the same place; anywhere else it crosses the window. One at a time: a second hover while one is crossing does nothing.
+function sweepAgain() { if (reduce) return;
+  // a band left on a screen that was closed mid-crossing never ends (a hidden element's animation stops): it is cleared, not waited for
+  for (const o of document.querySelectorAll(".g-band.sweep")) { if (o.getClientRects().length) return; o.remove(); }
+  const b = h("i", { class: "g-band sweep now", "aria-hidden": "true" }), hero = $("hero"), shade = hero && hero.querySelector(".g-shade");
+  b.addEventListener("animationend", () => b.remove(), { once: true });
+  const r = hero ? hero.getBoundingClientRect() : null, seen = r && r.height > 0 && r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5; // the hero fills most of the window
+  if (shade && seen) shade.after(b); else { b.classList.add("g-band-across"); document.body.append(b); } }
+$("mb-home").addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") sweepAgain(); });
 addEventListener("hashchange", route);
 // a tab left open (a long run is watched for hours) keeps the code it loaded; when the page on disk changes, say so once, quietly, and let the reader reload
 { let was = null; const look = () => fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then((r) => { const v = r.headers.get("last-modified") || r.headers.get("etag"); if (!v) return; if (was === null) { was = v; return; }
