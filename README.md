@@ -147,8 +147,8 @@ npm run typecheck
 
 Homepages come from the [Internet Archive](https://archive.org/), which makes all of this possible. Please consider
 [donating to them](https://archive.org/donate). Brand Lore is built with [Claude](https://www.anthropic.com/claude),
-[Playwright](https://playwright.dev/) and [three.js](https://threejs.org/). The books on the public shelf were measured with
-[Dembrandt](https://www.npmjs.com/package/dembrandt) before Brand Lore had a reader of its own. The bundled typefaces are under the SIL Open Font License.
+[Playwright](https://playwright.dev/) and [three.js](https://threejs.org/). Earlier versions measured pages with
+[Dembrandt](https://www.npmjs.com/package/dembrandt). The bundled typefaces are under the SIL Open Font License.
 
 Brand names, logos and homepages belong to their owners. Brand Lore is not affiliated with, or endorsed by, any brand it
 reads. A brand can ask for its book to be corrected or removed from the public shelf at any time.
