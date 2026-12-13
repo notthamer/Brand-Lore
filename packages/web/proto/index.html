@@ -383,7 +383,7 @@ html.snap #hero, html.snap #shelf, html.snap #dband, html.snap #s-home > .band-b
 .lv-flip p { grid-column: 1 / -1; margin: 6px 0 0; font: 500 22px/1.2 "Geist", var(--sans); letter-spacing: -.02em; color: #EFEDE8; text-shadow: 0 4px 24px rgba(0,0,0,.8); }
 @keyframes lvflip { from { opacity: 0; transform: perspective(900px) rotateY(-28deg) translateX(-20px); } }
 .lv-end { display: flex; flex-direction: column; gap: 10px; } .lv-end[hidden] { display: none; }
-.run-rail.lv { grid-template-columns: repeat(min(var(--n, 6), 4), minmax(0, 1fr)); row-gap: 14px; } .run-rail.lv b { overflow-wrap: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .run-rail div.failed b { color: #E06A5F; } .run-rail div.partial b::after { content: " · partial"; color: #9A968F; letter-spacing: 0; text-transform: none; }
+.run-rail.lv { grid-template-columns: repeat(min(var(--n, 6), 5), minmax(0, 1fr)); row-gap: 12px; } .run-rail.lv b { overflow-wrap: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .run-rail div.failed b { color: #E06A5F; } .run-rail div.partial b::after { content: " · partial"; color: #9A968F; letter-spacing: 0; text-transform: none; }
 /* the run in the background: a pill in the middle of the menu bar, above it so it takes the click (the bar is z 950), set like the menu; it opens the run's live page */
 .run-pill { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); max-width: min(440px, calc(100vw - 720px)); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 960; display: flex; align-items: center; gap: 10px; height: 40px; box-sizing: border-box; padding: 0 16px 0 14px; border-radius: 20px; background: rgba(12,12,13,.94); border: 1px solid rgba(255,255,255,.18); color: #EFEDE8; font: 400 11.5px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; box-shadow: 0 16px 40px -12px rgba(0,0,0,.9); animation: pillin .4s both; }
 .run-pill[hidden] { display: none; } .run-pill > span { overflow: hidden; text-overflow: ellipsis; }
@@ -459,6 +459,16 @@ html.snap #hero, html.snap #shelf, html.snap #dband, html.snap #s-home > .band-b
 @media (min-width: 901px) and (max-width: 1180px) { #s-draw.live .rbk { --W: 240px; --H: 352px; --D: 36px; } }
 @media (max-width: 900px) { .lv-year { position: absolute; } }
 .lv-year::before { content: ""; position: absolute; inset: -44px -56px; z-index: -1; background: radial-gradient(closest-side, rgba(0,0,0,.82), rgba(0,0,0,.6) 55%, transparent); } .lv-year:empty::before { display: none; }
+/* The live run fits the window (owner, 2026-12-14: no scrolling to reach Stop). The screen is one window tall; the book keeps clear
+   of the strip of homepages, which ends where the panel begins (fitLive sets its right edge), so the panel has the full height.
+   A panel still too tall closes up (.tight) and, past that, is drawn smaller (fitLive). */
+@media (min-width: 901px) {
+  #s-draw.live { height: 100vh; height: 100svh; min-height: 0; padding-bottom: 0; }
+  #s-draw.live .run-grid { height: calc(100% - 14px); } #s-draw.live .plq { align-self: start; } #s-draw.live .run-stage { box-sizing: border-box; min-height: 0; height: 100%; padding-bottom: 136px; }
+  #s-draw.live .plq.tight { gap: 8px; padding: 16px 24px; } #s-draw.live .plq.tight h1 { font-size: 32px; } #s-draw.live .plq.tight .plq-dl > div { padding: 6px 0; } #s-draw.live .plq.tight .plq-dl dd { font-size: 13px; }
+  #s-draw.live .plq.tight .run-go, #s-draw.live .plq.tight .run-ghost { height: 40px; margin-top: 2px; font-size: 14px; } #s-draw.live .plq.tight .q-warn { padding: 8px 12px 8px 14px; font-size: 12.5px; line-height: 1.4; }
+  #s-draw.live .plq.tight .run-rail.lv { row-gap: 8px; }
+}
 @media (min-width: 901px) and (max-height: 820px) {
   #s-draw.live .run-grid { align-items: start; } #s-draw.live .run-stage { min-height: 0; }
   #s-draw.live .plq { gap: 8px; padding: 16px 24px; } #s-draw.live .plq h1 { font-size: 32px; } #s-draw.live .plq-dl > div { padding: 5px 0; } #s-draw.live .plq-dl dd { font-size: 13px; }
@@ -2293,6 +2303,17 @@ function liveCal(L, st) {
 function liveYear(m, scrub) { $("lv-year").replaceChildren(h("small", { text: scrub ? "you are looking at" : "the archive, now reading" }), fm(m)); }
 function liveClock(L) { const st = L.st, el = ((st.endedAt || Date.now()) - st.startedAt) / 1000, left = Math.max(0, st.eta - (Date.now() - st.now) / 1000);
   $("d-clock").textContent = st.state === "running" ? `${dur(el)} in · about ${dur(left)} left` : dur(el); }
+// The live run's panel fits the window: it closes up first, then is drawn smaller, and the strip keeps to the left of it.
+function fitLive() { const s = $("s-draw"), q = $("d-plq"), strip = $("lv-strip"); q.style.zoom = ""; q.classList.remove("tight"); strip.style.right = "";
+  if (!s.classList.contains("live") || !s.classList.contains("on") || innerWidth <= 900) return;
+  const avail = innerHeight - parseFloat(getComputedStyle(s).paddingTop) - 14;
+  if (q.offsetHeight > avail) q.classList.add("tight");
+  const tall = q.offsetHeight; if (tall > avail) q.style.zoom = String(Math.max(0.66, Math.floor((avail / tall) * 1000) / 1000));
+  strip.style.right = `${Math.max(0, Math.round(innerWidth - q.getBoundingClientRect().left + 20))}px`; }
+{ let f = 0; const soon = () => { if (!f) f = requestAnimationFrame(() => { f = 0; fitLive(); }); };
+  // the panel's own class and style are what fitLive sets, so they are not watched
+  new MutationObserver(soon).observe($("d-plq"), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden", "open"] });
+  new MutationObserver(soon).observe($("s-draw"), { attributes: true, attributeFilter: ["class"] }); addEventListener("resize", soon); }
 function liveUpdate(L, st) {
   if (st.state === "none") { location.hash = `#find/${L.host}`; return; }
   L.st = st; const sg = st.stages || [], cur = sg[st.at] || sg[sg.length - 1];
@@ -2346,7 +2367,7 @@ function liveEras(L, er) {
 async function liveEnd(L, st) {
   if (L.done) return; L.done = true; $("d-bg").hidden = true; $("d-stop").hidden = true; $("lv-end").hidden = false; $("lv-notice").hidden = true; const host = L.host;
   $("lv-warns").replaceChildren(...(st.trouble ? [warnEl(st.trouble)] : [])); $("lv-other").hidden = $("lv-del").hidden = st.state === "done"; $("lv-del").onclick = () => askDelete(host, host, KNOWN.has(host));
-  if (st.trouble) { $("d-latest").textContent = st.trouble.title; requestAnimationFrame(() => $("lv-end").scrollIntoView({ block: "end", behavior: reduce ? "auto" : "smooth" })); }
+  if (st.trouble) { $("d-latest").textContent = st.trouble.title; if (innerWidth <= 900) requestAnimationFrame(() => $("lv-end").scrollIntoView({ block: "end", behavior: reduce ? "auto" : "smooth" })); }
   if (st.state === "done") {
     $("lv-msg").textContent = `Bound in ${dur((st.endedAt - st.startedAt) / 1000)} for $${spentOf(st).toFixed(2)}. It is on the shelf.`;
     await shelfRefresh(host); const r = recOf(host); if (r && !r.binding) { L.bk.colour(r); await L.bk.finish(r); L.bk.turn("8deg"); $("d-title").textContent = r.brand; }
