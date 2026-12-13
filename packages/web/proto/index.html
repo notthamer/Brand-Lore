@@ -263,6 +263,9 @@ html.snap #hero, html.snap #shelf, html.snap #dband, html.snap #s-home > .band-b
   #s-find .plq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-content: start; align-items: start; }
   #s-find .plq > * { grid-column: 1; }
   #s-find .plq > #f-quote, #s-find .plq > #f-plan, #s-find .plq > #f-alt { grid-column: 2; grid-row: 1 / span 12; }
+  /* with the quote showing, the two buttons belong to the warning: they sit in its column, under the facts, never on top of the quote */
+  #s-find .plq:has(> #f-quote:not([hidden])) > #f-alt { grid-column: 1; grid-row: auto; margin-top: 8px; }
+  #s-find .plq:has(> #f-quote:not([hidden])) { column-gap: 32px; } /* the quote's tighter row gap (below) must not close the space between the columns */
   #s-find .rbk { --W: 240px; --H: 352px; --D: 36px; }
 }
 .run-back { position: absolute; top: 26px; left: 76px; font-size: 13px; color: #9A968F; text-decoration: none; } .run-back:hover { color: #EFEDE8; }
@@ -2038,7 +2041,10 @@ async function renderQuote(host) {
   const row = (k, v, sm, fold) => h("div", {}, h("dt", { text: k }), h("dd", {}, v, !sm ? null : fold ? h("details", { class: "q-why" }, h("summary", { text: fold }), h("small", {}, ...(typeof sm === "string" ? [sm] : sm))) : typeof sm === "string" ? h("small", { text: sm }) : h("small", {}, ...sm)));
   $("f-facts").append(row("First capture", fm((p.firstCapture && p.firstCapture.month) || caps[0])));
   // where the brand begins: Claude's reading, or a row that says it is on its way (the quote stands meanwhile)
-  let idEls = [], fd = d.founded || null, fdPending = !fd;
+  // with no working key Claude can read nothing, so nothing is said to be on its way: both readings wait for Check again
+  // (owner, 2026-12-14: it said "Searching the web", then "Claude is reading" for 100 seconds, under the notice that there is no key)
+  const noClaude = !!(blocked && blocked.who === "claude"); if (noClaude) d.identityPending = false;
+  let idEls = [], fd = d.founded || null, fdPending = !fd && !noClaude;
   const fy = (x) => (x && x.length === 4 ? x : fm(x)), site = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
   const showId = () => { idEls.forEach((e) => e.remove()); idEls = [];
     if (fdPending) idEls.push(row(`When ${name} began`, h("span", { class: "q-wait" }, h("i"), "Searching the web"), "A few seconds. You can bind now or wait."));
@@ -2068,7 +2074,9 @@ async function renderQuote(host) {
   if (b - a < 24 && step !== "monthly") step = "monthly"; // a brand a year or two old: a year at a time would read one or two homepages
   const tr = $("q-track"), cv = $("q-ticks"), h0 = $("q-h0"), h1 = $("q-h1"), pct = (i) => ((i - lo) / Math.max(1, hi - lo)) * 100;
   const years = $("q-years"); years.innerHTML = ""; const ys = +mOf(lo).slice(0, 4), ye = +mOf(hi).slice(0, 4), every = Math.max(1, Math.ceil((ye - ys + 1) / 7));
-  for (let y = Math.ceil(ys / every) * every; y <= ye; y += every) { const i = Math.max(lo, y * 12); years.append(h("span", { style: `left:${pct(i)}%`, text: String(y) })); }
+  // a year whose label would sit on the next one (a window that starts in December: "2021" on top of "2022") is left out
+  const marks = []; for (let y = Math.ceil(ys / every) * every; y <= ye; y += every) marks.push([y, pct(Math.max(lo, y * 12))]);
+  for (const [k, [y, at]] of marks.entries()) if (k === marks.length - 1 || marks[k + 1][1] - at >= 7) years.append(h("span", { style: `left:${at}%`, text: String(y) }));
   let q = null;
   const draw = () => { const W = tr.clientWidth, H = tr.clientHeight, S = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * S); cv.height = Math.round(H * S); const x = cv.getContext("2d"); x.scale(S, S);
     const pick = new Set(q ? q.picked : []);

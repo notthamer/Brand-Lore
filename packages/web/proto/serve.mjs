@@ -18,6 +18,7 @@ import http from "node:http";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
+import os from "node:os";
 import { dirname, join, resolve, sep, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseLine, lineSplitter } from "./runner/parse.mjs";
@@ -134,6 +135,8 @@ async function claudeCheck() {
       body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 1, messages: [{ role: "user", content: "ok" }] }) }).catch((e) => ({ status: 0, text: async () => String(e && (e.cause && e.cause.code || e.message) || e) }));
     if (r.status !== 200) { const body = await r.text().catch(() => ""); t = trouble(`claude ${r.status} ${body}`) || (r.status === 0 ? trouble(`claude fetch failed ${body}`) : null) || { kind: "claude_other", who: "claude", stop: false, title: "Claude answered with an error", detail: `${r.status}: ${body.slice(0, 160)}` }; }
   }
+  // a key problem names the one file this copy reads: someone with two copies of Brand Lore fixed the other copy's .env and saw no change (owner, 2026-12-14)
+  if (t && /^claude_key/.test(t.kind) && !process.env.ANTHROPIC_API_KEY) t = { ...t, detail: `${t.detail} This copy of Brand Lore reads ${join(ROOT, ".env").replace(os.homedir(), "~")}.` };
   CLAUDE_OK = { at: Date.now(), t, key }; return t;
 }
 
