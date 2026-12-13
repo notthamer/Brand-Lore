@@ -52,7 +52,7 @@ npm run brandlore               # prints the address to open, usually http://127
 
 The first start also downloads the browser that opens old pages. It takes about a minute, once.
 
-Your shelf opens with three books already on it (Airbnb, Figma and Notion), so you can look around before you spend
+Your shelf opens with seven books already on it, from Airbnb and Stripe to Linear, so you can look around before you spend
 anything. They are ordinary books: open them, share them, or delete the ones you do not want.
 
 Paste a website into the page. Brand Lore checks what the archive holds, shows the time and the cost, and waits for you to
