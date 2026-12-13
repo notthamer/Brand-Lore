@@ -943,6 +943,10 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 999; pointer-even
 /* the woven wall (wall.js): each era's own homepage in tiles, behind the sentence; shades keep the bar and the shelf's edge clean */
 .g-wall { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; }
 .g-shade { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(0,0,0,.74), rgba(0,0,0,0) 140px), linear-gradient(to top, #000 0, rgba(0,0,0,.6) 70px, rgba(0,0,0,0) 190px); }
+/* the color band of the website's footer: it crosses the home hero once when the platform opens, tinting the wall and the lettering (multiply leaves the black black), then it is removed */
+.g-band { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; mix-blend-mode: multiply; } /* the box stays the hero's size; only its ::before moves, so nothing ever reaches past the screen */
+.g-band::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 60%; transform: translateX(-110%); background: linear-gradient(100deg, transparent 0, #FF3C00 20%, #CD8407 32%, #E4F222 44%, #455DD3 56%, #533AFD 68%, #FF385C 80%, transparent 100%); }
+.g-band.sweep::before { animation: g-sweep 2.6s cubic-bezier(.45,.05,.35,1) .35s both; } @keyframes g-sweep { from { transform: translateX(-110%); } to { transform: translateX(180%); } }
 .ghero > .gbar, .ghero > .gsent { position: relative; z-index: 1; }
 .ghero { cursor: crosshair; } .ghero .gbar, .ghero .gsent > * { cursor: auto; }
 /* the era line and the pills sit on frosted glass, so they read over the busiest part of the wall (owner, 2026-12-05: "this part seems not really clear") */
@@ -1039,7 +1043,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 999; pointer-even
 <main>
   <section class="screen" id="s-home">
     <div class="ghero" id="hero">
-      <canvas class="g-wall" id="g-wall" aria-hidden="true"></canvas><div class="g-shade" aria-hidden="true"></div>
+      <canvas class="g-wall" id="g-wall" aria-hidden="true"></canvas><div class="g-shade" aria-hidden="true"></div><i class="g-band" id="g-band" aria-hidden="true"></i>
       <header class="gbar"><a class="gword" href="#home" id="g-home">Brand Lore</a>
         <nav class="glinks" aria-label="On this page"><a href="#shelf" id="g-lib">Library · <span id="g-lib-n">0</span></a></nav></header>
       <form class="gsent" id="paste" novalidate>
@@ -2949,7 +2953,13 @@ async function route() { if (!READY) return; const at = location.hash, m = (at |
   else if (m[1] === "find") { $("s-find").classList.add("on"); renderFind(m[2]); }
   else if (m[1] === "draw") { $("s-draw").classList.add("on"); renderDraw(m[2], m[3] || "quarterly"); }
   else if (m[1] === "reveal") { $("s-reveal").classList.add("on"); renderReveal(m[2]); }
-  else { $("s-home").classList.add("on"); renderHome(); if (BACK_TO_SHELF) { BACK_TO_SHELF = false; setTimeout(() => $("shelf").scrollIntoView({ behavior: "auto" }), 0); return; } } scrollTo(0, 0); }
+  else { $("s-home").classList.add("on"); renderHome(); sweepOnce(); if (BACK_TO_SHELF) { BACK_TO_SHELF = false; setTimeout(() => $("shelf").scrollIntoView({ behavior: "auto" }), 0); return; } } scrollTo(0, 0); }
+// the color band crosses the home hero once, the first time home is shown; with reduced motion there is none.
+// It waits for the page and its fonts to finish loading: started sooner, it runs unseen while the page is still busy.
+let SWEPT = false; function sweepOnce() { const b = $("g-band"); if (!b || SWEPT) return; SWEPT = true; if (reduce) { b.remove(); return; }
+  b.addEventListener("animationend", () => b.remove(), { once: true });
+  const go = () => requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add("sweep"))), ready = () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(go, go);
+  if (document.readyState === "complete") ready(); else addEventListener("load", ready, { once: true }); }
 addEventListener("hashchange", route);
 // a tab left open (a long run is watched for hours) keeps the code it loaded; when the page on disk changes, say so once, quietly, and let the reader reload
 { let was = null; const look = () => fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then((r) => { const v = r.headers.get("last-modified") || r.headers.get("etag"); if (!v) return; if (was === null) { was = v; return; }
