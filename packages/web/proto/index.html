@@ -1493,7 +1493,8 @@ function platePages(x) {
     bt.onclick = (ev) => { ev.stopPropagation(); openViewer(x, cur, url, host); }; return bt; };
   let cur = m0;
   const show = (m) => { cur = m; const src = m ? x.plateImg(m) || "" : "";
-    title.textContent = m ? `${host}, as it looked in ${fm(m)}.` : `The archive kept no capture of ${host} this era.`;
+    const words = `${host} in ${fm(m)}.`; title.style.fontSize = m && words.length > 27 ? `${Math.floor(1350 / words.length)}px` : "";
+    title.textContent = m ? words : `The archive kept no capture of ${host} this era.`;
     for (const im of shots) { if (src) im.src = src; else im.removeAttribute("src"); im.style.visibility = src ? "visible" : "hidden"; }
     for (const st of stampL) st.textContent = m ? `Archived · ${fm(m)}` : "";
     pt.textContent = m ? `Capture ${caps.indexOf(m) + 1} of ${caps.length}. Click the window to see the whole page.` : "The archive kept no capture this era.";
