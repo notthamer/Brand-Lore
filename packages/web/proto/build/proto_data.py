@@ -74,6 +74,10 @@ for host, b in F.items():
     logo = None
     if logos:
         lm = os.path.basename(logos[-1])[:7]; shutil.copy(logos[-1], os.path.join(OUT, f"img/{host}/logo.svg")); logo = {"m": lm, "img": f"img/{host}/logo.svg"}
+    # one logo an era, the first read inside it; a file an earlier build left behind must not stand in for it
+    era_months = {next((m for m in (os.path.basename(f)[:7] for f in logos) if e["start"] <= m <= e["end"]), None) for e in b["eras"]} - {None}
+    for f in glob.glob(os.path.join(OUT, f"img/{host}/logo-*.svg")):
+        if os.path.basename(f)[5:12] not in era_months: os.remove(f)
     data[host] = {"host": host, "name": b["name"], "reading": b["reading"], "lore": lore_of(host), "ownerChange": b.get("ownerChange"), "firstSeen": first[:4] + "-" + first[4:6] if first else (ever[0] if ever else None),
         "ever": ever, "perMonth": per, "window": b["window"], "months": months,
         "eras": [{k: e.get(k) for k in ["n", "start", "end", "colors", "pal", "heading", "title", "type", "conf", "plate"]} for e in b["eras"]],
@@ -83,7 +87,7 @@ for host, b in F.items():
         "plates": sorted(os.path.basename(f)[:7] for f in glob.glob(os.path.join(OUT, f"img/{host}/*-p.jpg"))),  # months with the 1440 px plate
         "full": sorted(os.path.basename(f)[:7] for f in glob.glob(os.path.join(OUT, f"img/{host}/*-f.jpg"))),  # months with the whole page for the viewer
         "wide": sorted(os.path.basename(f)[:7] for f in glob.glob(os.path.join(OUT, f"img/{host}/*-w.jpg"))),  # months with a sharper 960 px capture
-        "logos": sorted(os.path.basename(f)[5:12] for f in glob.glob(os.path.join(OUT, f"img/{host}/logo-*.svg")))}  # months whose logo was saved as img/<host>/logo-<m>.svg
+        "logos": sorted(era_months)}  # months whose logo was saved as img/<host>/logo-<m>.svg
 json.dump(data, open(os.path.join(OUT, "data.json"), "w"), separators=(",", ":"), ensure_ascii=False)
 
 # ---------- era logos (the first logo file inside each era) ----------

@@ -122,6 +122,14 @@ describe.skipIf(!browsers()[0]?.ready)("a page opened in the browser", () => {
     expect(JSON.stringify(r.colors!.palette)).not.toMatch(/FF0000|FF00FF/);
     expect(r.colors!.palette!.find((p) => p.normalized === "#00AA77")!.tokens).toContain("--brand-color");
   });
+  it("a picture with its own written label is that link's icon; a mark beside the brand's name is the logo", async () => {
+    const at = async (inside: string) => (await reader.read(`<html><body><nav><a href="/">${inside}</a></nav><h1>Fresh bread every day</h1></body></html>`, undefined, "acme")).logo?.inline;
+    const mark = '<svg width="40" height="40"><path d="M0 0h40v40H0z"/></svg>';
+    expect(await at(`${mark}<span>Home</span>`)).toBeUndefined(); expect(await at(`${mark}<span>Pricing</span>`)).toBeUndefined();
+    expect(await at(mark)).toBe(true); expect(await at(`${mark}<span>Acme</span>`)).toBe(true);
+    expect(await at(`${mark}<span style="position:absolute;width:1px;height:1px;overflow:hidden">Home</span>`)).toBe(true);
+    expect(await at('<svg width="40" height="40"><title>Acme</title><path d="M0 0h40v40H0z"/></svg><span>Home</span>')).toBe(true);
+  });
   it("gives the same answer twice, and runs none of the page's scripts", async () => {
     expect(await reader.read(html)).toEqual(await reader.read(html));
     expect(JSON.stringify(await reader.facts(`<body><p id=a>Before</p><script>document.getElementById("a").textContent="After, and longer"</script>`))).toContain('"chars":{"rgb(0, 0, 0)":6}');

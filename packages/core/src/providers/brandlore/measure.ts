@@ -271,6 +271,11 @@ function readPage(own: string): PageFacts {
     if (r.left < W / 2) score += 1;
     if (/app-?store|google-?play|customer|partner/.test(words) || (!/logo|wordmark/.test(words) && /search|menu|hamburger|close|arrow|chevron|caret|flag|avatar|cart|badge|\bicon-/.test(words))) score -= 5;
     if (/facebook|twitter|linkedin|instagram|youtube|github|tiktok|google|slide|hero|banner-|icon-?home|homeicon/.test(own.length > 2 ? words.split(own).join(" ") : words)) score -= 5; // another company's mark, unless it is this one's
+    // a picture over or beside its own written label (Home, Pricing) is that link's icon; the brand's name beside the mark is not a label
+    const label = a ? [a, ...a.querySelectorAll("*")].filter((e) => byEl.has(e) && ownText(e) && !e.closest("svg")).map((e) => [...e.childNodes].filter((c) => c.nodeType === 3).map((c) => c.textContent).join(" ")).join(" ").replace(/\s+/g, " ").trim().toLowerCase() : "";
+    const named = label.replace(/[^\p{L}\p{N}]/gu, ""), site = (facts.siteName ?? "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    const drawn = tag === "svg" ? [...el.querySelectorAll("use, title")].map((e) => `${e.getAttribute("href") ?? e.getAttribute("xlink:href") ?? ""} ${e.textContent ?? ""}`).join(" ").toLowerCase() : ""; // a drawing that says whose mark it is
+    if (named.length > 1 && !/logo|wordmark/.test(words + drawn) && !(own.length > 2 && drawn.includes(own)) && !(own.length > 2 && named.includes(own)) && !(site && (named.includes(site) || site.includes(named)))) score -= 5;
     if (r.width < 16 || (r.width <= 24 && !/logo|brand|wordmark/.test(words))) score -= 2;
     if (score >= 6 && (!best || score > best.score)) best = { it, score, ...(bgUrl && tag !== "img" && tag !== "svg" ? { url: bgUrl } : {}) };
   }
