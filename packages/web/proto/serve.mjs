@@ -234,6 +234,9 @@ async function runStages(j) {
       if (t) j.trouble = t; return finish(j, "failed", t ? `${t.title}. ${t.detail}` : exitReason(s, code, j.log.at(-1), s.key === "ingest" ? j.months.filter((m) => m.ok).length : undefined)); }
     if (s.key === "ingest") { const run = j.months.filter((x) => !x.reason || x.reason !== "no_capture");
       if (run.length && !run.some((x) => x.ok)) { s.state = "failed"; j.trouble = troubleOf("archive_empty");
+        return finish(j, "failed", `${j.trouble.title}. ${j.trouble.detail}`); }
+      // one readable homepage is not a book: the next stages would spend a little and then fail on "need at least two" (owner's run, 2026-12-14)
+      if (j.months.filter((x) => x.ok).length === 1) { s.state = "partial"; j.trouble = troubleOf("archive_one");
         return finish(j, "failed", `${j.trouble.title}. ${j.trouble.detail}`); } }
     s.state = code === 0 ? "done" : "partial"; // a soft stage (more of the site) that failed outright is partial too: the book is bound without it
     if (s.soft && code !== 0 && code !== 3) j.log.push("More of the site could not be read this time; the book is bound without it.");

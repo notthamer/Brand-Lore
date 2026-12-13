@@ -25,6 +25,8 @@ const KINDS = {
     detail: "The archive is refusing requests for a moment. Wait a few minutes and press go; the run carries on from what was read." },
   archive_empty: { who: "archive", stop: true, title: "No homepage could be read",
     detail: "The archive lists captures in this window but gave none back as a readable page. Try a wider window, another step, or another brand." },
+  archive_one: { who: "archive", stop: false, title: "Only one homepage could be read",
+    detail: "A book compares at least two looks. Go back to the quote and read every month, or, if the archive was refusing requests, wait a few minutes and carry on." },
   offline: { who: "mac", stop: false, title: "This Mac looks offline",
     detail: "Neither the archive nor Claude could be reached. Check the connection, then press go." },
   browser: { who: "mac", stop: true, title: "The browser that opens old pages is missing",
