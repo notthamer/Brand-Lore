@@ -144,6 +144,18 @@ export function buildHistoryUrl(host: string): string {
   return `${CDX}?${q}${FILTERS}`;
 }
 
+/** How many of a host's addresses the page list asks for at most; a list this long is cut off and says so. */
+export const HOST_PAGES_LIMIT = 3000;
+
+/**
+ * Every address the archive kept as a page on one host, one row each (its first capture). Slow and cut off on a large
+ * site (the rows come in address order), so it is only the fallback for a homepage whose links could not be read.
+ */
+export function buildHostPagesUrl(host: string, limit = HOST_PAGES_LIMIT): string {
+  const q = new URLSearchParams({ url: host, matchType: "host", output: "json", collapse: "urlkey", fl: FIELDS, limit: String(limit) });
+  return `${CDX}?${q}${CDX_PAGE_FILTERS}`;
+}
+
 /**
  * The domain's monthly capture history, cached for a day (unlike the range cache it must notice
  * a brand new domain getting its first capture). Empty means the archive has nothing for it.
@@ -186,7 +198,7 @@ export function parseCdxJson(body: string): Capture[] {
 }
 
 /** One CDX query, paced, behind the backoff. Whole-history queries of a busy homepage take longer than the default 30 s. */
-export async function fetchCdx(url: string, opts: { timeoutMs?: number } = {}): Promise<Capture[]> {
+export async function fetchCdx(url: string, opts: { timeoutMs?: number; attempts?: number } = {}): Promise<Capture[]> {
   return withBackoff(
     async () => {
       let res: Response;
@@ -200,7 +212,7 @@ export async function fetchCdx(url: string, opts: { timeoutMs?: number } = {}): 
       if (!res.ok) throw new Error(`CDX ${res.status}: ${await res.text()}`);
       return parseCdxJson(await res.text());
     },
-    { attempts: 5, baseMs: 2000, maxMs: 16_000, onRetry: (err, delay, attempt) => log.warn(`CDX ${err.message}, retry ${attempt} in ${(delay / 1000).toFixed(0)}s`) },
+    { attempts: opts.attempts ?? 5, baseMs: 2000, maxMs: 16_000, onRetry: (err, delay, attempt) => log.warn(`CDX ${err.message}, retry ${attempt} in ${(delay / 1000).toFixed(0)}s`) },
   );
 }
 

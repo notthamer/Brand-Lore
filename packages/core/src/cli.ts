@@ -26,6 +26,7 @@ import { detectBrand } from "./detect/run.js";
 import { writeHistory } from "./history/run.js";
 import { writeEvents } from "./events/run.js";
 import { DEFAULT_MAX_SEARCHES, DEFAULT_MAX_USD, writeTimeline } from "./timeline/run.js";
+import { formatPages, MAX_ASKED, suggestPages } from "./site/run.js";
 import { keepAwake } from "./util/pace.js";
 import type { Step } from "./ingest/types.js";
 import { detectExitCode, EXIT, extractExitCode, formatFailure, ingestExitCode, StageError } from "./ingest/exit.js";
@@ -128,6 +129,21 @@ program
     if (!r.homes.length && !r.rejected.length) console.log(`${r.host}: no earlier homes named${fromSearch.length ? "" : " (run founded first, or pass --candidate)"}`);
     for (const h of r.homes) console.log(`${r.host}: earlier home ${h.host}, ${h.from} to ${h.until === "9999-12" ? "now" : h.until} (${h.months} months kept; ${h.evidence})`);
     for (const x of r.rejected) console.log(`  not read: ${x.host}: ${x.reason}`);
+  }));
+
+program
+  .command("pages")
+  .description("More of the site: suggest the pages worth reading beside the homepage (pricing, products, about, a person's projects), from the homepage's own links and what the archive kept of each. Free: archive index only, no browser, no model. Writes <out>/<host>/site/pages.json.")
+  .argument("<url>", "site, e.g. https://example.com")
+  .option("--out <dir>", "data directory", "data")
+  .option("--json", "print the suggestions as JSON", false)
+  .option("--force", "ask again even if suggested within the last day", false)
+  .option("--max <n>", "ask the archive about this many linked pages at most (one request each)", (v) => Number(v), MAX_ASKED)
+  .action(stage("pages", async (url: string, o: { out: string; json: boolean; force: boolean; max: number }) => {
+    if (o.json) logToStderr();
+    const f = await suggestPages({ url, out: o.out, force: o.force, max: o.max });
+    if (o.json) console.log(JSON.stringify(f, null, 2)); else for (const line of formatPages(f)) console.log(line);
+    process.exitCode = !f.archived ? EXIT.notArchived : f.partial ? EXIT.partial : EXIT.ok;
   }));
 
 /** Months eras.json flags as suspect captures, in eras or demoted to minor; ingest re-renders them on another candidate day. */
