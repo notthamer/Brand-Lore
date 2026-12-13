@@ -4,6 +4,7 @@ import {
   linkBand, sampleCaptures, seenFromHistory, spread, type LinkSeen, type SitePage,
 } from "../src/site/discover.js";
 import { buildHostPagesUrl } from "../src/ingest/cdx.js";
+import { keepsEarlier, SITE_PAGES_VERSION } from "../src/site/run.js";
 import type { Capture } from "../src/ingest/types.js";
 
 const HOST = "example.com";
@@ -222,5 +223,20 @@ describe("spreading over a long run", () => {
     expect(got[35]).toBe(99);
     expect(new Set(got).size).toBe(36);
     expect(spread([1, 2, 3], 36)).toEqual([1, 2, 3]);
+  });
+});
+
+describe("a busy archive", () => {
+  const offer = (n: number) => Array.from({ length: n }, () => ({}) as SitePage);
+  const old = { schemaVersion: SITE_PAGES_VERSION, host: HOST, suggested: offer(5) } as const;
+  it("does not replace a fuller offer with a thinner partial one", () => {
+    expect(keepsEarlier(old, { host: HOST, partial: true, suggested: offer(0) })).toBe(true);
+    expect(keepsEarlier(old, { host: HOST, partial: true, suggested: offer(4) })).toBe(true);
+  });
+  it("lets a complete answer, a fuller one or another site's through", () => {
+    expect(keepsEarlier(old, { host: HOST, partial: false, suggested: offer(0) })).toBe(false);
+    expect(keepsEarlier(old, { host: HOST, partial: true, suggested: offer(6) })).toBe(false);
+    expect(keepsEarlier(old, { host: "other.example.org", partial: true, suggested: offer(0) })).toBe(false);
+    expect(keepsEarlier(null, { host: HOST, partial: true, suggested: offer(0) })).toBe(false);
   });
 });

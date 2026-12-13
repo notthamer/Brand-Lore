@@ -197,9 +197,19 @@ export async function suggestPages(opts: { url: string; out?: string; force?: bo
     schemaVersion: SITE_PAGES_VERSION, host: target.host, at: now.toISOString(), archived: true, basis, homepages, snapshots: cached.onDisk, partial, notes,
     suggested: rankPages(pages, homepages), unarchived, notAsked: Math.max(0, candidates.length - asked.length), left, elsewhere: fromLinks.elsewhere.slice(0, 8),
   };
+  // A busy archive must not replace a fuller earlier offer with a thinner one: the earlier file stays until a better answer comes.
+  if (keepsEarlier(old, file)) {
+    log.warn(`${target.host}: the archive could not be asked for everything; keeping the fuller suggestions from ${old!.at}`);
+    return old!;
+  }
   await mkdir(siteDir, { recursive: true });
   await writeFile(path, JSON.stringify(file, null, 2));
   return file;
+}
+
+/** True when a new, partial answer offers fewer pages than the file already on disk for the same host. */
+export function keepsEarlier(old: Pick<PagesFile, "schemaVersion" | "host" | "suggested"> | null, next: Pick<PagesFile, "host" | "partial" | "suggested">): boolean {
+  return Boolean(old && old.schemaVersion === SITE_PAGES_VERSION && old.host === next.host && next.partial && old.suggested.length > next.suggested.length);
 }
 
 /** The suggestions as lines a person reads in the terminal. */
