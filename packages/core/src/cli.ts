@@ -27,6 +27,7 @@ import { writeHistory } from "./history/run.js";
 import { writeEvents } from "./events/run.js";
 import { DEFAULT_MAX_SEARCHES, DEFAULT_MAX_USD, writeTimeline } from "./timeline/run.js";
 import { formatPages, MAX_ASKED, suggestPages } from "./site/run.js";
+import { MAX_PICKED, readPages } from "./site/read.js";
 import { keepAwake } from "./util/pace.js";
 import type { Step } from "./ingest/types.js";
 import { detectExitCode, EXIT, extractExitCode, formatFailure, ingestExitCode, StageError } from "./ingest/exit.js";
@@ -139,7 +140,17 @@ program
   .option("--json", "print the suggestions as JSON", false)
   .option("--force", "ask again even if suggested within the last day", false)
   .option("--max <n>", "ask the archive about this many linked pages at most (one request each)", (v) => Number(v), MAX_ASKED)
-  .action(stage("pages", async (url: string, o: { out: string; json: boolean; force: boolean; max: number }) => {
+  .option("--read <pages>", `read these pages, comma-separated keys or paths (e.g. pricing,/about), ${MAX_PICKED} at most: one rendered archive copy of each per era, into <out>/<host>/site/<key>/snapshots. Needs eras (run detect first). Free, at the archive's pace (about 25 s a reading)`, (v: string) => v.split(",").map((x) => x.trim()).filter(Boolean))
+  .addOption(new Option("--every <when>", "with --read: once per era, or for every homepage month on disk").choices(["era", "step"]).default("era"))
+  .option("--retry-gaps", "with --read: try again the readings previously marked as gaps", false)
+  .action(stage("pages", async (url: string, o: { out: string; json: boolean; force: boolean; max: number; read?: string[]; every: "era" | "step"; retryGaps: boolean }) => {
+    if (o.read?.length) {
+      keepAwake();
+      const r = await readPages({ url, read: o.read, every: o.every, out: o.out, retryGaps: o.retryGaps });
+      if (o.json) console.log(JSON.stringify(r, null, 2));
+      process.exitCode = r.retryable ? EXIT.partial : r.ok ? EXIT.ok : EXIT.failed;
+      return;
+    }
     if (o.json) logToStderr();
     const f = await suggestPages({ url, out: o.out, force: o.force, max: o.max });
     if (o.json) console.log(JSON.stringify(f, null, 2)); else for (const line of formatPages(f)) console.log(line);

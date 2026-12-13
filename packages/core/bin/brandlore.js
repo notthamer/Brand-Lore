@@ -16,8 +16,9 @@ const tsx = require.resolve("tsx/cli");
 const headerFlag = "--max-http-header-size=65536";
 const nodeOptions = process.env.NODE_OPTIONS ?? "";
 const env = { ...process.env, NODE_OPTIONS: nodeOptions.includes("--max-http-header-size") ? nodeOptions : `${nodeOptions} ${headerFlag}`.trim() };
-// the two commands that open pages in a browser fetch it the first time
+// the commands that open pages in a browser fetch it the first time
 const args = process.argv.slice(2);
-if (["ingest", "extract"].includes(args[0]) && !args.some((a) => ["--help", "-h", "--dry-run"].includes(a))) await ensureBrowser();
+const opensPages = ["ingest", "extract"].includes(args[0]) || (args[0] === "pages" && args.some((a) => a === "--read" || a.startsWith("--read=")));
+if (opensPages && !args.some((a) => ["--help", "-h", "--dry-run"].includes(a))) await ensureBrowser();
 const child = spawn(process.execPath, [tsx, cli, ...args], { stdio: "inherit", env });
 child.on("exit", (code) => process.exit(code ?? 1));
