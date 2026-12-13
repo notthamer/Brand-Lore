@@ -23,7 +23,7 @@ import { dirname, join, resolve, sep, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseLine, lineSplitter } from "./runner/parse.mjs";
 import { ratesFrom, quote } from "./runner/quote.mjs";
-import { stagesFor, stops, exitReason, parseKey, normHost, isHost } from "./runner/stages.mjs";
+import { sitePages, stagesFor, stops, exitReason, parseKey, normHost, isHost } from "./runner/stages.mjs";
 import { trouble, worst, troubleOf } from "./runner/trouble.mjs";
 import { removeBook } from "./runner/remove.mjs";
 import { publishBook, published, vercelState } from "./runner/publish.mjs";
@@ -65,7 +65,8 @@ async function brandFacts(host) {
   const snaps = await fsp.readdir(join(dir, "snapshots")).catch(() => []), read = [];
   for (const m of snaps.filter((x) => MONTH.test(x))) { const meta = await readJson(join(dir, "snapshots", m, "meta.json")); if (meta && meta.status === "ok") read.push(m); }
   const looked = (await fsp.readdir(join(dir, "extract", "brandlore")).catch(() => [])).filter((x) => /^\d{4}-\d{2}\.json$/.test(x)).map((x) => x.slice(0, 7));
-  return { captureMonths, read: read.sort(), looked: looked.sort() };
+  const er = await readJson(join(dir, "eras.json"));
+  return { captureMonths, read: read.sort(), looked: looked.sort(), eras: er && Array.isArray(er.eras) ? er.eras.length : null };
 }
 let RATES = null, RATES_AT = 0;
 async function rates() {
@@ -159,12 +160,28 @@ function runFounded(host, first) {
   FOUND.set(host, { at: Date.now(), p }); p.then((r) => { if (!r.founded) FOUND.delete(host); }); return p;
 }
 
+// More of the site (opt-in): the pages worth reading beside the homepage. Free: the archive's index only. Asked for only
+// when the person ticks the option; kept ten minutes (the command keeps its own answer for a day).
+const PAGES = new Map();
+function runPages(host) {
+  const hit = PAGES.get(host); if (hit && Date.now() - hit.at < 10 * 60_000) return hit.p;
+  const p = new Promise((ok) => {
+    const child = spawn(process.execPath, [CLI, "pages", `https://${host}`, "--json"], { cwd: ROOT, env: { ...process.env, FORCE_COLOR: "0" } });
+    let out = "", err = ""; child.stdout.on("data", (d) => (out += d)); child.stderr.on("data", (d) => (err += d));
+    const t = setTimeout(() => child.kill("SIGTERM"), 150_000);
+    child.on("close", (code) => { clearTimeout(t); let f = null; try { f = JSON.parse(out); } catch {}
+      const last = err.trim().split("\n").filter(Boolean).map((l) => l.replace(/^\[\s*[\d.]+s\]\s?/, "").replace(/^[!x] /, "")).at(-1) || "";
+      ok({ code, pages: f, error: f ? null : last || `pages exited ${code}` }); });
+  });
+  PAGES.set(host, { at: Date.now(), p }); p.then((r) => { if (!r.pages || r.pages.partial) PAGES.delete(host); }); return p;
+}
+
 // ---------- the run ----------
 let PUB = null; // the publish going now, or the last one
 let JOB = null, STARTING = false; const LAST = new Map(), SUBS = new Map(); // host -> last job state; host -> Set of SSE responses
 const lockHolder = async () => { const l = await readJson(join(DATA, ".lock")); return l && l.pid && alive(l.pid) ? l : null; };
 function view(j) { // what the page sees
-  return { host: j.host, step: j.step, from: j.from, to: j.to, timeline: j.timeline, state: j.state, reason: j.reason, startedAt: j.startedAt, endedAt: j.endedAt, now: Date.now(),
+  return { host: j.host, step: j.step, from: j.from, to: j.to, timeline: j.timeline, pages: j.pages || [], every: j.every || "era", state: j.state, reason: j.reason, startedAt: j.startedAt, endedAt: j.endedAt, now: Date.now(),
     trouble: j.trouble || null, notice: j.notice && Date.now() - j.notice.at < 90_000 ? j.notice : null,
     at: j.at, stages: j.stages.map((s) => ({ key: s.key, label: s.label, state: s.state, n: s.n, total: s.total, startedAt: s.startedAt, endedAt: s.endedAt })),
     months: j.months, looks: j.looks, eras: j.eras, spent: j.spent, log: j.log.slice(-6), quote: j.quote && { homepages: j.quote.homepages, sec: j.quote.sec, usd: j.quote.usd, parts: (j.quote.parts || []).map((q) => ({ key: q.key, sec: Math.round((q.sec.low + q.sec.high) / 2) })) }, eta: eta(j) }; }
@@ -186,15 +203,17 @@ function push(j, now = false) {
 let persistT = 0;
 function persist(j) { if (Date.now() - persistT < 1000 && j.state === "running") return; persistT = Date.now(); fsp.mkdir(join(DATA, j.host), { recursive: true }).then(() => fsp.writeFile(join(DATA, j.host, "web-run.json"), JSON.stringify(view(j)))).catch(() => {}); }
 
-async function startJob({ host, step, from, to, timeline, resume }) {
+async function startJob({ host, step, from, to, timeline, resume, pages = [], every = "era" }) {
   const facts = await brandFacts(host), r = await rates();
-  const stages = stagesFor({ host, step, from, to, timeline }).map((s) => ({ ...s, state: "wait", n: 0, total: 0 }));
+  const stages = stagesFor({ host, step, from, to, timeline, pages, every }).map((s) => ({ ...s, state: "wait", n: 0, total: 0 }));
   // carrying on resumes where the last run of the same window stopped: its finished stages stay done and are not run again
   // (owner, 2026-12-10: a failed bind made the whole run start over, archive included)
   const prev = resume ? await readJson(join(DATA, host, "web-run.json")) : null, same = prev && prev.step === step && prev.from === from && prev.to === to && prev.state !== "running";
-  if (same) for (const s of stages) { const p = (prev.stages || []).find((x) => x.key === s.key); if (p && (p.state === "done" || p.state === "partial")) Object.assign(s, { state: p.state, n: p.n || 0, total: p.total || 0 }); }
-  const j = { host, step, from, to, timeline: !!timeline, state: "running", reason: null, startedAt: Date.now(), endedAt: null, at: 0, stages, months: [], looks: {}, eras: null,
-    spent: { extract: 0, detect: 0, timeline: 0, lore: 0 }, log: [], quote: quote({ ...facts, from, to, step, timeline, rates: r }), child: null, stopping: false };
+  // the same window with other pages picked keeps what was read; only the pages are read again (finished readings are reused)
+  const samePages = same && JSON.stringify(prev.pages || []) === JSON.stringify(pages) && (prev.every || "era") === every;
+  if (same) for (const s of stages) { const p = (prev.stages || []).find((x) => x.key === s.key); if (p && (p.state === "done" || p.state === "partial") && (samePages || !["site", "build"].includes(s.key))) Object.assign(s, { state: p.state, n: p.n || 0, total: p.total || 0 }); }
+  const j = { host, step, from, to, timeline: !!timeline, pages, every, state: "running", reason: null, startedAt: Date.now(), endedAt: null, at: 0, stages, months: [], looks: {}, eras: null,
+    spent: { extract: 0, detect: 0, timeline: 0, lore: 0 }, log: [], quote: quote({ ...facts, from, to, step, timeline, pages: pages.length, every, rates: r }), child: null, stopping: false };
   if (same) { Object.assign(j, { months: prev.months || [], looks: prev.looks || {}, eras: prev.eras || null }); Object.assign(j.spent, prev.spent || {});
     const at = stages.findIndex((s) => s.state !== "done" && s.state !== "partial"); if (at > 0) j.log.push(`carrying on from ${stages[at].label.toLowerCase()}: ${at} finished stage(s) kept`); }
   runPlan(host, WITH_IDENTITY).catch(() => {});
@@ -216,7 +235,8 @@ async function runStages(j) {
     if (s.key === "ingest") { const run = j.months.filter((x) => !x.reason || x.reason !== "no_capture");
       if (run.length && !run.some((x) => x.ok)) { s.state = "failed"; j.trouble = troubleOf("archive_empty");
         return finish(j, "failed", `${j.trouble.title}. ${j.trouble.detail}`); } }
-    s.state = code === 3 ? "partial" : "done";
+    s.state = code === 0 ? "done" : "partial"; // a soft stage (more of the site) that failed outright is partial too: the book is bound without it
+    if (s.soft && code !== 0 && code !== 3) j.log.push("More of the site could not be read this time; the book is bound without it.");
     if (s.key === "detect") j.eras = await readEras(j.host);
     if (metered) { const after = await readJson(join(DATA, j.host, "ledger.json")), u = (l) => (l && l.providers && l.providers[s.key] && l.providers[s.key].usd) || 0; j.spent[s.key] = Math.max(0, u(after) - u(before)); }
     if (s.build) { const st = (await readJson(STATS)) || {}; st.buildSec = Math.round((s.endedAt - s.startedAt) / 1000); await fsp.writeFile(STATS, JSON.stringify(st)).catch(() => {}); RATES = null; }
@@ -240,12 +260,14 @@ function watch(j, s, e) {
   if (e.kind === "month") { if (!e.ok && /archive_error|wayback_error_page/.test(e.reason || "")) { j.archiveHiccups = (j.archiveHiccups || []).concat(Date.now()).filter((x) => Date.now() - x < 120_000); if (j.archiveHiccups.length >= 3) t = trouble("archive unavailable"); } }
   else if (e.kind === "log" || e.kind === "warn") t = trouble(s.key === "ingest" && !/identity|anthropic|claude/i.test(e.text) ? `archive ${e.text}` : e.text);
   if (!t) return;
+  if (s.soft) { if (!t.stop) j.notice = { ...t, at: Date.now() }; return; } // nothing in an optional stage halts the run
   if (t.stop && !j.halt && !j.stopping) { j.halt = t; const c = j.child; if (c) { try { process.kill(-c.pid, "SIGINT"); } catch { try { c.kill("SIGINT"); } catch {} } } }
   else if (!t.stop) j.notice = { ...t, at: Date.now() };
 }
 function onEvent(j, s, e) {
   if (e.kind === "month") { s.n = e.n; s.total = e.total; if (!e.reason || e.reason !== "no_capture") j.months.push({ m: e.m, ok: e.ok, cached: e.cached, reason: e.reason }); }
   else if (e.kind === "total") { if (e.total) s.total = e.total; }
+  else if (e.kind === "reading") { s.n = e.n; s.total = e.total; }
   else if (e.kind === "look") { s.n += 1; j.looks[e.m] = { primary: e.primary, heading: e.heading, usd: e.usd }; j.spent.extract += e.usd || 0; }
   else if (e.kind === "eras") j.spent.detect = e.usd;
   if (e.kind === "log" || e.kind === "warn") { j.log.push(e.text); if (j.log.length > 40) j.log.splice(0, 20); }
@@ -287,6 +309,14 @@ function body(req) { return new Promise((ok) => { let b = ""; req.on("data", (d)
 async function api(req, res, url) {
   const parts = url.pathname.split("/").filter(Boolean); // api, ...
   if (req.method === "GET" && parts[1] === "status") return send(res, 200, { job: JOB ? view(JOB) : null, lock: await lockHolder() });
+  if (req.method === "GET" && parts[1] === "pages") {
+    const host = normHost(url.searchParams.get("host")); if (!isHost(host)) return send(res, 400, { error: "That does not look like a website." });
+    const r = await runPages(host);
+    if (!r.pages) return send(res, 502, { host, error: r.error });
+    const f = r.pages;
+    return send(res, 200, { host, archived: f.archived, partial: !!f.partial, basis: f.basis, homepages: f.homepages, elsewhere: (f.elsewhere || []).map((e) => e.host),
+      pages: (f.suggested || []).map((x) => ({ key: x.key, path: x.path, label: x.label, kind: x.kind, months: x.months, firstSeen: x.firstSeen, lastSeen: x.lastSeen })) });
+  }
   if (req.method === "GET" && parts[1] === "founded") {
     const host = normHost(url.searchParams.get("host")), first = url.searchParams.get("first"); if (!isHost(host)) return send(res, 400, { error: "That does not look like a website." });
     const r = await runFounded(host, MONTH.test(first || "") ? first : undefined);
@@ -342,7 +372,7 @@ async function api(req, res, url) {
     try {
       const lock = await lockHolder(); if (lock) { const lh = normHost(String(lock.what || "").split(" ").pop()); return send(res, 409, { error: `Another run holds the archive: ${lock.what || "a brandlore command"}. One at a time.`, ...(isHost(lh) ? { busy: lh } : {}) }); }
       CLAUDE_OK = null; const cl = await claudeCheck(); if (cl && cl.stop) return send(res, 409, { error: `${cl.title}. ${cl.detail}`, trouble: cl });
-      const j = await startJob({ host, step, from, to, timeline: !!b.timeline, resume: !!b.resume }); return send(res, 202, view(j));
+      const j = await startJob({ host, step, from, to, timeline: !!b.timeline, resume: !!b.resume, pages: sitePages(b.pages), every: b.every === "step" ? "step" : "era" }); return send(res, 202, view(j));
     } finally { STARTING = false; }
   }
   if (parts[1] === "publish" && !parts[2]) {

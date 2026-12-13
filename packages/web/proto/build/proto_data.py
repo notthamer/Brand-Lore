@@ -35,6 +35,60 @@ def plate(host, m, hero):
         if im.height > 4800: im = im.crop((0, 0, 1200, 4800))
         im.save(f, "JPEG", quality=58, optimize=True, progressive=True)
 
+def whole(full, f):
+    """The whole page at 1200 px, at most 4800 tall, for the full-screen viewer."""
+    if os.path.exists(full) and behind(f, full):
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        im = Image.open(full).convert("RGB"); im = im.resize((1200, round(im.height * 1200 / im.width)), Image.LANCZOS)
+        if im.height > 4800: im = im.crop((0, 0, 1200, 4800))
+        im.save(f, "JPEG", quality=58, optimize=True, progressive=True)
+
+# kinds of page where a currency amount is a price; elsewhere it is as likely a funding round or a statistic
+PRICED = ("pricing", "product", "other")
+def site_of(host, eras):
+    """More of the site (opt-in, brandlore pages --read): the picked pages as they looked in each era, from data/<host>/site/facts.json,
+    with their pictures under img/<host>/site/<key>/. A reading stands for the era it was read for, matched by the era's start, so a
+    later detection that moved the eras drops it until the pages are read again. None, and no pictures, when the option was not used."""
+    out_dir = os.path.join(OUT, "img", host, "site")
+    try: f = json.load(open(os.path.join(ROOT, host, "site", "facts.json")))
+    except Exception: f = None
+    by_start, pages = {e["start"]: e["n"] for e in eras}, []
+    for p in (f or {}).get("pages") or []:
+        by, src_dir = {}, os.path.join(ROOT, host, "site", p["key"], "snapshots")
+        for r in p.get("readings") or []:
+            n = by_start.get(r.get("start"))
+            if n is None: continue
+            month = r.get("month")
+            cell = {"m": month, "st": r.get("status")}
+            hero = os.path.join(src_dir, month or "-", "hero.png")
+            if r.get("status") == "ok" and month and os.path.exists(hero):
+                dst = "img/%s/site/%s/%s-d.jpg" % (host, p["key"], month); sips(hero, os.path.join(OUT, dst), 640, 60); cell["img"] = dst
+                fdst = "img/%s/site/%s/%s-f.jpg" % (host, p["key"], month); whole(os.path.join(src_dir, month, "full.jpg"), os.path.join(OUT, fdst))
+                if os.path.exists(os.path.join(OUT, fdst)): cell["full"] = fdst
+                for k in ("title", "headline", "archiveUrl"):
+                    if r.get(k): cell[k] = r[k]
+                if r.get("prices") and p.get("kind") in PRICED: cell["prices"] = r["prices"][:4]
+            else:
+                if cell["st"] == "ok": cell["st"] = "gap"  # read, but its picture is gone from disk
+                if r.get("reason"): cell["why"] = r["reason"]
+            by[str(n)] = cell
+        read = sorted(c["m"] for c in by.values() if c.get("img"))
+        if not read: continue
+        seen = [x for x in (p.get("firstSeen"), read[0]) if x]
+        last = [x for x in (p.get("lastSeen"), read[-1]) if x]
+        pages.append({"key": p["key"], "path": p["path"], "label": p["label"], "kind": p["kind"], "firstSeen": min(seen), "lastSeen": max(last), "byEra": by})
+    keep = {p["key"] for p in pages}
+    if os.path.isdir(out_dir):  # pictures of pages no longer picked would travel with the book for nothing
+        for k in os.listdir(out_dir):
+            if k not in keep: shutil.rmtree(os.path.join(out_dir, k), ignore_errors=True)
+        if not keep: shutil.rmtree(out_dir, ignore_errors=True)
+    if not pages: return None
+    starts, appeared = sorted((e["start"], e["n"]) for e in eras), []
+    for a in f.get("appeared") or []:
+        n = next((k for st, k in reversed(starts) if st <= a["month"]), None)  # the era under way that month; before the first era, none
+        if n is not None: appeared.append({"path": a["path"], "label": a["label"], "kind": a["kind"], "m": a["month"], "n": n})
+    return {"pages": pages, "appeared": appeared, "every": f.get("every") or "era"}
+
 sync_tree(os.path.join(WORK, "folio", "img"), os.path.join(OUT, "img"))
 if os.path.isdir(os.path.join(WORK, "folio", "atlas-spec")): sync_tree(os.path.join(WORK, "folio", "atlas-spec"), os.path.join(OUT, "atlas-spec"))
 
@@ -88,6 +142,8 @@ for host, b in F.items():
         "full": sorted(os.path.basename(f)[:7] for f in glob.glob(os.path.join(OUT, f"img/{host}/*-f.jpg"))),  # months with the whole page for the viewer
         "wide": sorted(os.path.basename(f)[:7] for f in glob.glob(os.path.join(OUT, f"img/{host}/*-w.jpg"))),  # months with a sharper 960 px capture
         "logos": sorted(era_months)}  # months whose logo was saved as img/<host>/logo-<m>.svg
+    site = site_of(host, b["eras"])
+    if site: data[host]["site"] = site  # absent for every book made without the option, so those books are as before
 json.dump(data, open(os.path.join(OUT, "data.json"), "w"), separators=(",", ":"), ensure_ascii=False)
 
 # ---------- era logos (the first logo file inside each era) ----------

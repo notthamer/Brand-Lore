@@ -57,5 +57,17 @@ if (cmd === "extract") {
   }
   log(`done: ${months.length} ran, 0 reused, 0 cached, 0 failed, 2s`); process.exit(0);
 }
+// more of the site: `pages --json` offers three stand-in pages; `pages --read a,b` "reads" each once per era
+if (cmd === "pages") {
+  const offer = [["pricing", "/pricing", "Pricing", "pricing"], ["about", "/about", "About", "about"], ["blog", "/blog", "Blog", "blog"]];
+  const read = flag("--read");
+  if (!read) { await sleep(MS * 2); process.stdout.write(JSON.stringify({ schemaVersion: "site-pages.v0", host, at: new Date().toISOString(), archived: true, basis: "sampled", homepages: 3, snapshots: 0, partial: false, notes: [],
+    suggested: offer.map(([key, path, label, kind], i) => ({ key, path, readPath: path, label, kind, linkedMonths: 3 - i, months: 40 - i * 9, firstSeen: `${2015 + i * 2}-03`, lastSeen: months.at(-1), redirectsAfter: 0, variants: [] })),
+    unarchived: [], notAsked: 0, left: { sign_in: 1, legal: 2, not_a_page: 0, same_as_home: 0 }, elsewhere: [] }) + "\n"); process.exit(0); }
+  const keys = read.split(","), n = fs.existsSync(join(OUT, "eras.json")) ? json(join(OUT, "eras.json")).eras.length : 1, total = keys.length * n; let k = 0;
+  log(`brandlore pages ${url}/: ${keys.length} page(s) × ${n} era(s) = ${total} reading(s) at most -> ${join(OUT, "site")}`);
+  for (const key of keys) for (let e = 0; e < n; e++) { await sleep(MS); k++; log(`${String(k).padStart(3)}/${total} ${key} ${e === 0 && key !== keys[0] ? "era 1 none" : `${months[Math.min(months.length - 1, e)]} ok  `}`); }
+  fs.mkdirSync(join(OUT, "site"), { recursive: true }); fs.writeFileSync(join(OUT, "site", "readings.json"), JSON.stringify({ host, pages: keys, ok: total })); log(`done: ${total} read, 0 gap(s), 0 with no copy in the archive, 1s`); process.exit(0);
+}
 if (cmd === "detect") { await sleep(MS * 3); fs.copyFileSync(join(SRC, "eras.json"), join(OUT, "eras.json")); const n = json(join(OUT, "eras.json")).eras.length; log(`wrote eras.json: ${n} eras, 0 transients, confirmation ${n - 1}/${n - 1} judged, $0.075 in ${n + 1} calls`); process.exit(0); }
 await sleep(MS * 2); log(`${cmd} ${host}: done (stand-in)`); process.exit(0);

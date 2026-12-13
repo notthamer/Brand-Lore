@@ -337,6 +337,9 @@ html.snap #hero, html.snap #shelf, html.snap #dband, html.snap #s-home > .band-b
 .q-more { margin-top: -4px; } .q-more[open] .q-parts { margin-top: 10px; }
 .q-parts { margin: 0; display: grid; gap: 6px; } .q-parts div { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: baseline; font-size: 13px; color: #B9B6B0; }
 .q-parts dt small { color: #8F8B85; font-size: 12px; margin-left: 6px; } .q-parts dd { margin: 0; font: 12px "Geist Mono", var(--mono); color: #9A968F; text-align: right; } .q-parts dd.usd { color: #EFEDE8; min-width: 92px; }
+.q-pages { margin: 0 0 2px 23px; display: grid; gap: 7px; } .q-pages p { margin: 0; color: #9A968F; font-size: 12px; line-height: 1.45; }
+.q-pages label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: baseline; cursor: pointer; font-size: 13px; color: #EFEDE8; }
+.q-pages label input { margin: 0; accent-color: #EFEDE8; } .q-pages label small { color: #9A968F; font: 11px "Geist Mono", var(--mono); white-space: nowrap; } .q-pages label.off { opacity: .45; cursor: default; }
 .q-tl { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: #EFEDE8; cursor: pointer; margin-top: 4px; } .q-tl input { margin: 3px 0 0; accent-color: #EFEDE8; } .q-tl small { display: block; color: #9A968F; font-size: 12px; margin-top: 2px; }
 .q-warns { display: grid; gap: 8px; } .q-warns:empty { display: none; }
 .q-warn { margin: 0; padding: 10px 12px 10px 14px; border-radius: 10px; font-size: 13px; line-height: 1.45; color: #CFCCC6; background: rgba(255,255,255,.05); box-shadow: inset 3px 0 0 #8A867F; }
@@ -851,6 +854,15 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 999; pointer-even
 .page .lead { font-family: var(--serif); font-weight: var(--serif-w); font-size: 28px; line-height: 1.2; letter-spacing: -.01em; margin: 0 0 22px; text-wrap: pretty; }
 .page .quote { font-family: var(--serif); font-weight: var(--serif-w); font-size: 44px; line-height: 1.04; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
 .page p { margin: 0 0 12px; text-wrap: pretty; } .page .prose, .page .prose p { font-size: 19px; line-height: 1.55; } .page .small { font-size: 14px; line-height: 1.5; }
+.page .spbig { font-size: 46px; margin-bottom: 12px; }
+.page .sp { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px; align-items: start; border-top: 1px solid var(--line); padding: 16px 0 14px; margin-top: 0; }
+.page .sp .spshot { display: block; width: 250px; height: 156px; padding: 0; border: 1px solid var(--line); background: var(--well); overflow: hidden; cursor: zoom-in; }
+.page .sp .spshot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; } .page .sp .spshot:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.page .sp .spvoid { width: 250px; height: 58px; border: 1px dashed var(--line); } .page .sp.none { padding: 12px 0 10px; }
+.page .sp .spname { font-family: var(--serif); font-weight: var(--serif-w); font-size: 26px; line-height: 1.1; letter-spacing: -.01em; margin: 0 0 6px; }
+.page .sp .k { font-size: 11px; margin-bottom: 8px; } .page .sp .sphead { font-size: 16px; line-height: 1.35; margin: 0 0 6px; } .page .sp p:last-child { margin-bottom: 0; }
+.page .spnewk { margin-top: 26px; } .page .body > .spnewk:first-child { margin-top: 0; }
+.page .spnew { list-style: none; margin: 0; padding: 0; } .page .spnew li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; border-top: 1px solid var(--line); padding: 7px 0; font-size: 15px; } .page .spnew .mono { font-size: 13px; }
 .page .rule { border: 0; border-top: 1px solid var(--line); margin: 18px 0; height: 0; }
 .page .drop, .page .reading, .page .atthetime { border-top: 1px solid var(--line); padding-top: 12px; margin: 18px 0 12px; } .page .reading ul { margin: 0; padding-left: 18px; } .page .reading li { margin-bottom: 6px; }
 .page .facts { margin: 0; } .page .facts > div { border-top: 1px solid var(--line); padding: 10px 0; } .page .facts dt { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); } .page .facts dd { margin: 3px 0 0; font-family: var(--mono); font-size: 16px; line-height: 1.5; } .page .facts dd.motto { font-family: var(--serif); font-size: 24px; line-height: 1.2; }
@@ -1130,6 +1142,8 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 999; pointer-even
         <p class="q-total"><b id="q-n"></b><span id="q-time"></span><span id="q-usd"></span></p>
         <details class="q-more"><summary>Step by step</summary><dl class="q-parts" id="q-parts"></dl></details>
         <label class="q-tl"><input type="checkbox" id="q-tl"><span>The company's story <small>founding, funding, people, from web search; up to $1.00</small></span></label>
+        <label class="q-tl"><input type="checkbox" id="q-site"><span>More of the site <small>pricing, products, about: you pick the pages; free, takes longer</small></span></label>
+        <div class="q-pages" id="q-pages" hidden></div>
         <p class="q-note" id="q-note" aria-live="polite"></p>
         <button class="run-go" id="q-go" type="button">Bind it</button></div>
       <div class="q-alt" id="f-alt" hidden><button class="run-ghost" id="f-retry" type="button">Check again</button><button class="run-ghost" id="f-other" type="button">Try another brand</button></div>
@@ -1447,7 +1461,7 @@ function buildPages(b) {
   // the frontispiece (the lifeline) and the contents, filled once every page is numbered
   open("contents", "Contents", "front");
   { const pg = pageEl({ head: `${b.name} · lifeline`.toUpperCase(), title: "Lifeline" }); pg.body.append(h("div", { class: "frontis" }, K(`Lifeline · ${yr(chs[0].start)}–${yr(chs[N - 1].end)}`), fillCode(h("div", { class: "code" }), chs), fillDigits(h("div", { class: "digits" }), chs, 8))); push(pg); }
-  const perToc = 20, tocN = Math.max(1, Math.ceil((4 * N + 8) / perToc)), tocPages = []; for (let i = 0; i < tocN; i++) { const p = pageEl({ head: `${b.name} · contents`.toUpperCase(), title: "Contents" }); tocPages.push(p); push(p); }
+  const perToc = 20, tocN = Math.max(1, Math.ceil((4 * N + 8 + chs.filter((x) => siteOf(b, x)).length) / perToc)), tocPages = []; for (let i = 0; i < tocN; i++) { const p = pageEl({ head: `${b.name} · contents`.toUpperCase(), title: "Contents" }); tocPages.push(p); push(p); }
   // the eras: an opener, the plate, the reading
   for (const x of chs) { const k = x.i;
     open(`v${x.n}-open`, x.name, "era", `${VOL(x.n)} · ${fm(x.start)}`);
@@ -1465,7 +1479,9 @@ function buildPages(b) {
     for (const p of flow({ head: run(x) }, right)) push(p);
     if (k > 0 && x.bd && x.bd.then) { open(`v${x.n}-plate`, "Before and after", "sub"); for (const p of beforeAfterPages(x)) push(p); }
     else { open(`v${x.n}-plate`, "The first look", "sub"); for (const p of platePages(x)) push(p); }
-    open(`v${x.n}-kit`, "The kit", "sub"); for (const p of kitPages(x)) push(p); }
+    open(`v${x.n}-kit`, "The kit", "sub"); for (const p of kitPages(x)) push(p);
+    // more of the site (opt-in): only a book made with the option, and only an era with a page read, gains this spread
+    if (siteOf(b, x)) { open(`v${x.n}-site`, "Elsewhere on the site", "sub"); for (const p of sitePagesOf(x)) push(p); } }
   // the details, era by era, at the back (owner, 2026-12-10: the story first, the details about changes can go to the end)
   open("details", "The details", "back");
   { const pg = pageEl({ noFolio: true, title: "The details", cls: "opener backop" }); pg.body.append(K("Back matter"), h("h2", { class: "huge foot", text: "The details" }), h("p", { class: "prose muted", style: "max-width:28em;margin-top:18px", text: "Era by era: the colours and type that were measured, what changed at each turn, and Claude's notes on it." })); push(pg); }
@@ -1489,6 +1505,28 @@ function buildPages(b) {
   const labelOf = new Map(toc.map((t) => [t.id, t.label])); let last = b.name;
   for (const s of spreads) { if (s.id === "cover") last = "Cover"; else if (s.id === "back") last = "Back cover"; else if (s.id && labelOf.has(s.id)) { const t = toc.find((q) => q.id === s.id); if (t.kind === "sub") { const e = toc.slice(0, toc.indexOf(t)).reverse().find((q) => q.kind === "era"); last = e ? e.label : t.label; } else last = t.label; } s.label = last; }
   return { pages, spreads, toc };
+}
+// More of the site (opt-in): the picked pages as they looked in one era, and the pages that first appeared in it. Eras are
+// still decided by the homepage alone; these are read and shown. Null for an era with no page read (and for every book without the option).
+function siteOf(b, x) { const s = b && b.site; if (!s || !s.pages) return null; const cells = s.pages.map((p) => ({ p, c: p.byEra && p.byEra[String(x.n)] })).filter((q) => q.c);
+  return cells.some((q) => q.c.img) ? { cells, news: (s.appeared || []).filter((a) => a.n === x.n) } : null; }
+function sitePagesOf(x) {
+  const b = C.b, so = siteOf(b, x), host = (infoOf(b.host).url || `https://${b.host}/`).replace(/^https?:\/\//, "").replace(/\/$/, "");
+  const cellEl = ({ p, c }) => { const name = h("h3", { class: "spname", text: p.label });
+    if (c.img) { const read = Object.values(p.byEra).filter((q) => q.img).sort((u, v) => u.m.localeCompare(v.m)), by = new Map(read.map((q) => [q.m, q]));
+      // the viewer steps through this page's own readings, era by era
+      const vx = { caps: read.map((q) => q.m), what: `${p.label} page`, fullImg: (m) => (by.get(m) || {}).full || "", plateImg: (m) => (by.get(m) || {}).img || "", wbOf: (m) => (by.get(m) || {}).archiveUrl || "" };
+      const bt = h("button", { type: "button", class: "spshot", "aria-label": `Open the ${p.label} page of ${fm(c.m)} full screen` }, h("img", { src: c.img, alt: `The ${p.label} page of ${b.name}, ${fm(c.m)}`, loading: "lazy", decoding: "async" }));
+      bt.onclick = (ev) => { ev.stopPropagation(); openViewer(vx, c.m, `https://${host}${p.path}`, `${host}${p.path}`); };
+      return h("div", { class: "sp" }, bt, h("div", {}, name, K(`${p.path} · read ${fm(c.m)}`), c.headline ? h("p", { class: "sphead", text: `“${c.headline}”` }) : null,
+        c.prices && c.prices.length ? h("p", { class: "small" }, h("span", { class: "muted", text: "Prices on the page: " }), c.prices.join(" · ")) : null)); }
+    const why = c.st === "none" ? (c.why === "redirects_home" ? "Its address led back to the homepage." : p.firstSeen > x.end ? `Not there yet. The archive first kept it in ${fm(p.firstSeen)}.` : p.lastSeen < x.start ? `Gone. The archive last kept it in ${fm(p.lastSeen)}.` : "The archive kept no copy of it in this era.")
+      : `The archive's copy${c.m ? ` from ${fm(c.m)}` : ""} could not be read as a page.`;
+    return h("div", { class: "sp none" }, h("div", { class: "spvoid" }), h("div", {}, name, K(p.path), h("p", { class: "small muted", text: why }))); };
+  const n = so.cells.length, blocks = [K(`Era ${VOL(x.n)} · beyond the homepage`), h("h2", { class: "big spbig", text: "Elsewhere on the site" }),
+    h("p", { class: "small muted", text: `${plural(n, "other page")} of ${host}, as the archive kept ${n === 1 ? "it" : "them"} in this era. Open a picture to see the whole page.` }), ...so.cells.map(cellEl)];
+  if (so.news.length) blocks.push(h("span", { class: "k spnewk", text: "New on the site in this era" }), h("ul", { class: "spnew" }, ...so.news.slice(0, 10).map((a) => h("li", {}, h("span", {}, a.label, h("span", { class: "mono muted", text: `  ${a.path}` })), h("span", { class: "mono", text: fm(a.m) })))));
+  return flow({ head: `${b.name} · ${x.name}`.toUpperCase(), title: "Elsewhere on the site" }, blocks);
 }
 // the plate: the archived homepage across the gutter, in colour; what changed in the left margin, the captures and the Wayback link on the right
 function platePages(x) {
@@ -1519,8 +1557,8 @@ function platePages(x) {
 // the viewer: the whole archived page in a scrolling window, stepping through the era's captures
 const VW = { x: null, i: 0, url: "", host: "", back: null };
 function openViewer(x, m, url, host) { if (!m) return; VW.x = x; VW.i = Math.max(0, x.caps.indexOf(m)); VW.url = url; VW.host = host; VW.back = document.activeElement; $("viewer").hidden = false; vwShow(); $("vw-x").focus(); }
-function vwShow() { const { x } = VW, m = x.caps[VW.i]; $("vw-img").src = x.fullImg(m) || x.plateImg(m) || ""; $("vw-img").alt = `The ${C.b.name} homepage, ${fm(m)}`; $("vw-body").scrollTop = 0;
-  $("vw-url").innerHTML = ""; $("vw-url").append(h("b", { text: "https://" }), VW.host); $("vw-stamp").textContent = `Archived · ${fm(m)}`; $("vw-wb").href = wb(`${m.replace("-", "")}15000000`, VW.url); $("vw-wb").hidden = !!C.b.example;
+function vwShow() { const { x } = VW, m = x.caps[VW.i]; $("vw-img").src = x.fullImg(m) || x.plateImg(m) || ""; $("vw-img").alt = `The ${C.b.name} ${x.what || "homepage"}, ${fm(m)}`; $("vw-body").scrollTop = 0;
+  $("vw-url").innerHTML = ""; $("vw-url").append(h("b", { text: "https://" }), VW.host); $("vw-stamp").textContent = `Archived · ${fm(m)}`; $("vw-wb").href = (x.wbOf && x.wbOf(m)) || wb(`${m.replace("-", "")}15000000`, VW.url); $("vw-wb").hidden = !!C.b.example;
   $("vw-at").textContent = `${fm(m)} · capture ${VW.i + 1} of ${x.caps.length}`; $("vw-prev").disabled = VW.i === 0; $("vw-next").disabled = VW.i === x.caps.length - 1; }
 function closeViewer() { $("viewer").hidden = true; if (VW.back && VW.back.focus) VW.back.focus({ preventScroll: true }); }
 $("vw-x").onclick = closeViewer; $("vw-prev").onclick = () => { if (VW.i > 0) { VW.i--; vwShow(); } }; $("vw-next").onclick = () => { if (VW.i < VW.x.caps.length - 1) { VW.i++; vwShow(); } };
@@ -1944,7 +1982,7 @@ function renderVol(host) {
     dd("Foil", `${ink.mark.toUpperCase()}`, ink.mark), dd("Spine", `${r.t} px for ${plural(r.read || read, "homepage")} read`), dd("Cover", `woven from ${fm(r.last || chs[N - 1].start)}`), dd("Typeface today", r.face ? String(r.face).replace(/-var$/, "") : "not measured"),
     dd("Colour today", chs[N - 1].colour.toUpperCase(), chs[N - 1].colour));
   const longest = chs.reduce((a, x) => (x.lasted > a.lasted ? x : a), chs[0]);
-  $("v-det").replaceChildren(dd("Eras", word(N)), dd("Changes", `${plural(rb, "rebrand")}, ${plural(rd, "redesign")}`), dd("Homepages read", String(read)), dd("Years", `${chs[0].start.slice(0, 4)} to now`), dd("Longest era", `${VOL(longest.n)}, ${longest.name}, ${plural(longest.lasted || 0, "month")}`), dd("Catalogue", `No. ${String(r.no || 0).padStart(3, "0")}`));
+  $("v-det").replaceChildren(dd("Eras", word(N)), dd("Changes", `${plural(rb, "rebrand")}, ${plural(rd, "redesign")}`), dd("Homepages read", String(read)), ...(b.site && b.site.pages && b.site.pages.length ? [dd("Other pages read", `${b.site.pages.length}: ${b.site.pages.map((p) => p.label).join(", ")}`)] : []), dd("Years", `${chs[0].start.slice(0, 4)} to now`), dd("Longest era", `${VOL(longest.n)}, ${longest.name}, ${plural(longest.lasted || 0, "month")}`), dd("Catalogue", `No. ${String(r.no || 0).padStart(3, "0")}`));
   $("v-caps").replaceChildren(...spans.filter((x) => x.shot).map((x) => h("figure", {}, h("img", { src: x.shot.replace(/-d\.(jpg|webp)$/, "-p.$1"), alt: `${b.name}'s homepage, ${fm(x.start)}`, loading: "lazy", onerror: "this.onerror=null;this.src=this.src.replace(/-p\\.(jpg|webp)$/,'-d.$1')" }), h("figcaption", { text: fm(x.start) }))));
   const nx = recs[(i + 1) % recs.length]; if (nx && nx.host !== host) { const nt = bookTone(nx), a = $("v-next"); a.href = `#vol/${nx.host}`; a.style.setProperty("--n-bg", nt.hex.page); a.style.setProperty("--n-fg", nt.hex.pageInk); $("v-next-n").textContent = nx.brand; a.hidden = false; } else $("v-next").hidden = true;
   volWall(r); mountVolGL(); if (VOLGL.gl) { VOLGL.gl.close(host); VOLGL.gl.kick(); } }
@@ -2092,6 +2130,7 @@ async function renderQuote(host) {
     const pick = new Set(q ? q.picked : []);
     for (let i = lo; i <= hi; i++) { const m = mOf(i); if (!capSet.has(m)) continue; const px = Math.round((pct(i) / 100) * W) + 0.5, inWin = i >= a && i <= b, on = pick.has(m);
       x.fillStyle = on ? "#EFEDE8" : inWin ? "rgba(239,237,232,.42)" : "rgba(239,237,232,.16)"; const th = on ? H * 0.74 : H * 0.38; x.fillRect(px - (on ? 1 : 0.5), (H - th) / 2, on ? 2 : 1, th); } };
+  const sitePicked = () => ($("q-site").checked ? [...$("q-pages").querySelectorAll("input:checked")].map((x) => x.value) : []);
   const update = () => {
     $("q-sel").style.left = `${pct(a)}%`; $("q-sel").style.width = `${pct(b) - pct(a)}%`; h0.style.left = `${pct(a)}%`; h1.style.left = `${pct(b)}%`;
     for (const [el, i] of [[h0, a], [h1, b]]) { el.setAttribute("aria-valuemin", String(lo)); el.setAttribute("aria-valuemax", String(hi)); el.setAttribute("aria-valuenow", String(i)); el.setAttribute("aria-valuetext", fm(mOf(i))); }
@@ -2103,7 +2142,7 @@ async function renderQuote(host) {
       nb.replaceChildren(a === bs ? `${said}${before ? `; ${before}` : ""}. ${early ? `The archive first kept it in ${fm(mOf(lo))}, so the window starts there.` : "The window starts there; drag left to read earlier."}`
         : `${said}${a > bs && a === cap15 ? "; the window holds the last fifteen years" : ""}.`, a === bs ? "" : Object.assign(h("button", { type: "button" }, "Start there"), { onclick: () => { a = bs; if (b < a) b = hi; update(); } })); }
     else { $("q-bs").hidden = true; $("q-bsnote").hidden = true; }
-    q = Q.quote({ captureMonths: caps, read: d.read, looked: d.looked, from: mOf(a), to: mOf(b), step, timeline: $("q-tl").checked, rates: d.rates });
+    q = Q.quote({ captureMonths: caps, read: d.read, looked: d.looked, from: mOf(a), to: mOf(b), step, timeline: $("q-tl").checked, pages: sitePicked().length, eras: d.eras, rates: d.rates });
     $("q-n").textContent = plural(q.homepages, "homepage"); $("q-time").textContent = Q.fmtMinutes(q.sec); $("q-usd").textContent = Q.fmtUsd(q.usd);
     $("q-parts").replaceChildren(...q.parts.map((x) => h("div", {}, h("dt", {}, x.label, x.note ? h("small", { text: x.note }) : null), h("dd", { text: x.sec.high > 0 ? Q.fmtMinutes(x.sec) : "" }), h("dd", { class: "usd", text: Q.fmtUsd(x.usd) }))));
     const busy = d.busy ? `A run is going for ${d.busy}. One at a time.` : "", last = d.job && d.job.state !== "done" && d.job.state !== "none" ? `The last run ${d.job.state === "failed" ? "failed" : "stopped"}: ${d.job.reason || ""} Binding again carries on from what was read.` : "";
@@ -2114,6 +2153,22 @@ async function renderQuote(host) {
   $("q-opts").replaceChildren(...[["yearly", "Year"], ["quarterly", "Quarter"], ["monthly", "Month"]].map(([v, lab]) => { const bt = h("button", { type: "button", "aria-pressed": String(v === step), "data-v": v }, lab);
     bt.onclick = () => { step = freq = v; [...$("q-opts").children].forEach((x) => x.setAttribute("aria-pressed", String(x === bt))); update(); }; return bt; }));
   $("q-tl").checked = false; $("q-tl").onchange = update;
+  // More of the site, opt-in: nothing is asked of the archive until the box is ticked; then the person picks up to six pages
+  const pgBox = $("q-pages"), SITE_MAX = 6;
+  const pgCap = () => { const all = [...pgBox.querySelectorAll("input")], n = all.filter((x) => x.checked).length; for (const x of all) { x.disabled = !x.checked && n >= SITE_MAX; x.parentElement.classList.toggle("off", x.disabled); } update(); };
+  $("q-site").checked = false; pgBox.hidden = true; pgBox.replaceChildren(); pgBox.dataset.want = "";
+  $("q-site").onchange = async () => {
+    if (!$("q-site").checked) { pgBox.hidden = true; update(); return; }
+    pgBox.hidden = false; if (pgBox.querySelector("label")) { update(); return; }
+    pgBox.dataset.want = host; pgBox.replaceChildren(h("p", { text: "Looking at which pages the archive kept. This can take a minute." })); update();
+    const r = await fetch(`/api/pages?host=${encodeURIComponent(host)}`).then((x) => x.json()).catch(() => null);
+    if (pgBox.dataset.want !== host || !$("q-site").checked) return;
+    const list = (r && r.pages) || [];
+    if (!list.length) { pgBox.replaceChildren(h("p", { text: !r || r.error || r.partial ? "The archive did not answer just now. Untick, wait a minute and tick again." : "The archive kept no other pages of this site, so only the homepage is read." })); update(); return; }
+    pgBox.replaceChildren(...list.slice(0, 8).map((p, i) => { const inp = h("input", { type: "checkbox", value: p.key }); inp.checked = i < 4; inp.onchange = pgCap;
+      return h("label", { title: p.path }, inp, h("span", { text: p.label }), h("small", { text: `${plural(p.months, "month")} kept · since ${String(p.firstSeen).slice(0, 4)}` })); }),
+      h("p", { text: `Each page is read once per era and shown inside that era. ${SITE_MAX} at most.` }));
+    pgCap(); };
   // drag the nearer handle (or the one you grabbed); arrows move a month, shift a year
   const at = (ev) => { const r = tr.getBoundingClientRect(); return Math.round(lo + Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * (hi - lo)); };
   let which = null;
@@ -2124,7 +2179,7 @@ async function renderQuote(host) {
     touched = true; if (k === 0) a = Math.max(lo, Math.min(b, a + m)); else b = Math.min(hi, Math.max(a, b + m)); update(); };
   $("q-go").onclick = async () => { const bt = $("q-go"); bt.disabled = true; bt.textContent = "Starting…";
     try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {}); } catch {}
-    const r = await fetch("/api/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ host, step, from: mOf(a), to: mOf(b), timeline: $("q-tl").checked }) }).then((x) => x.json().then((j) => ({ ok: x.ok, j }))).catch(() => ({ ok: false, j: { error: "The local runner did not answer." } }));
+    const r = await fetch("/api/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ host, step, from: mOf(a), to: mOf(b), timeline: $("q-tl").checked, pages: sitePicked() }) }).then((x) => x.json().then((j) => ({ ok: x.ok, j }))).catch(() => ({ ok: false, j: { error: "The local runner did not answer." } }));
     if (!r.ok) { if (r.j.trouble) { $("f-warns").replaceChildren(warnEl(r.j.trouble)); $("f-alt").hidden = false; $("q-note").textContent = ""; bt.textContent = "Fix this first, then check again"; return; }
       if (r.j.busy === host) { pillWatch(host); location.hash = `#draw/${host}/live`; return; }
       $("q-note").textContent = r.j.error || "Could not start."; bt.disabled = false; bt.textContent = "Bind it"; return; }
@@ -2157,7 +2212,7 @@ async function renderQuote(host) {
 // a problem in plain words: who (Claude, the archive, this Mac), what happened, what to do
 // a log line as a person reads it: an API's JSON error becomes its message, and a long line is cut
 const plain = (l, host) => { let m;
-  if ((m = /^brandlore (\w+)/.exec(l))) return { ingest: "Asking the archive for each month's homepage", extract: "Reading each homepage's look", detect: "Looking for where the look changed", history: "Gathering the facts", events: "Reading the company's own pages", timeline: "Searching for the company's story", lore: "Writing the lore, every sentence checked against the facts", build: "Binding the book" }[m[1]] || `Starting ${m[1]}`;
+  if ((m = /^brandlore (\w+)/.exec(l))) return { ingest: "Asking the archive for each month's homepage", extract: "Reading each homepage's look", detect: "Looking for where the look changed", pages: "Reading more of the site, each page once per era", history: "Gathering the facts", events: "Reading the company's own pages", timeline: "Searching for the company's story", lore: "Writing the lore, every sentence checked against the facts", build: "Binding the book" }[m[1]] || `Starting ${m[1]}`;
   if ((m = /^(\d{4}-\d{2}) \d{14} broken: (\w+)/.exec(l))) return `${fm(m[1])}: ${/nav|timeout/.test(m[2]) ? "the archive's copy would not load in time, so it is skipped" : "the archive's copy could not be read, so it is skipped"}`;
   if ((m = /^(\d{4}-\d{2}) \S+ ok\b/.exec(l))) return `${fm(m[1])} read`;
   if ((m = /first seen (\d{4}-\d{2})/.exec(l))) return `The archive first saw ${host} in ${fm(m[1])}`;
@@ -2171,11 +2226,14 @@ const warnEl = (t) => h("p", { class: `q-warn ${t.stop ? "stop" : t.tone || "war
 function tryOther() { location.hash = "#home"; setTimeout(() => { const u = $("url"); if (!u) return; u.value = ""; u.dispatchEvent(new Event("input")); u.scrollIntoView({ block: "center" }); u.focus(); }, 350); }
 $("f-other").onclick = tryOther; $("lv-other").onclick = tryOther;
 function showCmds(host) {
-  $("f-cmd").textContent = "# inside your copy of github.com/notthamer/Brand-Lore\n" + [`plan`, `ingest`, `extract`, `detect`, `history`, `events`].map((c) => `npx brandlore ${c} https://${host}`).join("\n")
-    + `\n# optional, about $1.00: the company's own story beside the design\nnpx brandlore timeline https://${host}\nnpx brandlore history https://${host}\n# write the story, then bind the book\nnpx brandlore lore https://${host}\nnpm run brandlore:build`; $("f-none").hidden = false; }
+  const c = (x) => `npx brandlore ${x} https://${host}`;
+  $("f-cmd").textContent = ["# inside your copy of github.com/notthamer/Brand-Lore", c("plan"), c("ingest"), c("extract"), c("detect"),
+    `# optional, free: more of the site, each page once per era ("${c("pages")}" lists the pages to pick from)`, `${c("pages")} --read pricing,about`,
+    c("history"), c("events"), "# optional, about $1.00: the company's own story beside the design", c("timeline"), c("history"),
+    "# write the story, then bind the book", c("lore"), "npm run brandlore:build"].join("\n"); $("f-none").hidden = false; }
 
 // ---------- the live run: everything on this screen moves only when the run does ----------
-let CAPS = null, LIVE = null; const RAIL = { ingest: "Archive", extract: "Looks", detect: "Eras", history: "Facts", events: "Pages", timeline: "Company", history2: "Refacts", lore: "Lore", build: "Bind" };
+let CAPS = null, LIVE = null; const RAIL = { ingest: "Archive", extract: "Looks", detect: "Eras", site: "Site", history: "Facts", events: "Pages", timeline: "Company", history2: "Refacts", lore: "Lore", build: "Bind" };
 const spentOf = (st) => Object.values((st && st.spent) || {}).reduce((a, x) => a + (x || 0), 0);
 function closeLive() { if (!LIVE) return; $("s-draw").classList.remove("flipping"); LIVE.es.close(); clearInterval(LIVE.clock); clearTimeout(LIVE.wallT); clearTimeout(LIVE.flipT); if (LIVE.wall) LIVE.wall.destroy(); LIVE = null; $("s-draw").classList.remove("live"); }
 async function renderLive(host) {
@@ -2294,7 +2352,7 @@ async function liveEnd(L, st) {
   } else {
     $("lv-msg").textContent = st.trouble ? "What was read is kept; carrying on starts where it stopped." : st.reason || (st.state === "failed" ? "The run failed." : "Stopped."); $("lv-open").hidden = true; $("lv-again").textContent = "Carry on";
     $("lv-again").onclick = async () => { const bt = $("lv-again"); if (bt.disabled) return; bt.disabled = true; // one press, one run: a double press started two
-      const r = await fetch("/api/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ host, step: st.step, from: st.from, to: st.to, timeline: st.timeline, resume: true }) }).catch(() => null);
+      const r = await fetch("/api/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ host, step: st.step, from: st.from, to: st.to, timeline: st.timeline, pages: st.pages || [], every: st.every || "era", resume: true }) }).catch(() => null);
       if (r && r.ok) { bt.disabled = false; pillWatch(host); renderLive(host); } else { const j = r ? await r.json().catch(() => ({})) : { error: "The local runner did not answer." }; bt.disabled = false;
         if (r && r.status === 409 && j.busy === host) { pillWatch(host); renderLive(host); return; } /* this site is already being read: watch it */ if (j.trouble) $("lv-warns").replaceChildren(warnEl(j.trouble)); $("lv-msg").textContent = j.trouble ? "Still not fixed." : j.error; } }; } }
 $("d-stop").addEventListener("click", (ev) => { if (!LIVE) return; ev.stopImmediatePropagation(); fetch(`/api/run/${encodeURIComponent(LIVE.host)}/stop`, { method: "POST" }); $("d-latest").textContent = "stopping…"; }, true);

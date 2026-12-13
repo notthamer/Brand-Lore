@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { parseLine, lineSplitter } from "../runner/parse.mjs";
 import { expandRange, quote, ratesFrom, fmtMinutes, fmtUsd, DEFAULT_RATES } from "../runner/quote.mjs";
-import { stagesFor, stops, exitReason, normHost, isHost, parseKey } from "../runner/stages.mjs";
+import { stagesFor, stops, exitReason, normHost, isHost, parseKey, sitePages } from "../runner/stages.mjs";
 import { trouble, worst, troubleOf, troubleKinds } from "../runner/trouble.mjs";
 import { arrange, parseOrder } from "../build/public-shelf.mjs";
 let n = 0; const ok = (name, fn) => { fn(); n++; };
@@ -77,4 +77,25 @@ ok("stopping kinds", () => { for (const k of ["claude_key", "claude_key_bad", "c
 ok("ordinary lines are no trouble", () => { for (const t of ["2019-04 brandlore ok 21s  primary #0071e3", "wrote eras.json: 5 eras", "identity: model proposed 2003-02, not a captured month; using first capture 1996-10", "4 cached, 38 to render", "12/60 2019-04 gap blank_page"]) assert.equal(trouble(t), null, t); });
 ok("the worst of a run's last lines", () => { assert.equal(worst(["Claude 529 overloaded", "credit balance is too low", "ok"]).kind, "claude_credit"); assert.equal(worst(["ok", "CDX 503 archive"]).kind, "archive_slow"); assert.equal(worst(["ok"]), null); });
 ok("every kind has words", () => { for (const k of troubleKinds) { const t = troubleOf(k); assert.ok(t.title && t.detail && t.who, k); } });
+// ---------- more of the site (opt-in): the stage, its lines, its price ----------
+ok("more of the site is off unless pages are picked", () => assert.equal(stagesFor({ host: "a.com" }).some((s) => s.key === "site"), false));
+ok("picked pages are read once the eras are found, before the facts", () => { const st = stagesFor({ host: "a.com", pages: ["pricing", "/about"] });
+  assert.deepEqual(st.map((s) => s.key), ["ingest", "extract", "detect", "site", "history", "events", "lore", "build"]); assert.deepEqual(st[3].cli, ["pages", "https://a.com", "--read", "pricing,/about", "--retry-gaps"]);
+  assert.deepEqual(stagesFor({ host: "a.com", pages: ["pricing"], every: "step" })[3].cli, ["pages", "https://a.com", "--read", "pricing", "--every", "step", "--retry-gaps"]); });
+ok("more of the site never stops a run, whatever its exit", () => { const site = stagesFor({ host: "a.com", pages: ["pricing"] })[3]; for (const c of [0, 1, 2, 3]) assert.equal(stops(site, c), false, String(c)); });
+ok("page picks are keys or paths, each once, six at most, never an option or a list", () => {
+  assert.deepEqual(sitePages(["pricing", "/about", "a,b", "x y", "pricing", "--out", "-x", "/p/q", "products--cards", "", null, 5]), ["pricing", "/about", "/p/q", "products--cards", "5"]);
+  assert.equal(sitePages(["a", "b", "c", "d", "e", "f", "g", "h"]).length, 6); assert.deepEqual(sitePages("pricing"), []); assert.deepEqual(sitePages(undefined), []); });
+ok("a page reading", () => assert.deepEqual(parseLine("site", "[  35.2s]   1/6 pricing 2026-02 ok  "), { kind: "reading", n: 1, total: 6, page: "pricing", m: "2026-02", ok: true, none: false, reason: null, cached: false }));
+ok("a page not there in an era", () => assert.deepEqual(parseLine("site", "[ 231.2s]   5/12 enterprise era 1 none"), { kind: "reading", n: 5, total: 12, page: "enterprise", m: null, ok: false, none: true, reason: null, cached: false }));
+ok("a page reading refused, from the cache", () => { const e = parseLine("site", "[   0.3s]  12/12 about 2026-04 gap http_error (cached)"); assert.equal(e.reason, "http_error"); assert.equal(e.cached, true); assert.equal(e.ok, false); });
+ok("the readings to come", () => assert.deepEqual(parseLine("site", "[   0.2s] brandlore pages https://a.com/: 3 page(s) × 4 era(s) = 12 reading(s) at most -> data/a.com/site"), { kind: "total", total: 12 }));
+ok("more of the site adds time and not a cent", () => { const args = { captureMonths: expandRange("2020-01", "2022-12"), from: "2020-01", to: "2022-12", step: "quarterly" }, base = quote(args), q = quote({ ...args, pages: 3, eras: 4 });
+  const part = q.parts.find((x) => x.key === "site"); assert.equal(base.parts.some((x) => x.key === "site"), false); assert.deepEqual(part.usd, { low: 0, high: 0 }); assert.equal(q.usd.high, base.usd.high);
+  assert.equal(part.sec.low, 12 * DEFAULT_RATES.ingestSec * 0.7); assert.ok(q.sec.high > base.sec.high);
+  assert.deepEqual(q.parts.map((x) => x.key), ["ingest", "extract", "detect", "site", "lore", "build"]); });
+ok("before the eras are found the readings are guessed from how often a look changes; every homepage is the costly choice", () => { const args = { captureMonths: expandRange("2020-01", "2022-12"), from: "2020-01", to: "2022-12", step: "quarterly" };
+  const guess = quote({ ...args, pages: 2 }), each = quote({ ...args, pages: 2, every: "step" }), sec = (q) => q.parts.find((x) => x.key === "site").sec.low;
+  assert.equal(sec(guess), 2 * (guess.changes + 1) * DEFAULT_RATES.ingestSec * 0.7); assert.equal(sec(each), 2 * each.homepages * DEFAULT_RATES.ingestSec * 0.7); assert.ok(sec(each) > sec(guess)); });
+ok("no homepages, no site readings", () => assert.equal(quote({ captureMonths: [], from: "2020-01", to: "2022-12", pages: 3 }).parts.some((x) => x.key === "site"), false));
 console.log(`runner: ${n} cases ok`);

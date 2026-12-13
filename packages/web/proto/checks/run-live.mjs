@@ -74,5 +74,35 @@ try {
     console.log("resume", JSON.stringify(j && { at: j.at, stages: j.stages.map((s) => `${s.key}:${s.state}`).join(" "), log: j.log }));
     if (!j || j.stages[0].state !== "done" || j.at < 1 || !j.log.some((l) => /carrying on from/.test(l))) bad("carrying on started over instead of resuming at the stage that stopped");
     await fetch(`${U}api/run/${H}/stop`, { method: "POST" }); await new Promise((z) => setTimeout(z, 800)); }
+  // More of the site, opt-in: nothing is asked until the box is ticked; ticked, the pages are offered, the quote grows in time and
+  // not in dollars, the run gains a Site stage after the eras, and the book is still bound
+  { for (let i = 0; i < 100; i++) { const r = await fetch(`${U}api/status`).then((x) => x.json()).catch(() => ({})); if (!r.job) break; await new Promise((z) => setTimeout(z, 200)); }
+    const p = await b.newPage({ viewport: { width: 1440, height: 900 } }), errs = [], asked = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("request", (r) => { if (/\/api\/pages/.test(r.url())) asked.push(r.url()); });
+    await p.goto(`${U}#find/site.example`); await p.waitForFunction(() => !document.getElementById("f-quote").hidden, null, { timeout: 20000 });
+    const read = () => p.evaluate(() => ({ t: document.getElementById("q-time").textContent, usd: document.getElementById("q-usd").textContent, parts: [...document.querySelectorAll("#q-parts dt")].map((x) => x.firstChild.textContent), boxHidden: document.getElementById("q-pages").hidden,
+      picks: [...document.querySelectorAll("#q-pages input")].map((x) => `${x.value}:${x.checked ? 1 : 0}`), wide: document.documentElement.scrollWidth }));
+    const off = await read(), askedOff = asked.length;
+    await p.locator("#q-site").check(); await p.waitForFunction(() => document.querySelectorAll("#q-pages label").length >= 2, null, { timeout: 15000 });
+    const on = await read(); await p.locator("#q-pages input").nth(2).uncheck(); const two = await read();
+    const mins = (t) => { const m = /(\d+)(?:–(\d+))? min/.exec(t); return m ? +(m[2] || m[1]) : 0; };
+    console.log("site quote", JSON.stringify({ off: [off.t, off.usd], on: [on.t, on.usd, on.picks.join(" ")], two: [two.t, two.picks.join(" ")], parts: on.parts, asked: asked.length }));
+    if (askedOff !== 0 || !off.boxHidden || off.picks.length || off.parts.includes("More of the site")) bad("site: the option does something before it is ticked");
+    if (on.picks.length < 2 || !on.picks.every((x) => x.endsWith(":1")) || !on.parts.includes("More of the site")) bad("site: ticking the option does not offer the pages and price them");
+    if (on.usd !== off.usd || mins(on.t) <= mins(off.t)) bad("site: the option should add time and no dollars"); if (mins(two.t) > mins(on.t)) bad("site: fewer pages should not take longer"); if (on.wide > 1441) bad("site: the quote overflows");
+    await p.locator("#q-go").click(); await p.waitForFunction(() => location.hash.endsWith("/live"), null, { timeout: 8000 });
+    await p.waitForFunction(() => document.querySelectorAll("#d-rail > div").length >= 8, null, { timeout: 15000 });
+    await p.waitForFunction(() => !document.getElementById("lv-end").hidden, null, { timeout: 90000 });
+    const st = await fetch(`${U}api/run/site.example/events`).then(async (r) => { const rd = r.body.getReader(), { value } = await rd.read(); rd.cancel(); return JSON.parse(new TextDecoder().decode(value).replace(/^data: /, "")); });
+    const end = await p.evaluate(() => ({ rail: [...document.querySelectorAll("#d-rail > div")].map((x) => x.textContent.trim().slice(0, 18)), msg: document.getElementById("lv-msg").textContent }));
+    const site = (st.stages || []).find((x) => x.key === "site");
+    console.log("site run", JSON.stringify({ rail: end.rail, msg: end.msg, site, pages: st.pages, state: st.state }), "errors", errs);
+    if (!site || site.state !== "done" || site.n < 2 || site.n !== site.total || (st.pages || []).length !== 2 || st.state !== "done" || !/Bound in/.test(end.msg) || !end.rail.some((x) => /^Site/.test(x))) bad("site: the run did not read the picked pages and bind the book");
+    if (fs.existsSync(join(T, "fakem.example", "site"))) bad("site: a run without the option wrote site readings");
+    if (errs.length) bad("site: page errors"); await p.close(); }
+  // a failure in more of the site never loses the book: the stage is marked partial and the rest runs
+  { const H = "sitefail.example", post = (body) => fetch(`${U}api/run`, { method: "POST", headers: { "content-type": "application/json", origin: U.replace(/\/$/, "") }, body: JSON.stringify(body) });
+    const r = await post({ host: H, step: "yearly", from: "2019-01", to: "2020-12", timeline: false, pages: ["FAIL", "pricing", "--out", "a,b"] }); const j = r.ok ? await r.json() : null;
+    if (!j || JSON.stringify(j.pages) !== JSON.stringify(["pricing"])) bad(`sitefail: page picks are not cleaned (${j && JSON.stringify(j.pages)})`);
+    await fetch(`${U}api/run/${H}/stop`, { method: "POST" }); await new Promise((z) => setTimeout(z, 800)); }
 } catch (e) { bad(String(e && e.message || e).split("\n")[0]); }
 await b.close(); if (failed) { console.log(failed, "failed"); await done(1); } console.log("run-live ok"); await done(0);

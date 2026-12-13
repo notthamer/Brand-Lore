@@ -3,7 +3,7 @@
 // build: a one-host build rewrites the shelf with that host alone). Each stage is a command; exit codes follow the CLI (0 done, 1 failed,
 // 2 not archived, 3 partial and retryable). A partial stage carries on: the next stages work with what was read.
 
-export function stagesFor({ host, step = "quarterly", from, to, timeline = false }) {
+export function stagesFor({ host, step = "quarterly", from, to, timeline = false, pages = [], every = "era" }) {
   const url = `https://${host}`, range = [...(step ? ["--step", step] : []), ...(from ? ["--from", from] : []), ...(to ? ["--to", to] : [])];
   return [
     // --retry-gaps: carrying on after a slow archive day tries the months that would not load again (a fresh run has none)
@@ -12,6 +12,9 @@ export function stagesFor({ host, step = "quarterly", from, to, timeline = false
     // (2026-12-10: 5 read, 2 extracted)
     { key: "extract", label: "Extracting each look", cli: ["extract", url, ...range] },
     { key: "detect", label: "Finding the eras", cli: ["detect", url] },
+    // opt-in: more of the site. The picked pages are read once per era, so this comes after the eras are known. Soft: whatever
+    // happens here, the book is still bound (with fewer extra pages, or none); extract and detect never see these readings
+    ...(pages.length ? [{ key: "site", label: "Reading more of the site", soft: true, cli: ["pages", url, "--read", pages.join(","), ...(every === "step" ? ["--every", "step"] : []), "--retry-gaps"] }] : []),
     { key: "history", label: "Gathering the facts", cli: ["history", url] },
     { key: "events", label: "Reading the company's pages", cli: ["events", url] },
     ...(timeline ? [{ key: "timeline", label: "The company's story", cli: ["timeline", url] }, { key: "history2", label: "Gathering the facts again", cli: ["history", url] }] : []),
@@ -22,7 +25,15 @@ export function stagesFor({ host, step = "quarterly", from, to, timeline = false
 }
 
 /** Whether a stage's exit stops the run. 3 (partial) carries on; the build must succeed. */
-export function stops(stage, code) { if (code === 0) return false; if (stage.build) return true; return code !== 3; }
+export function stops(stage, code) { if (code === 0 || stage.soft) return false; if (stage.build) return true; return code !== 3; }
+
+/** The pages a run may be asked to read: keys or paths, no commas or spaces (they go to the command line as one list), six at most. */
+export const MAX_SITE_PAGES = 6;
+export function sitePages(list) {
+  const out = [];
+  for (const x of Array.isArray(list) ? list : []) { const v = String(x || "").trim(); if (v.length <= 200 && /^(?:[a-z0-9_][a-z0-9_-]*|\/[^\s,]*)$/.test(v) && !out.includes(v)) out.push(v); }
+  return out.slice(0, MAX_SITE_PAGES);
+}
 
 /** Plain words for a stopping exit, for the run screen. */
 export function exitReason(stage, code, last, read) {

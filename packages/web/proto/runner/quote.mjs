@@ -39,7 +39,7 @@ const add = (...xs) => xs.reduce((a, x) => ({ low: a.low + x.low, high: a.high +
  * The quote for one window. captureMonths: months the archive holds a capture for; read: months already read (free);
  * looked: months already extracted. Returns the homepages, the parts (each with seconds and dollars as a range) and the totals.
  */
-export function quote({ captureMonths = [], read = [], looked = [], from, to, step = "quarterly", timeline = false, rates = DEFAULT_RATES }) {
+export function quote({ captureMonths = [], read = [], looked = [], from, to, step = "quarterly", timeline = false, pages = 0, every = "era", eras = null, rates = DEFAULT_RATES }) {
   const caps = new Set(captureMonths), done = new Set(read), seen = new Set(looked);
   const picked = from && to && from <= to ? expandRange(from, to, step).filter((m) => caps.has(m)) : [];
   const toRead = picked.filter((m) => !done.has(m)), toLook = picked.filter((m) => !seen.has(m));
@@ -53,6 +53,10 @@ export function quote({ captureMonths = [], read = [], looked = [], from, to, st
     { key: "build", label: "Binding the book", note: "", sec: span(rates.buildSec * 0.6, rates.buildSec * 1.5), usd: span(0, 0) },
   ];
   if (timeline) parts.splice(3, 0, { key: "timeline", label: "The company's story", note: "web search, capped", sec: span(rates.timelineSec * 0.6, rates.timelineSec * 1.6), usd: span(rates.timelineUsd[0], rates.timelineUsd[1]) });
+  // more of the site (opt-in): each picked page is read once per era (or per homepage), at the homepage's own pace and a little
+  // slower (measured 2026-12-14: 34 and 58 s a reading on two books). Free. The eras are a guess until they are found.
+  if (pages > 0 && n) { const slots = every === "step" ? n : eras && eras > 0 ? eras : changes + 1, readings = pages * slots;
+    parts.splice(3, 0, { key: "site", label: "More of the site", note: `${pages} page${pages === 1 ? "" : "s"}, ${every === "step" ? "each homepage" : "once per era"}`, sec: span(readings * rates.ingestSec * 0.7, readings * rates.ingestSec * 1.6), usd: span(0, 0) }); }
   const sec = add(...parts.map((p) => p.sec)), usd = add(...parts.map((p) => p.usd));
   return { homepages: n, toRead: toRead.length, toLook: toLook.length, changes, picked, parts, sec, usd };
 }

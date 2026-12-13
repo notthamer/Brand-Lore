@@ -78,6 +78,11 @@ Brand Lore is free. You pay Anthropic for the Claude calls, on your own key, and
 | With the company's story (funding, founders, launches) | about $0.80 to $1.90 |
 | Time | about 30 to 50 minutes for 30 homepages |
 
+**More of the site** is an option on the same screen, off unless you tick it. Brand Lore suggests the pages the homepage
+linked to most (pricing, products, about), you pick up to six, and each is read once per era and shown inside that era:
+how it looked, its headline, the prices on it, and which pages were new. It adds time (about a minute a page per era) and
+no cost. The eras themselves are still decided by the homepage alone.
+
 Most of the time is spent being polite to the archive, at one request a second. If a run stops, start it again: it carries
 on where it left off, and finished work is not paid for twice.
 
@@ -113,6 +118,8 @@ npx brandlore lore https://example.com      # write the story (paid)
 npm run brandlore:build                     # bind the books on your shelf
 ```
 
+For more of the site, `npx brandlore pages https://example.com` lists the pages worth reading and
+`npx brandlore pages https://example.com --read pricing,about` reads them once per era (free; run it after `detect`).
 For the company's story, run `npx brandlore timeline https://example.com` (paid), then `history` again, before `lore`.
 `plan` and `ingest` also make one small Claude call to learn who owns the site and when the brand began; `--no-identity`
 skips it. `npx brandlore ledger https://example.com` shows what a brand has cost so far, and `--help` after any command lists its

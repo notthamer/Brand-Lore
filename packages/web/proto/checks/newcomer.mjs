@@ -60,8 +60,8 @@ try {
       const f = join(WEB, p === "/" ? "index.html" : decodeURIComponent(p)); if (p.startsWith("/api/") || !f.startsWith(WEB) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": TYPES[extname(f)] || "application/octet-stream" }); r.end(fs.readFileSync(f)); });
     await new Promise((r) => srv.listen(0, "127.0.0.1", r)); const b = await chromium.launch(), p = await b.newPage();
     await p.goto(`http://127.0.0.1:${srv.address().port}/#find/new.example`); await p.waitForFunction(() => !document.getElementById("f-none").hidden, null, { timeout: 15000 });
-    const text = await p.textContent("#f-cmd"), lines = text.split("\n").filter((l) => l && !l.startsWith("#")), cmds = lines.map((l) => (l === "npm run brandlore:build" ? "build" : (/^npx brandlore (\w+) https:\/\/new\.example$/.exec(l) || [])[1]));
-    const want = ["plan", ...stagesFor({ host: "new.example", timeline: true }).map((s) => (s.build ? "build" : s.cli[0]))];
+    const text = await p.textContent("#f-cmd"), lines = text.split("\n").filter((l) => l && !l.startsWith("#")), cmds = lines.map((l) => (l === "npm run brandlore:build" ? "build" : (/^npx brandlore (\w+) https:\/\/new\.example(?: --read \S+)?$/.exec(l) || [])[1]));
+    const want = ["plan", ...stagesFor({ host: "new.example", timeline: true, pages: ["pricing", "about"] }).map((s) => (s.build ? "build" : s.cli[0]))];
     ok("the commands match the app's own stages, in order", JSON.stringify(cmds) === JSON.stringify(want), `${cmds} / wanted ${want}`); ok("the story is written before the book is bound", cmds.includes("lore") && cmds.indexOf("lore") < cmds.indexOf("build"));
     await b.close(); srv.close(); }
 } finally { for (const p of open) if (p.exitCode === null) p.kill("SIGKILL"); fs.rmSync(T, { recursive: true, force: true }); }

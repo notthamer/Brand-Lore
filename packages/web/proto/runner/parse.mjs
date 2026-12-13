@@ -30,6 +30,12 @@ export function parseLine(stage, raw) {
     m = /^done: (\d+) ran, (?:(\d+) restyled, )?(\d+) reused, (\d+) cached.*?(\d+) failed/.exec(text);
     if (m) return { kind: "done", ran: +m[1], reused: +m[3], cached: +m[4], failed: +m[5] };
   }
+  if (stage === "site") {
+    let m = /^\s*(\d+)\/(\d+) (\S+) (\d{4}-\d{2}|era \d+) (ok|gap|none)\b\s*(.*?)\s*(\(cached\))?$/.exec(text);
+    if (m) return { kind: "reading", n: +m[1], total: +m[2], page: m[3], m: /^\d{4}/.test(m[4]) ? m[4] : null, ok: m[5] === "ok", none: m[5] === "none", reason: m[5] === "gap" ? m[6] || "gap" : null, cached: !!m[7] };
+    m = /= (\d+) reading\(s\) at most/.exec(text);
+    if (m) return { kind: "total", total: +m[1] };
+  }
   if (stage === "detect") {
     const m = /^wrote eras\.json: (\d+) eras.*\$([\d.]+) in (\d+) calls/.exec(text);
     if (m) return { kind: "eras", eras: +m[1], usd: +m[2], calls: +m[3] };
