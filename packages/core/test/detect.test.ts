@@ -281,9 +281,9 @@ describe("#7/#8 boundaries record which rule opened them and the margin to its c
     expect(t.eras[1].margin).toBeCloseTo(t.eras[1].openingScore - THRESHOLDS.boundary, 4);
     expect(t.eras[0].openedBy).toBeUndefined();
   });
-  it("names the two 0.45 cutoffs separately in THRESHOLDS", () => {
-    expect(THRESHOLDS.VISION_AGREE_MIN).toBe(0.45);
-    expect(THRESHOLDS.VISION_SAME_DEMOTE_MAX).toBe(0.45);
+  it("asks the pictures about smaller changes than it accepts on measurements alone", () => {
+    expect(THRESHOLDS.ask).toBeLessThan(THRESHOLDS.boundary);
+    expect(THRESHOLDS.REFRESH_STANDS_MIN).toBeGreaterThan(THRESHOLDS.boundary);
   });
   it("threads weights through detection without changing the defaults", () => {
     const a = brand(), b = brand({ heading: "Söhne" });
@@ -436,10 +436,15 @@ describe("#104 confirmation fails closed", () => {
     expect(eras).toHaveLength(2);
     expect(eras[1]).toMatchObject({ changeType: "rebrand", confidence: "low" });
   });
-  it("uses the named cutoffs: same under VISION_SAME_DEMOTE_MAX demotes, refreshed at or above VISION_AGREE_MIN agrees", () => {
+  it("the pictures decide: same never opens an era, refreshed needs a clear measured change unless the layout was redesigned", () => {
     const at = (score: number, v: ReturnType<typeof verdict>) => settleBoundaries([era(1, "2020-01", "2020-04"), era(2, "2020-07", "2021-01", { openingScore: score, verdict: v, confirmation: { status: "ok" } })], { series });
     expect(at(0.44, verdict("same")).eras).toHaveLength(1);
-    expect(at(0.46, verdict("same")).eras[1].confidence).toBe("low");
+    expect(at(0.9, verdict("same")).eras).toHaveLength(1);
+    expect(at(0.39, verdict("refreshed")).eras).toHaveLength(1);
+    expect(at(0.6, { ...verdict("refreshed"), layout: "same" } as ReturnType<typeof verdict>).eras).toHaveLength(1);
+    expect(at(0.25, { ...verdict("refreshed"), layout: "redesigned", confidence: "medium" } as ReturnType<typeof verdict>).eras).toHaveLength(2);
+    expect(at(0.25, { ...verdict("refreshed"), layout: "redesigned", confidence: "low" } as ReturnType<typeof verdict>).eras).toHaveLength(1);
+    expect(at(0.25, verdict("rebranded")).eras).toHaveLength(2);
     expect(at(0.44, verdict("refreshed")).eras[1].confidence).toBe("low");
     expect(at(0.46, verdict("refreshed", "high")).eras[1].confidence).toBe("high");
     expect(at(0.46, verdict("refreshed", "medium")).eras[1].confidence).toBe("medium");
@@ -489,7 +494,7 @@ describe("#104 confirmation fails closed", () => {
   });
   it("relabels a rebrand whose identity rests on the logo alone unless vision says rebranded", () => {
     const logoOnly = { openingScore: 0.32, openingComponents: comps({ logo: 1, surface: 0.6, text: 0.6 }), changeType: "rebrand" as const };
-    expect(settleBoundaries([era(1, "2020-01", "2020-04"), era(2, "2020-07", "2021-01", { ...logoOnly, verdict: verdict("refreshed"), confirmation: { status: "ok" } })], { series }).eras[1].changeType).toBe("redesign");
+    expect(settleBoundaries([era(1, "2020-01", "2020-04"), era(2, "2020-07", "2021-01", { ...logoOnly, verdict: { ...verdict("refreshed"), layout: "redesigned" } as ReturnType<typeof verdict>, confirmation: { status: "ok" } })], { series }).eras[1].changeType).toBe("redesign");
     expect(settleBoundaries([era(1, "2020-01", "2020-04"), era(2, "2020-07", "2021-01", { ...logoOnly, openingComponents: comps({ logo: 1, accent: 1 }), confirmation: { status: "skipped" } })], { series }).eras[1].changeType).toBe("refresh");
     expect(settleBoundaries([era(1, "2020-01", "2020-04"), era(2, "2020-07", "2021-01", { ...logoOnly, verdict: verdict("rebranded"), confirmation: { status: "ok" } })], { series }).eras[1].changeType).toBe("rebrand");
     expect(settleBoundaries([era(1, "2020-01", "2020-04"), era(2, "2020-07", "2021-01", { openingComponents: comps({ logo: 1, primary: 0.6 }), confirmation: { status: "skipped" } })], { series }).eras[1].changeType).toBe("rebrand");

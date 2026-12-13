@@ -45,8 +45,15 @@ export const THRESHOLDS = {
   logoColourPrimary: 0.5,
   /** Below this pair score a "refreshed" verdict does not count as agreeing with the boundary (confidence label). */
   VISION_AGREE_MIN: 0.45,
-  /** Below this pair score a "same" verdict demotes the boundary to minor. */
-  VISION_SAME_DEMOTE_MAX: 0.45,
+  /**
+   * Pair score at or above which the two screenshots are compared. Measurements only propose a change; the pictures
+   * decide it, so the bar to ask is lower than `boundary`, and what they do not support is a minor marker.
+   */
+  ask: 0.24,
+  /** The same for a first screen that moved on quiet measurements: from here the pictures are asked, from `heroOnly` the change is a candidate without them. */
+  askHero: 0.7,
+  /** A "refreshed" verdict on a layout that was not redesigned opens an era only at or above this pair score. */
+  REFRESH_STANDS_MIN: 0.40,
   /** Share of consecutive headline pairs allowed to change before the h1 is judged not to be a headline (#106). */
   headlineSignalMax: 0.5,
   /** The headline churn rule needs at least this many comparable pairs; shorter series keep their markers. */

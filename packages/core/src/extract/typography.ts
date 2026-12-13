@@ -21,6 +21,8 @@ export interface Face {
   source: FaceSource;
   foundry?: string;
   roles: FaceRole[];
+  /** Set when the reader found the headline: the face it is set in leads "heading", the one most body text is set in leads "body". */
+  leads?: ("heading" | "body")[];
   weights: number[];
   /** Short hash of the first font file's path (archive prefix and query stripped): exact identity across renames. */
   fileHash?: string;
@@ -190,6 +192,11 @@ export function analyseTypography(styles: TypeStyle[], cssTexts: string[] = [], 
   const told = styles.find((s) => s.headline);
   const hero = told ?? [...headings].sort((a, b) => px(b.size) - px(a.size))[0] ?? [...styles].sort((a, b) => px(b.size) - px(a.size))[0];
   const body = mostRead(bodies) ?? styles.find((s) => px(s.size) >= 14 && px(s.size) <= 20);
+  // The face the headline is set in, and the one most body text is set in, are the faces two months are compared by.
+  if (told) for (const [role, s] of [["heading", told], ["body", body]] as const) {
+    const f = s?.family ? faces.find((x) => norm(x.family) === norm(s.family!)) ?? faces.find((x) => x.key === fontKey(s.family!)) : undefined;
+    if (f && f.classification !== "icon") (f.leads ??= []).push(role);
+  }
   const heroPx = px(hero?.size);
   const bodyPx = px(body?.size) || 16;
   const sizes = [...new Set(styles.map((s) => px(s.size)).filter((n) => n > 0))].sort((a, b) => a - b);
@@ -230,7 +237,7 @@ export function analyseTypography(styles: TypeStyle[], cssTexts: string[] = [], 
 export function faceFor(t: Typography | undefined, role: FaceRole): Face | undefined {
   if (!t) return undefined;
   const text = t.faces.filter((f) => f.classification !== "icon");
-  return text.find((f) => f.roles.includes(role)) ?? (role === "heading" || role === "body" ? text[0] : undefined);
+  return text.find((f) => f.leads?.some((r) => r === role)) ?? text.find((f) => f.roles.includes(role)) ?? (role === "heading" || role === "body" ? text[0] : undefined);
 }
 
 const SERIF_LIKE: ReadonlySet<FaceClass> = new Set<FaceClass>(["serif", "slab"]);

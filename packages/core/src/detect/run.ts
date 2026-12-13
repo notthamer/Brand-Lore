@@ -105,7 +105,9 @@ export const STEP_MONTHS: Record<Step, number> = { monthly: 1, quarterly: 3, yea
  * - A boundary the hero rule opened stands on "rebranded" or "different_site", whatever its score, or on a
  *   "redesigned" layout judged with medium or high confidence; otherwise it is minor (without a verdict the note
  *   is "unconfirmed: hero moved, tokens quiet").
- * - "same" under VISION_SAME_DEMOTE_MAX demotes; other unconfirmed boundaries keep their token changeType at low confidence.
+ * - Any other boundary stands on "rebranded" or "different_site", or on a "redesigned" layout judged with medium or high
+ *   confidence; "refreshed" on a layout that only reflowed stands from REFRESH_STANDS_MIN, on the same layout never; "same" never stands, however far
+ *   the measurements moved. Without a verdict it stands from `boundary`, at low confidence.
  * - A "rebrand" whose identity rests on the logo alone is relabelled redesign/refresh unless vision says rebranded.
  * - ownership_change needs a non-provisional era whose next snapshot (in the era or after it) also scores far from
  *   the month before (token only); otherwise the verdict stays but suspectCapture is set and the token changeType kept. identity.previousOwner
@@ -142,7 +144,9 @@ export function settleBoundaries(input: ErasFile["eras"], ctx: { series: Pick<Mo
     // judgement with imagery ignored and unmeasured on its own; so a low-confidence verdict cannot carry the boundary on it (#20).
     const layoutRedesigned = e.verdict?.layout === "redesigned" && e.verdict.confidence !== "low";
     if (e.openedBy === "hero" && v !== "rebranded" && v !== "different_site" && !layoutRedesigned) { demote(e.verdict ? `${v}, layout ${e.verdict.layout ?? "unknown"}, ${e.verdict.confidence} confidence: ${e.verdict.note}` : "unconfirmed: hero moved, tokens quiet"); continue; }
-    if (v === "same" && e.openingScore < T.VISION_SAME_DEMOTE_MAX) { sameAsBefore.push(e.start); demote(`${v}: ${e.verdict!.note}`); continue; }
+    if (v === "same") { sameAsBefore.push(e.start); demote(`${v}: ${e.verdict!.note}`); continue; }
+    if (v === "refreshed" && !layoutRedesigned && (e.openingScore < T.REFRESH_STANDS_MIN || e.verdict!.layout === "same")) { demote(`refreshed, layout ${e.verdict!.layout ?? "unknown"}: ${e.verdict!.note}`); continue; }
+    if (!e.verdict && e.openedBy !== "logo_colour" && e.openingScore < T.boundary) { demote("unconfirmed: a small change the pictures were not asked about"); continue; }
     const agree = v === "rebranded" || (v === "refreshed" && e.openingScore >= T.VISION_AGREE_MIN);
     e.confidence = !e.verdict ? "low" : agree && e.verdict.confidence === "high" ? "high" : agree ? "medium" : "low";
     const c = e.openingComponents;
@@ -315,7 +319,7 @@ export async function detectBrand(opts: DetectOptions): Promise<ErasFile> {
   };
 
   const detect = (s: MonthBrand[], noBase: ReadonlySet<string>) => {
-    const r = detectEras(s, undefined, undefined, { noBase });
+    const r = detectEras(s, { ...THRESHOLDS, boundary: THRESHOLDS.ask, heroOnly: THRESHOLDS.askHero }, undefined, { noBase });
     for (const e of r.eras) e.changes = relabelLogoChips(e.changes, logoSources);
     for (const t of r.transients) t.changes = relabelLogoChips(t.changes, logoSources);
     return r;
