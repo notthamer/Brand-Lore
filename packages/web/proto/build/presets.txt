@@ -1,0 +1,5 @@
+# The preset books: the ones a new copy of Brand Lore opens with. One website a line, first book first.
+# Each must be a book on the public shelf (data/public-shelf.txt). After changing this list: npm run brandlore:presets
+airbnb.com
+figma.com
+notion.com

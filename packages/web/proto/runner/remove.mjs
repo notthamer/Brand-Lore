@@ -5,6 +5,7 @@ import { execFile } from "node:child_process";
 import { promises as fsp } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { hidePreset } from "./presets.mjs";
 
 /** A host's pictures, words and homepage counts taken out of the hero's shared file. perMonth: that book's homepages by month. */
 export function dropFromHero(hero, host, perMonth = {}) {
@@ -33,5 +34,6 @@ export async function removeBook({ host, data, web, work, trash = toTrash }) {
   if (hero) await save(join(web, "hero.json"), dropFromHero(hero, host, book && book.d && book.d.perMonth));
   for (const f of ["data.json", "brand.json"]) { const j = await read(join(web, f)); if (j && j[host]) { delete j[host]; await save(join(web, f), j); } }
   for (const p of [join(web, "b", `${host}.json`), join(web, "img", host), ...["atlas/full", "atlas/thumbs", "folio/img"].map((d) => join(work, d, host))]) await fsp.rm(p, { recursive: true, force: true });
+  await hidePreset({ web, data, host }); // a preset book that is deleted does not come back at the next start
   return { host, trashed: there };
 }

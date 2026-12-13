@@ -26,6 +26,7 @@ import { stagesFor, stops, exitReason, parseKey, normHost, isHost } from "./runn
 import { trouble, worst, troubleOf } from "./runner/trouble.mjs";
 import { removeBook } from "./runner/remove.mjs";
 import { publishBook, published, vercelState } from "./runner/publish.mjs";
+import { seedPresets } from "./runner/presets.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = resolve(HERE, "../../.."), DATA = resolve(process.env.BL_DATA || join(ROOT, "data"));
 // 4173 unless PORT says otherwise; with no PORT given and 4173 taken, the next free one (listen, at the end of this file)
@@ -336,7 +337,7 @@ async function api(req, res, url) {
     if (!post) return send(res, 200, { host, url: (rec && rec.url) || null, going, ...(url.searchParams.get("check") ? { vercel: await vercelState() } : {}) });
     if (PUB && PUB.state === "going") return send(res, 409, { error: `${PUB.host} is being published. One at a time.` });
     if (JOB || STARTING) return send(res, 409, { error: "A run is going. Publish when it has finished." }); // its build writes the files a publish packs
-    if (!fs.existsSync(join(DATA, host)) || !fs.existsSync(join(HERE, "b", `${host}.json`))) return send(res, 404, { error: `There is no book for ${host} here.` });
+    if (!fs.existsSync(join(HERE, "b", `${host}.json`))) return send(res, 404, { error: `There is no book for ${host} here.` }); // a preset book has no data folder and publishes all the same
     const job = (PUB = { host, state: "going", step: "pack", error: null }), v = await vercelState(); if (v.state !== "ready") { PUB = null; return send(res, 409, { error: "Vercel is not signed in.", vercel: v }); }
     publishBook({ host, web: HERE, data: DATA, user: v.user, onStep: (s) => { job.step = s; } }).then(() => { job.state = "done"; }, (e) => { job.state = "failed"; job.error = e.plain ? e.message : "The book could not be published."; console.error(`publish ${host}: ${e.message}`); });
     return send(res, 202, { host, going: { state: job.state, step: job.step } });
@@ -384,5 +385,7 @@ server.on("error", (e) => {
   process.exit(1);
 });
 server.on("listening", () => console.log(`${PORT !== FIRST ? `Port ${FIRST} is already in use, so Brand Lore moved to ${PORT}.\n` : ""}Brand Lore on http://${BIND}:${PORT}  (local runner on; data in ${DATA})`));
+// the preset books go on the shelf before the page can ask for it (runner/presets.mjs); a problem there never stops the start
+await seedPresets({ web: HERE, data: DATA }).catch((e) => console.error(`The preset books could not be put on the shelf: ${e.message}`));
 server.listen(PORT, BIND);
 for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => { if (JOB) stopJob(JOB); setTimeout(() => process.exit(0), JOB ? 1500 : 0); });

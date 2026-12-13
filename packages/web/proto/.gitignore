@@ -1,11 +1,12 @@
 # Generated from data/ by build/build.sh. Captures, logos and specimen images stay local, like data/.
-data.json
-brand.json
-hero.json
-fixtures.json
-shelf.json
-img/
-atlas-spec/
-work/
-b/
-dist/
+# Each name is this folder's own (the leading slash): presets/ holds files of the same names, and those are kept in git.
+/data.json
+/brand.json
+/hero.json
+/fixtures.json
+/shelf.json
+/img/
+/atlas-spec/
+/work/
+/b/
+/dist/

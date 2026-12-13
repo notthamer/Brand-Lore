@@ -2283,7 +2283,9 @@ $("d-bg").addEventListener("click", (ev) => { if (!LIVE) return; ev.stopImmediat
 // deleting a book: asked once, with keeping it as the first answer; the page then loads afresh, since the hero and the wall draw on every book
 function askDelete(host, name, bound = true) {
   const d = $("del"), yes = $("del-yes"); $("del-t").textContent = `Delete ${name}?`; $("del-err").textContent = ""; yes.disabled = false;
-  $("del-say").textContent = `${bound ? "The book leaves your shelf. " : ""}Everything read for ${host} goes to this computer's Trash, where you can still get it back until you empty it. Reading it again later costs money again.`;
+  const preset = (SH || []).some((r) => r.host === host && r.preset); // a book that came with Brand Lore: nothing was read here, so nothing goes to the Trash
+  $("del-say").textContent = preset ? "The book leaves your shelf. It came with Brand Lore, so nothing was paid for and nothing goes to the Trash. To bring the preset books back, delete data/.presets-off.json and start Brand Lore again."
+    : `${bound ? "The book leaves your shelf. " : ""}Everything read for ${host} goes to this computer's Trash, where you can still get it back until you empty it. Reading it again later costs money again.`;
   yes.onclick = async () => { yes.disabled = true; $("del-err").textContent = "";
     const r = await fetch("/api/delete", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ host }) }).catch(() => null), j = r ? await r.json().catch(() => ({})) : {};
     if (!r || !r.ok) { yes.disabled = false; $("del-err").textContent = j.error || "Brand Lore did not answer. Is npm run brandlore still on?"; return; }

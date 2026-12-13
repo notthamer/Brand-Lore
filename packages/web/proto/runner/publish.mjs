@@ -45,6 +45,7 @@ async function openTo(urls, host, want, tries) {
 /** Publish one book. onStep hears pack, send, address, card, check. Resolves to the record kept in data/<host>/publish.json. */
 export async function publishBook({ host, web, data, user, onStep = () => {} }) {
   const file = join(data, host, "publish.json"), T = await fsp.mkdtemp(join(tmpdir(), "brandlore-publish-"));
+  await fsp.mkdir(join(data, host), { recursive: true }); // a preset book has no folder of its own until it is published
   let was = await readJson(file), name = was && was.project;
   try {
     // a project of that name that this book did not make is someone's own: never published over

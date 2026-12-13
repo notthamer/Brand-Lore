@@ -52,6 +52,9 @@ npm run brandlore               # prints the address to open, usually http://127
 
 The first start also downloads the browser that opens old pages. It takes about a minute, once.
 
+Your shelf opens with three books already on it (Airbnb, Figma and Notion), so you can look around before you spend
+anything. They are ordinary books: open them, share them, or delete the ones you do not want.
+
 Paste a website into the page. Brand Lore checks what the archive holds, shows the time and the cost, and waits for you to
 say go. The book lands on your shelf when it is bound.
 
@@ -60,7 +63,8 @@ puts that one book online and gives you a link. It uses your own [Vercel](https:
 to sign in if you need it. Nothing else in Brand Lore needs Vercel.
 
 To remove a book, press **Delete** beside it under Runs, or on the book's own page. What was read goes to the Trash. To get
-it back, put its folder back in `data/` and run `npm run brandlore:build`.
+it back, put its folder back in `data/` and run `npm run brandlore:build`. A deleted preset book
+stays off your shelf; delete `data/.presets-off.json` and start Brand Lore again to bring them all back.
 
 ![Brand Lore reading Linear's archived homepages while the cover fills in](docs/readme/run.png)
 
