@@ -10,7 +10,8 @@ import { createHash } from "node:crypto";
 import { cadence, classifyChange, detectEras, THRESHOLDS, type Era, type ErasResult, type MonthBrand } from "./eras.js";
 import { pairScore, WEIGHTS, type Chip } from "./score.js";
 import { audienceFromVoice, buildInsights, type Insights } from "./insights.js";
-import { heroCopy, readVoice, VOICE_ESCAPES, VOICE_MODEL, VOICE_SYSTEM, type Voice } from "./voice.js";
+import { type heroCopy, readVoice, VOICE_ESCAPES, VOICE_MODEL, VOICE_SYSTEM, type Voice } from "./voice.js";
+import { readCopies } from "./copy.js";
 import { loadSeries, monthAdmits } from "./series.js";
 import { brokenSide, classifyApiError, confirmBoundary, type Verdict } from "./confirm.js";
 import { cachedReading, type BrandLoreRaw } from "../providers/brandlore/assemble.js";
@@ -338,6 +339,7 @@ export async function detectBrand(opts: DetectOptions): Promise<ErasFile> {
   const eras = attachSignatureChanges(settled.eras, run.series);
   for (const e of eras) if (e.signatureChanges?.length) log.info(`  ${e.start} motion / icons (not scored): ${e.signatureChanges.map((c) => `${signatureFieldLabel(c.field)} ${c.before}→${c.after}`).join(", ")}`);
   const voiceBasis: ErasFile["eras"][number]["voiceBasis"] = result.headlines.status === "unavailable" ? "subhead_ctas" : "headline";
+  const copies = await readCopies(store, eras.map((e) => e.start), copyOpts);
   for (const era of eras) {
     const month = era.start;
     const html = await readFile(join(store.monthDir(month), "page.html"), "utf8").catch(() => "");
@@ -348,7 +350,7 @@ export async function detectBrand(opts: DetectOptions): Promise<ErasFile> {
     const heroPng = await readFile(heroPath(month)).catch(() => undefined);
     if ((opts.insights ?? true) && html) era.insights = buildInsights({ html, brand: era.representative, raw, captures: cdx?.captures, month, styleIndex: styleIndex ?? undefined, ownBrand: identity?.brandName, fullJpeg, heroPng });
     if ((opts.voice ?? true) && html && !apiStop) {
-      const copy = heroCopy(html, copyOpts);
+      const copy = copies.get(month)!;
       try {
         const v = await readVoiceCached(join(store.root, "voice"), voiceBasis === "headline" ? copy : { ...copy, headline: "" });
         era.voice = v.voice; era.voiceBasis = voiceBasis; era.voiceModel = v.model;

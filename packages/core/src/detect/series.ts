@@ -11,7 +11,7 @@ import { join } from "node:path";
 import type { BrandStore } from "../ingest/store.js";
 import type { MonthExtraction } from "../extract/schema.js";
 import { readLogoMeta, logoHash } from "./logo.js";
-import { heroCopy } from "./voice.js";
+import { readCopies } from "./copy.js";
 import type { MonthBrand } from "./eras.js";
 
 export interface ExcludedMonth { month: string; reason: string }
@@ -77,8 +77,9 @@ export async function loadSeries(store: BrandStore, provider: string, opts: { br
       if (lh) logo = { tier: meta.tier, hash: lh, source: meta.source };
       if (meta.source) logoSources.set(file, meta.source);
     }
-    const html = await readFile(join(store.monthDir(rec.month), "page.html"), "utf8").catch(() => "");
-    series.push({ month: rec.month, brand: rec.brand, heroHash: rec.fingerprint?.heroHash ?? fps[rec.month]?.heroHash, logo, headline: html ? heroCopy(html, copyOpts).headline : undefined, reusedFrom: rec.source.kind === "reused" ? rec.source.from : undefined });
+    series.push({ month: rec.month, brand: rec.brand, heroHash: rec.fingerprint?.heroHash ?? fps[rec.month]?.heroHash, logo,  reusedFrom: rec.source.kind === "reused" ? rec.source.from : undefined });
   }
+  const copies = await readCopies(store, series.map((s) => s.month), copyOpts);
+  for (const s of series) s.headline = copies.get(s.month)?.headline;
   return { series, logoSources, excluded };
 }

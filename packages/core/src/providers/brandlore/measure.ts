@@ -211,7 +211,7 @@ function readPage(own: string): PageFacts {
   let lead: { el: Element; size: number } | undefined;
   for (const { el, r } of items) {
     const heading = /^H[1-3]$/.test(el.tagName); if (!heading && (!ownText(el) || el.closest("h1, h2, h3"))) continue;
-    if (r.top >= innerHeight * 0.95 || r.bottom <= 0 || el.closest(`nav, footer, ${CODE}, button, [role="button"], select, textarea, dialog, [role="dialog"]`)) continue;
+    if (r.top + parseFloat(getComputedStyle(el).fontSize) > innerHeight || r.bottom <= 0 || el.closest(`nav, footer, ${CODE}, button, [role="button"], select, textarea, dialog, [role="dialog"]`)) continue;
     const said = (el.textContent ?? "").replace(/\s+/g, " ").trim(); if (said.replace(/[^\p{L}\p{N}]/gu, "").length < 6) continue;
     const leaf = [el, ...el.querySelectorAll("*")].filter((e) => styleOf.has(e)).sort((a, b) => ownText(b) - ownText(a))[0]; if (!leaf) continue;
     const size = parseFloat(getComputedStyle(leaf).fontSize) * (el.tagName === "H1" ? 1.5 : 1);

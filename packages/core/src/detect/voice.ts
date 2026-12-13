@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
+import type { SeenLine } from "../providers/brandlore/words.js";
 import { loadEnv } from "../util/env.js";
 
 export const VOICE_MODEL = "claude-haiku-5-5";
@@ -129,6 +130,28 @@ export function heroCopy(html: string, opts: { brand?: string; host?: string } =
     if (ctas.length >= 6) break;
   }
   return { headline, subhead, ctas };
+}
+
+/** Smallest type that can be a headline when it is not the page's main heading: a section title, and plain text. */
+const HEADING_MIN_PX = 24, PLAIN_MIN_PX = 28, SHORT_MIN_PX = 40;
+/**
+ * The headline and the line under it from what the first screen draws (providers/brandlore/words.ts), likeliest first.
+ * The brand's own name or address is not a headline; a main heading may be short, another line needs three words, or
+ * two in display type. Nothing that qualifies means the page shows no headline in text: empty, never a guess.
+ */
+export function seenCopy(lines: SeenLine[], opts: { brand?: string; host?: string } = {}): { headline: string; subhead: string } {
+  const refs = [opts.brand, opts.host].filter((r): r is string => Boolean(r && r.trim()));
+  const usable = lines.filter((l) => {
+    const n = countWords(l.text);
+    if (HOST_LIKE.test(l.text) || SCRIPT_NOTE.test(l.text) || NOT_A_LINE.test(l.text) || refs.some((r) => fuzzyEqual(l.text, r))) return false;
+    return l.tag === "h1" || (l.size >= (/^h\d$/.test(l.tag) ? HEADING_MIN_PX : PLAIN_MIN_PX) && (n >= 3 || (n >= 2 && l.size >= SHORT_MIN_PX)));
+  });
+  let pick = usable[0]; if (!pick) return { headline: "", subhead: "" };
+  // the same heading caught whole further down the list: its first line alone is only part of it
+  pick = usable.find((l) => l !== pick && l.text.startsWith(pick!.text) && l.text.length > pick!.text.length && Math.abs(l.size - pick!.size) <= pick!.size * 0.1) ?? pick;
+  const under = once(pick.under), headline = once(pick.text);
+  const ok = countWords(under) >= (/[.!?]$/.test(under) ? 3 : 4) && !CUT_OFF.test(under) && !NOT_A_LINE.test(under) && !SCRIPT_NOTE.test(under) && !fuzzyEqual(under, headline);
+  return { headline, subhead: ok ? under : "" };
 }
 
 /** Escape values (#105): the model may say it cannot tell rather than force a SaaS label onto a school or a newspaper. */

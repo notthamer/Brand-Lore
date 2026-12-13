@@ -14,8 +14,8 @@ import { titleOf } from "../ingest/precheck.js";
 import type { MonthExtraction } from "../extract/schema.js";
 import type { ErasFile } from "../detect/run.js";
 import { loadSeries } from "../detect/series.js";
+import { readCopies, wordsPath } from "../detect/copy.js";
 import { logoHash, readLogoMeta } from "../detect/logo.js";
-import { heroCopy } from "../detect/voice.js";
 import { jpegHeight } from "../detect/insights.js";
 import { smoothPrimaries } from "../detect/eras.js";
 import { historyExitCode } from "../ingest/exit.js";
@@ -112,6 +112,8 @@ export async function loadHistoryInputs(opts: { url: string; out?: string; provi
   const logoHashes = new Map<string, string | null>();
   const months: MonthInput[] = [];
   const copy: HistoryInputs["copy"] = [];
+  const copies = await readCopies(store, allMonths, { brand: identity?.brandName, host: target.host });
+  await r.text(wordsPath(store)); // part of what the file is made from
   for (const m of allMonths) {
     const dir = store.monthDir(m);
     const meta = await r.json<SnapshotMeta>(join(dir, "meta.json"));
@@ -137,7 +139,7 @@ export async function loadHistoryInputs(opts: { url: string; out?: string; provi
     });
     if (meta?.status === "ok") {
       const html = await r.text(join(dir, "page.html"));
-      if (html) { const c = heroCopy(html, { brand: identity?.brandName, host: target.host }); copy.push({ month: m, headline: c.headline, subhead: c.subhead, title: titleOf(html) }); }
+      if (html) { const c = copies.get(m)!; copy.push({ month: m, headline: c.headline, subhead: c.subhead, title: titleOf(html) }); }
     }
   }
   const confirmFiles = (await readdir(join(store.root, "confirm")).catch(() => [] as string[])).filter((f) => f.endsWith(".json")).sort();
