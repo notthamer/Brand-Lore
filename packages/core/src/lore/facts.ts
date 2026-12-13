@@ -1,3 +1,4 @@
+import { designFromFile, sameTypeFace, type Face } from "../extract/typography.js";
 import { nameFromHost, realBrandName } from "../history/name.js";
 /**
  * The fact pack the lore is written from: everything Brand Lore already knows about a brand, as numbered plain sentences. The
@@ -28,7 +29,7 @@ export interface KitInput {
   month: string;
   colors?: { primary?: string; cta?: string; accent?: string; surface?: string; text?: string; palette?: { hex: string; share: number }[] };
   type?: { heading?: { family?: string; weight?: string }; body?: { family?: string; weight?: string };
-    typography?: { faces?: { family: string; key?: string; source?: string; classification?: string; foundry?: string; roles?: string[]; weights?: number[]; variable?: boolean; share?: number }[];
+    typography?: { faces?: { family: string; key?: string; source?: string; classification?: string; foundry?: string; roles?: string[]; weights?: number[]; variable?: boolean; share?: number; file?: string }[];
       scale?: { heroPx?: number; headline?: boolean; bodyPx?: number } | null; rhythm?: { bodyLineHeight?: number; headingTracking?: string; headingTrackingEm?: number } | null } | null };
   shape?: { radius?: string; radiusPx?: number }; elevation?: { shadowDepth?: number };
   motion?: { durations?: { medianMs?: number; tempo?: string }; easing?: { family?: string }; hover?: { dominant?: string } } | null;
@@ -67,8 +68,8 @@ export function kitText(n: number, k: KitInput): string {
   const loaded = all.filter((f) => f.source && f.source !== "system" && f.source !== "unknown"), faces = loaded.length ? loaded : all;
   const named = k.type?.heading?.family?.toLowerCase();
   // the face the headline itself is set in, when the site loads it (a system face there is a browser default or a fallback); "heading" is also a role of faces that only set smaller titles
-  const head = faces.find((f) => named && f.family.toLowerCase() === named && f.source !== "system" && f.source !== "unknown") ?? faces.find((f) => f.roles?.includes("heading")) ?? faces[0], body = faces.find((f) => f !== head && f.roles?.includes("body"));
-  const faceLine = (f: NonNullable<typeof head>) => `${faceName(f.family)}${f.foundry && f.foundry !== "unknown" ? ` by ${f.foundry}` : ""}${f.classification ? ` (${f.classification.replace(/-/g, " ")}` : " ("}${f.weights?.length ? `${f.classification ? ", " : ""}weights ${Math.min(...f.weights)} to ${Math.max(...f.weights)}` : ""}${f.variable ? ", variable" : ""})`.replace(" ()", "");
+  const head = faces.find((f) => named && f.family.toLowerCase() === named && f.source !== "system" && f.source !== "unknown") ?? faces.find((f) => f.roles?.includes("heading")) ?? faces[0], body = faces.find((f) => f !== head && f.roles?.includes("body") && !(head?.file && f.file && sameTypeFace(head as Face, f as Face)));
+  const faceLine = (f: NonNullable<typeof head>) => `${designFromFile(f.family, f.file) ?? faceName(f.family)}${f.foundry && f.foundry !== "unknown" ? ` by ${f.foundry}` : ""}${f.classification ? ` (${f.classification.replace(/-/g, " ")}` : " ("}${f.weights?.length ? `${f.classification ? ", " : ""}weights ${Math.min(...f.weights)} to ${Math.max(...f.weights)}` : ""}${f.variable ? ", variable" : ""})`.replace(" ()", "");
   if (head) parts.push(`display type ${faceLine(head)}`); else if (k.type?.heading?.family && k.type.heading.family !== "unknown") parts.push(`display type ${faceName(k.type.heading.family)}`);
   if (body) parts.push(`body type ${faceLine(body)}`);
   if (t?.scale?.heroPx && toldSize(t.scale.heroPx) && t.scale.heroPx > 1.2 * (t.scale.bodyPx ?? 0)) parts.push(`${t.scale.headline ? "the headline" : "the page's largest heading"} ${Math.round(t.scale.heroPx)} px${t.rhythm?.headingTrackingEm !== undefined ? ` with ${t.rhythm.headingTrackingEm} em tracking` : ""}${t.scale.bodyPx ? `, body ${Math.round(t.scale.bodyPx)} px` : ""}${t.rhythm?.bodyLineHeight ? ` at ${t.rhythm.bodyLineHeight} line height` : ""}`);

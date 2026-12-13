@@ -150,6 +150,20 @@ describe("heroCopy on a page with no heading tag", () => {
   });
 });
 
+describe("heroCopy reads what a visitor reads", () => {
+  it("joins a headline whose single letters wear tags of their own, and still parts words in tags", () => {
+    expect(heroCopy('<h1><span id="x">B<span class="p">a</span>ke your brea<b>d</b> tod<span class="p">a</span>y</span></h1>').headline).toBe("Bake your bread today");
+    expect(heroCopy("<h1><span>Bread</span><span>for everyone</span></h1>").headline).toBe("Bread for everyone");
+    expect(heroCopy("<h1><span>Fresh bread daily</span><span>Fresh bread daily</span></h1>").headline).toBe("Fresh bread daily");
+  });
+  it("takes no label, date, script notice, cut-off line or repeat of the headline for the line under it", () => {
+    const under = (x: string) => heroCopy(`<h1>The simple way to bake</h1>${x}`).subhead, real = "<p>Fresh bread at your door every day.</p>";
+    for (const skip of ["<noscript><p>Please turn JavaScript on to see bread.</p></noscript>", "<p>Slide 1 of 8</p>", "<p>August 24, 2022</p>",
+      "<p>The simple way to bake</p>", '<p class="sr-only">Opens the bread menu for you</p>', "<p>Press the down arrow key to pick a day.</p>"]) expect(under(skip + real)).toBe("Fresh bread at your door every day.");
+    for (const none of ["<p>Turn Javascript on so bread can work.</p>", "<p>Trusted by bakers at</p>", "<p>Quicklinks</p>", "<p>Introducing bread</p>"]) expect(under(none + real)).toBe("");
+  });
+});
+
 describe("#106 heroCopy picks a headline, not the logo, a menu header or a hidden h1", () => {
   it("skips sr-only, empty, brand-equal, nav-classed and in-nav h1s, and never a footer heading", () => {
     const page = `<header><h1 class="SiteHeader__logo"><svg><title>Acme</title></svg></h1><nav><h1>Global Payments</h1></nav><h1 class="SiteNavList__title">Products</h1><h1 class="SiteMobileProductsNavGroup__title">Money Management</h1>

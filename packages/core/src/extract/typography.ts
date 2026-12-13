@@ -277,6 +277,16 @@ export function sameFamilyWords(x: string[], y: string[]): boolean {
   if (l.slice(0, -1).join(" ") === k) return !OTHER_CUT.has(l[l.length - 1]);
   return false;
 }
+/**
+ * The name to call a face by when its CSS name says only the foundry ("TWK 400"): the design named in its font file
+ * ("TWKLausanne-400.ttf" is Lausanne). Undefined when the CSS name already names a design, or the file says nothing.
+ */
+export function designFromFile(family: string, file: string | undefined): string | undefined {
+  const w = familyWords(family);
+  if (w.length !== 1 || !FOUNDRY_PREFIX.has(w[0])) return undefined;
+  const f = fileWords(file).filter((x) => x !== w[0]);
+  return f.length ? f.map((x) => x[0].toUpperCase() + x.slice(1)).join(" ") : undefined;
+}
 /** The words a font file name carries for its family; empty for a hashed file. */
 function fileWords(file: string | undefined): string[] {
   if (!file) return [];

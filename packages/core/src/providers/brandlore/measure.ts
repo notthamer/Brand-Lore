@@ -122,7 +122,7 @@ function readPage(own: string): PageFacts {
   const BUTTONISH = 'button, [role="button"], input[type="submit"], input[type="button"], a';
   const styles = new Map<string, PageFacts["styles"][number]>(), radii = new Map<string, { px: number; count: number; elements: Set<string> }>();
   const borders = new Map<string, PageFacts["borders"][number]>(), durations = new Map<string, { value: string; ms: number; count: number }>();
-  const anims = new Map<string, PageFacts["animations"][number]>(), buttons = new Map<string, PageFacts["buttons"][number]>();
+  const anims = new Map<string, PageFacts["animations"][number]>(), buttons = new Map<string, PageFacts["buttons"][number]>(), frames = new Map<string, PageFacts["buttons"][number]>();
   const split = (s: string) => s.split(/,(?![^(]*\))/).map((x) => x.trim());
   const ms = (s: string) => Math.round(parseFloat(s) * (/ms$/.test(s) ? 1 : 1000)) || 0;
 
@@ -189,15 +189,20 @@ function readPage(own: string): PageFacts {
     }
 
     // Buttons: something to press, with a fill and the proportions of a button. The fill may sit on a layer inside the
-    // link, when that layer holds all of its words.
+    // link, when that layer holds all of its words. On a page with no such button, a box around a link that says nothing
+    // else is one (a page builder's frame, or a plain link laid over a drawn button).
     const press = el.matches(BUTTONISH) ? el : filled ? el.closest(BUTTONISH) : null, words = (e: Element) => (e.textContent ?? "").replace(/\s+/g, " ").trim();
     const layer = press && press !== el && words(el) === words(press) && !(byEl.get(press) && solid(byEl.get(press)!.cs.backgroundColor));
-    if ((filled || stops.length) && (press === el || layer) && r.width >= 40 && r.width <= 520 && r.height >= 20 && r.height <= 100) {
-      const label = (tag === "input" ? (el as HTMLInputElement).value : (el as HTMLElement).innerText ?? "").replace(/\s+/g, " ").trim();
+    const within = filled && !press && r.width <= 520 && r.height <= 100 ? el.querySelector(BUTTONISH) : null;
+    const frame = within && words(within) && !words(el).split(words(within)).join("").trim() && !(byEl.get(within) && solid(byEl.get(within)!.cs.backgroundColor));
+    if ((filled || stops.length) && (press === el || layer || frame) && r.width >= 40 && r.width <= 520 && r.height >= 20 && r.height <= 100) {
+      const label = frame ? words(within!) : (tag === "input" ? (el as HTMLInputElement).value : (el as HTMLElement).innerText ?? "").replace(/\s+/g, " ").trim();
+      // half of a split button is square where the halves meet: its roundest corner is the button's
+      const corner = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomLeftRadius].sort((a, b) => parseFloat(b) - parseFloat(a))[0]!;
       if (label && label.length <= 40) {
-        const b = { text: label, backgroundColor: filled ? bg : stops[0]!, color: cs.color, borderRadius: cs.borderTopLeftRadius, boxShadow: cs.boxShadow };
-        const k = JSON.stringify(b), have = buttons.get(k);
-        if (have) have.count++; else buttons.set(k, { ...b, count: 1 });
+        const b = { text: label, backgroundColor: filled ? bg : stops[0]!, color: cs.color, borderRadius: corner, boxShadow: cs.boxShadow };
+        const k = JSON.stringify(b), into = frame ? frames : buttons, have = into.get(k);
+        if (have) have.count++; else into.set(k, { ...b, count: 1 });
       }
     }
   }
@@ -218,7 +223,7 @@ function readPage(own: string): PageFacts {
   facts.borders = [...borders.values()].sort((a, b) => b.count - a.count);
   facts.durations = [...durations.values()].sort((a, b) => b.count - a.count);
   facts.animations = [...anims.values()].sort((a, b) => b.count - a.count);
-  facts.buttons = [...buttons.values()];
+  facts.buttons = [...(buttons.size ? buttons : frames).values()];
 
   // The page's own named colours, as the browser resolves them, and its breakpoints.
   const probe = document.createElement("span"); probe.style.display = "none"; body.appendChild(probe);

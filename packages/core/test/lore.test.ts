@@ -76,6 +76,11 @@ describe("what the record could not read", () => {
     const t = kitText(1, { month: "2024-12", type: { heading: { family: "Headline Serif" }, typography: { faces: [face("Common Sans", 0.6), face("Headline Serif", 0.1)] } } } as never);
     expect(t).toContain("display type Headline Serif"); expect(t).toContain("body type Common Sans");
   });
+  it("names a face by its file when its CSS name is only the foundry, and says one design once", () => {
+    const f = (family: string, file: string, share: number) => ({ ...face(family, share), source: "self-hosted", file });
+    const t = kitText(1, { month: "2024-12", type: { heading: { family: "TWK 400" }, typography: { faces: [f("TWK 400", "https://a.co/1_TWKRoundel-400.ttf", 0.6), f("Roundel 400", "https://a.co/2_RoundelACME-400.ttf", 0.4)] } } } as never);
+    expect(t).toContain("display type Roundel"); expect(t).not.toContain("body type");
+  });
   it("never takes a system fallback for the display face, nor a tab title for a headline, nor the body size for a heading's", () => {
     const k = kitText(1, { month: "2023-04", type: { heading: { family: "Times" }, typography: { scale: { heroPx: 36, bodyPx: 36 }, faces: [{ ...face("Brand Sans", 0.8), source: "self-hosted" }, { ...face("Times", 0.2), source: "system" }] } } } as never);
     expect(k).toContain("display type Brand Sans"); expect(k).not.toContain("36 px heading"); expect(k).not.toContain("largest heading");

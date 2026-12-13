@@ -143,6 +143,14 @@ describe.skipIf(!browsers()[0]?.ready)("a page opened in the browser", () => {
     const r = await reader.read(`<a href="/s" style="display:block;width:120px"><div style="background:#3f5a4d;color:#fff;height:36px;border-radius:8px">Get Started</div></a><a href="/c">Read <div style="background:#c00;width:200px;height:60px">a story</div></a>`);
     expect(r.components!.buttons!.map((b) => b.text)).toEqual(["Get Started"]);
   });
+  it("a button drawn on a box around its link counts; half of a split button has the whole button's corners", async () => {
+    const drawn = (inside: string) => `<div style="position:relative;background:#3f5a4d;color:#fff;width:120px;height:36px;border-radius:8px 0 0 8px">${inside}</div>`;
+    const read = async (inside: string) => (await reader.read(drawn(inside))).components!.buttons!.map((b) => [b.text, b.states!.default!.borderRadius]);
+    expect(await read(`<a href="/s">Get Started</a>`)).toEqual([["Get Started", "8px"]]);
+    expect(await read(`<a href="/s" style="position:absolute;inset:0"><span style="font-size:0">Get Started</span></a><div aria-hidden="true">Get Started</div>`)).toEqual([["Get Started", "8px"]]);
+    expect(await read(`<a href="/s">Get Started</a> with a free loaf`)).toEqual([]);
+    expect(await read(`<a href="/s" style="display:block;background:#c00;height:30px">Get Started</a>`)).toEqual([["Get Started", "0px"]]);
+  });
   it("a page filled with one strong colour gives the brand's, unless its main button has its own", async () => {
     const page = (btn: string) => `<body style="margin:0;background:#1190d9;color:#fff"><h1>Open source analytics</h1><a href="/s" style="display:inline-block;width:120px;height:36px;background:${btn};color:#111">Get started</a></body>`;
     expect(brand(await reader.read(page("#ffffff"))).colors.primary).toBe("#1190D9"); expect(brand(await reader.read(page("#58cc02"))).colors.primary).toBe("#58CC02");

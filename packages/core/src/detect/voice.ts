@@ -8,6 +8,22 @@ export const VOICE_MODEL = "claude-haiku-5-5";
 const strip = (html: string) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>/gi, "");
 const text = (f: string) => f.replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/\s+/g, " ").replace(/ +([.,])(?=\s|$)/g, "$1").trim();
 
+const INLINE_TAG = /<\/?(?:span|b|i|em|strong|font|mark)\b[^>]*>/gi;
+/**
+ * A headline's words. Tags normally part words; a headline with single letters in tags of their own (a letter in another
+ * face, letters animated one by one) is one run of text, and its inline tags part nothing.
+ */
+const lineText = (f: string) => text((f.match(/<(span|b|i|em|strong|font|mark)\b[^>]*>\p{L}<\/\1>/giu) ?? []).length >= 2 ? f.replace(INLINE_TAG, "") : f);
+
+/** Words no finished line ends on: what followed them (a rotating word, a row of logos) was not read. */
+const CUT_OFF = /\b(?:a|an|the|for|at|by|to|of|with|and|or|in|on|from|how|your|our)$/i;
+/** A page's note to visitors without scripts. Nobody else sees it, nor what it says next. */
+const SCRIPT_NOTE = /\b(?:turn|switch|enable|requires?)\b.{0,20}\bjavascript\b|\bjavascript\b.{0,20}\b(?:on|enabled|disabled|required)\b/i;
+/** A line for screen readers or a widget's own label: a calendar's keys, a carousel's counter, a date. */
+const NOT_A_LINE = /^(?:slide \d+ (?:of|\/) \d+|press the .* key\b.*|[a-z]+ \d{1,2}, \d{4}|\d{1,2} [a-z]+ \d{4})$/i;
+/** A headline written twice in one heading (one copy per screen size, or one for screen readers) is said once. */
+const once = (t: string) => { const half = (t.length - 1) / 2; return half >= 8 && t[half] === " " && t.slice(0, half) === t.slice(half + 1) ? t.slice(0, half) : t; };
+
 const WORDS = new Intl.Segmenter(undefined, { granularity: "word" });
 /** Word count in any script: ICU segments unspaced scripts, so a Japanese headline counts its words too (#106). */
 export function countWords(t: string): number {
@@ -55,7 +71,7 @@ const CHROME = /<nav\b[\s\S]*?<\/nav>|<footer\b[\s\S]*?<\/footer>/gi;
 /** A block inside the headline that its own style moves off the line (a cursor's name tag, a sticker) is an ornament over the words. */
 const ORNAMENT = /<div\b[^>]*style="[^"]*translate(?:3d|X|Y)?\((?![^)]*\bcalc)(?=[^)]*[1-9])[^"]*"[^>]*>[^<]*(?:<div\b[^>]*>[^<]*<\/div>[^<]*)*<\/div>/gi;
 /** A heading's words without its ornaments; all of them when fewer than three would be left (a title caught mid-animation). */
-const headingText = (inner: string): string => { const bare = text(inner.replace(ORNAMENT, " ")); return countWords(bare) >= 3 ? bare : text(inner); };
+const headingText = (inner: string): string => { const bare = lineText(inner.replace(ORNAMENT, " ")); return once(countWords(bare) >= 3 ? bare : lineText(inner)); };
 
 interface Heading { attrs: string; text: string; start: number; end: number }
 const headings = (src: string, tags: string): Heading[] =>
@@ -98,8 +114,14 @@ export function heroCopy(html: string, opts: { brand?: string; host?: string } =
   let subhead = "";
   if (pick) {
     const after = h.slice(pick.end, pick.end + 6000);
-    const p = /<(p|h2)\b[^>]*>([\s\S]*?)<\/\1>/i.exec(after);
-    if (p) subhead = text(p[2]).slice(0, 300);
+    // the first line a visitor reads there; when it is a label or cut off, there is none, and a paragraph further down does not stand in
+    for (const p of after.replace(/<noscript\b[\s\S]*?<\/noscript>/gi, " ").matchAll(/<(p|h2)\b([^>]*)>([\s\S]*?)<\/\1>/gi)) {
+      const t = once(lineText(p[3])).slice(0, 300);
+      if (SCRIPT_NOTE.test(t)) break;
+      if (!t || HIDDEN_CLASS.test(p[2]) || NOT_A_LINE.test(t) || fuzzyEqual(t, pick.text)) continue;
+      if (countWords(t) >= (/[.!?]$/.test(t) ? 3 : 4) && !CUT_OFF.test(t)) subhead = t;
+      break;
+    }
   }
   const ctas: string[] = [];
   for (const m of h.matchAll(/<(a|button)\b[^>]*(?:class="[^"]*(?:btn|button|cta)[^"]*"|type="submit")[^>]*>([\s\S]*?)<\/\1>/gi)) {
