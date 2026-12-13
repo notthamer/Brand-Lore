@@ -2432,10 +2432,10 @@ const foilOf = (ink) => `linear-gradient(var(--la, 110deg), ${mix(ink, "#000000"
 // the logo: fetched once, sized from its viewBox, its own colours stripped, checked for drawn pixels; served as a data URL for a CSS mask
 const LOGOS = new Map();
 // foil takes a logo's shape, so a logo in two tones (Notion: a white body, a black outline and N) stamps as one blob; for one of those
-// the foil is its ink, the darker tone, with the lighter tone left as cloth. A one-tone logo comes back as it was (null).
+// the foil is its ink, the darker tone, with the lighter tone left as cloth. Only white and grey can be that lighter tone: a coloured part (PostHog's yellow stripe) is always ink. A one-tone logo comes back as it was (null).
 function inkOf(img, w, hh) {
   const k = Math.min(1, 600 / Math.max(w, hh)), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(hh * k)), c = mkCanvas(cw, ch), x = c.getContext("2d");
-  x.drawImage(img, 0, 0, cw, ch); const d = x.getImageData(0, 0, cw, ch), a = d.data, lum = (i) => 0.2126 * a[i] + 0.7152 * a[i + 1] + 0.0722 * a[i + 2], L = [];
+  x.drawImage(img, 0, 0, cw, ch); const d = x.getImageData(0, 0, cw, ch), a = d.data, lum = (i) => (Math.max(a[i], a[i + 1], a[i + 2]) - Math.min(a[i], a[i + 1], a[i + 2]) > 56 ? 0 : 0.2126 * a[i] + 0.7152 * a[i + 1] + 0.0722 * a[i + 2]), L = [];
   for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 200) L.push(lum(i)); if (L.length < 64) return null;
   L.sort((p, q) => p - q); const lo = L[Math.floor(L.length * 0.05)], hi = L[Math.floor(L.length * 0.95)], mid = (lo + hi) / 2, dark = L.filter((v) => v < mid).length / L.length;
   if (hi - lo < 90 || dark < 0.05 || dark > 0.95) return null; // one tone, or a tone too small to be a part: the whole shape is the mark
