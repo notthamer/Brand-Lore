@@ -1,10 +1,10 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parse } from "tldts";
 import type Anthropic from "@anthropic-ai/sdk";
 import type { BrandProvider, ExtractInput, ExtractOutput, RestyleInput } from "../types.js";
 import { bundleSnapshot } from "./bundle.js";
-import { archivedAsset, faviconBytes, logoBytesOrFetch, type PageReading, type FaviconRecord, type LogoRecord } from "./reading.js";
+import { archivedAsset, faviconBytes, logoBytes, logoBytesOrFetch, normaliseLogoSource, type PageReading, type FaviconRecord, type LogoRecord } from "./reading.js";
 import { PageReader } from "./measure.js";
 import { assembleBrand, cachedLogoRecords, cachedReading, readSnapshotInputs, type BrandInputs, type BrandLoreRaw, type SnapshotInputs } from "./assemble.js";
 import { StyleGate } from "./stylegate.js";
@@ -30,6 +30,16 @@ export interface BrandLoreOptions {
  */
 /** The site's own name, from its address: github for https://web.archive.org/web/2021/https://github.com/. */
 export const ownName = (archiveUrl: string): string => parse(/\/web\/\d+[a-z_]*\/(.+)$/.exec(archiveUrl)?.[1] ?? archiveUrl).domainWithoutSuffix ?? "";
+
+/** The logo this month already has on disk, when it came from the same address: measuring a month again downloads nothing twice. */
+export async function savedLogo(assetDir: string, month: string, url: string | undefined): Promise<{ bytes: Buffer; format: string; tier: "bytes"; source?: string } | undefined> {
+  const source = url && !url.startsWith("data:") ? normaliseLogoSource(url) : undefined;
+  if (!source) return undefined;
+  try {
+    const old = (JSON.parse(await readFile(join(assetDir, `${month}.json`), "utf8")) as { brand?: { logo?: LogoRecord } }).brand?.logo;
+    return old?.source === source && old.tier === "bytes" ? { bytes: await readFile(join(assetDir, old.file)), format: old.format, tier: "bytes", source } : undefined;
+  } catch { return undefined; }
+}
 
 export class BrandLoreProvider implements BrandProvider {
   readonly name = "brandlore" as const;
@@ -81,7 +91,7 @@ export class BrandLoreProvider implements BrandProvider {
     // logo and goes in its own field. Both are still written as files beside the extraction.
     let logo: LogoRecord | undefined;
     let favicon: FaviconRecord | undefined;
-    const mark = await logoBytesOrFetch(reading, snap.html);
+    const mark = logoBytes(reading, snap.html) ?? await savedLogo(input.assetDir, input.month, reading.logo?.url) ?? await logoBytesOrFetch(reading, snap.html);
     if (mark) {
       await mkdir(input.assetDir, { recursive: true });
       const file = `${input.month}.logo.${mark.format}`;

@@ -32,7 +32,8 @@ export interface Face {
 
 export interface Typography {
   faces: Face[];
-  scale: { heroPx: number; bodyPx: number; ratio: number; distinctSizes: number; modularRatio?: number };
+  /** heroPx: the headline's size when `headline` is set, else the largest heading anywhere on the page. */
+  scale: { heroPx: number; headline?: true; bodyPx: number; ratio: number; distinctSizes: number; modularRatio?: number };
   rhythm: { bodyLineHeight?: number; headingTracking: "tight" | "normal" | "wide" | "unknown"; headingTrackingEm?: number; uppercaseLabels: number; weightContrast: number };
   tags: string[];
   /** Families the table did not know, so the table can grow. */
@@ -53,6 +54,8 @@ export interface TypeStyle {
   count?: number;
   /** Characters set in this style, when the reader counted them. */
   chars?: number;
+  /** The main headline of the first screen is set in this style, when the reader found it. */
+  headline?: boolean;
   family?: string;
   fallbacks?: string;
   weight?: number | string;
@@ -184,7 +187,8 @@ export function analyseTypography(styles: TypeStyle[], cssTexts: string[] = [], 
 
   const headings = styles.filter((s) => HEADING.has(s.context ?? ""));
   const bodies = styles.filter((s) => BODY.has(s.context ?? ""));
-  const hero = [...headings].sort((a, b) => px(b.size) - px(a.size))[0] ?? [...styles].sort((a, b) => px(b.size) - px(a.size))[0];
+  const told = styles.find((s) => s.headline);
+  const hero = told ?? [...headings].sort((a, b) => px(b.size) - px(a.size))[0] ?? [...styles].sort((a, b) => px(b.size) - px(a.size))[0];
   const body = mostRead(bodies) ?? styles.find((s) => px(s.size) >= 14 && px(s.size) <= 20);
   const heroPx = px(hero?.size);
   const bodyPx = px(body?.size) || 16;
@@ -215,7 +219,7 @@ export function analyseTypography(styles: TypeStyle[], cssTexts: string[] = [], 
 
   return {
     faces,
-    scale: { heroPx, bodyPx, ratio: bodyPx ? +(heroPx / bodyPx).toFixed(2) : 0, distinctSizes: sizes.length, modularRatio },
+    scale: { heroPx, ...(told ? { headline: true as const } : {}), bodyPx, ratio: bodyPx ? +(heroPx / bodyPx).toFixed(2) : 0, distinctSizes: sizes.length, modularRatio },
     rhythm: { bodyLineHeight, headingTracking, headingTrackingEm: trackingEm === undefined ? undefined : +trackingEm.toFixed(3), uppercaseLabels, weightContrast },
     tags,
     unknown: [...new Set(unknown)],

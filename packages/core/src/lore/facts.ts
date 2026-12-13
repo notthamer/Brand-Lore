@@ -29,7 +29,7 @@ export interface KitInput {
   colors?: { primary?: string; cta?: string; accent?: string; surface?: string; text?: string; palette?: { hex: string; share: number }[] };
   type?: { heading?: { family?: string; weight?: string }; body?: { family?: string; weight?: string };
     typography?: { faces?: { family: string; key?: string; source?: string; classification?: string; foundry?: string; roles?: string[]; weights?: number[]; variable?: boolean; share?: number }[];
-      scale?: { heroPx?: number; bodyPx?: number } | null; rhythm?: { bodyLineHeight?: number; headingTracking?: string; headingTrackingEm?: number } | null } | null };
+      scale?: { heroPx?: number; headline?: boolean; bodyPx?: number } | null; rhythm?: { bodyLineHeight?: number; headingTracking?: string; headingTrackingEm?: number } | null } | null };
   shape?: { radius?: string; radiusPx?: number }; elevation?: { shadowDepth?: number };
   motion?: { durations?: { medianMs?: number; tempo?: string }; easing?: { family?: string }; hover?: { dominant?: string } } | null;
   icons?: { families?: { format?: string; style?: string; strokeWidth?: number; count?: number }[] } | null;
@@ -71,7 +71,7 @@ export function kitText(n: number, k: KitInput): string {
   const faceLine = (f: NonNullable<typeof head>) => `${faceName(f.family)}${f.foundry && f.foundry !== "unknown" ? ` by ${f.foundry}` : ""}${f.classification ? ` (${f.classification.replace(/-/g, " ")}` : " ("}${f.weights?.length ? `${f.classification ? ", " : ""}weights ${Math.min(...f.weights)} to ${Math.max(...f.weights)}` : ""}${f.variable ? ", variable" : ""})`.replace(" ()", "");
   if (head) parts.push(`display type ${faceLine(head)}`); else if (k.type?.heading?.family && k.type.heading.family !== "unknown") parts.push(`display type ${faceName(k.type.heading.family)}`);
   if (body) parts.push(`body type ${faceLine(body)}`);
-  if (t?.scale?.heroPx && toldSize(t.scale.heroPx) && t.scale.heroPx > 1.2 * (t.scale.bodyPx ?? 0)) parts.push(`the page's largest heading ${Math.round(t.scale.heroPx)} px${t.rhythm?.headingTrackingEm !== undefined ? ` with ${t.rhythm.headingTrackingEm} em tracking` : ""}${t.scale.bodyPx ? `, body ${Math.round(t.scale.bodyPx)} px` : ""}${t.rhythm?.bodyLineHeight ? ` at ${t.rhythm.bodyLineHeight} line height` : ""}`);
+  if (t?.scale?.heroPx && toldSize(t.scale.heroPx) && t.scale.heroPx > 1.2 * (t.scale.bodyPx ?? 0)) parts.push(`${t.scale.headline ? "the headline" : "the page's largest heading"} ${Math.round(t.scale.heroPx)} px${t.rhythm?.headingTrackingEm !== undefined ? ` with ${t.rhythm.headingTrackingEm} em tracking` : ""}${t.scale.bodyPx ? `, body ${Math.round(t.scale.bodyPx)} px` : ""}${t.rhythm?.bodyLineHeight ? ` at ${t.rhythm.bodyLineHeight} line height` : ""}`);
   // with no palette nothing was measured: the colours then are the extractor's defaults (black on white), not the page's
   const c = (k.colors?.palette ?? []).length ? k.colors! : {};
   if (c.primary) parts.push(`primary colour ${c.primary}${c.cta && c.cta !== c.primary ? `, button ${c.cta}` : ""}${c.text ? `, text ${c.text}` : ""}${c.surface ? ` on ${c.surface}` : ""}`);

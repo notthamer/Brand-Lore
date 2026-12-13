@@ -1,10 +1,11 @@
+import { mkdtempSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { PNG } from "pngjs";
 import { browsers } from "../bin/browser.js";
 import { PageReader, foldColours, inkColour, shapeFacts, surfaceColour, type PageFacts } from "../src/providers/brandlore/measure.js";
 import { mostRead } from "../src/extract/typography.js";
-import { ownName } from "../src/providers/brandlore/index.js";
-import { archivedAsset, isOwnReading, logoBytesOrFetch, normaliseReading, type PageReading } from "../src/providers/brandlore/reading.js";
+import { ownName, savedLogo } from "../src/providers/brandlore/index.js";
+import { archivedAsset, isOwnReading, logoBytesOrFetch, normaliseLogoSource, normaliseReading, type PageReading } from "../src/providers/brandlore/reading.js";
 
 const facts = (o: Partial<PageFacts> = {}): PageFacts => ({ seen: {}, firstSeen: {}, first: {}, canvas: "rgb(255, 255, 255)", fills: {}, inks: {}, lines: {}, chars: {}, charsOn: {}, marks: {}, tokens: {}, styles: [], radii: [], borders: [], shadows: {}, gradients: {}, gaps: {}, durations: [], easings: {}, animations: [], contexts: {}, buttons: [], breakpoints: [], favicons: [], ...o });
 /** A screenshot of flat bands: [colour, share of the height]. */
@@ -81,6 +82,18 @@ describe("a logo that is a picture file", () => {
     const got = await logoBytesOrFetch({ logo: { url } }, "", async () => (n++ ? new Response(svg, { headers: { "content-type": "image/svg+xml" } }) : new Response("", { status: 429, headers: { "retry-after": "7" } })), async (ms) => { waits.push(ms); });
     expect([got?.format, n, waits]).toEqual(["svg", 2, [7000]]);
   });
+  it("when a pause did not help, the next logo is asked for once, with no pause", async () => {
+    const waits: number[] = []; let n = 0; const no = async () => { n++; return new Response("", { status: 429 }); }; const rest = async (ms: number) => { waits.push(ms); };
+    await logoBytesOrFetch({ logo: { url } }, "", no, rest); await logoBytesOrFetch({ logo: { url } }, "", no, rest);
+    expect([n, waits]).toEqual([3, [20000]]);
+    expect((await logoBytesOrFetch({ logo: { url } }, "", async () => new Response(svg, { headers: { "content-type": "image/svg+xml" } }), rest))?.format).toBe("svg");
+  });
+  it("a month measured again keeps the logo it has, if it comes from the same address", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "bl-logo-")); writeFileSync(join(dir, "2020-01.logo.svg"), svg);
+    writeFileSync(join(dir, "2020-01.json"), JSON.stringify({ brand: { logo: { file: "2020-01.logo.svg", format: "svg", tier: "bytes", source: normaliseLogoSource(url) } } }));
+    expect((await savedLogo(dir, "2020-01", url))?.bytes.toString()).toBe(svg);
+    expect(await savedLogo(dir, "2020-01", url.replace("logo.svg", "new.svg"))).toBeUndefined(); expect(await savedLogo(dir, "2020-02", url)).toBeUndefined();
+  });
   it("a sheet of icons is not a logo, and is never asked for", async () => {
     expect(await logoBytesOrFetch({ logo: { url: url.replace("logo.svg", "header-sprite.png") } }, "", async () => { throw new Error("asked"); })).toBeUndefined();
   });
@@ -117,6 +130,22 @@ describe.skipIf(!browsers()[0]?.ready)("a page opened in the browser", () => {
     const page = `<header><a href="/" aria-label="Homepage"><svg class="octicon mark-github" width="32" height="32"><path d="M0 0h9v9z"/></svg></a></header>`;
     expect((await reader.read(page, undefined, "github")).logo).toMatchObject({ inline: true });
     expect((await reader.read(page, undefined, "example")).logo).toBeUndefined();
+  });
+  it("the headline is the first screen's, not the footer's giant word or a menu's", async () => {
+    const r = await reader.read(`<body style="margin:0"><nav style="font-size:60px">Products Prices</nav><h1 style="font:700 48px Georgia">Write it down once</h1><p>Plain words for everyone who reads them.</p><div style="height:2000px"></div><h2 style="font-size:400px">Acme</h2></body>`);
+    expect(r.typography!.styles!.filter((x) => x.headline).map((x) => [x.family, x.size])).toEqual([["Georgia", "48px"]]);
+    const b = brand(r); expect(b.type.heading.family).toBe("Georgia");
+  });
+  it("a size that follows the window is the one the screenshot shows", async () => {
+    const r = await reader.read(`<h1 style="font-size:5vw">Write it down once</h1>`); expect(r.typography!.styles!.find((x) => x.headline)?.size).toBe("72px");
+  });
+  it("a button whose colour sits on a layer inside its link is a button; a card with more words is not", async () => {
+    const r = await reader.read(`<a href="/s" style="display:block;width:120px"><div style="background:#3f5a4d;color:#fff;height:36px;border-radius:8px">Get Started</div></a><a href="/c">Read <div style="background:#c00;width:200px;height:60px">a story</div></a>`);
+    expect(r.components!.buttons!.map((b) => b.text)).toEqual(["Get Started"]);
+  });
+  it("a page filled with one strong colour gives the brand's, unless its main button has its own", async () => {
+    const page = (btn: string) => `<body style="margin:0;background:#1190d9;color:#fff"><h1>Open source analytics</h1><a href="/s" style="display:inline-block;width:120px;height:36px;background:${btn};color:#111">Get started</a></body>`;
+    expect(brand(await reader.read(page("#ffffff"))).colors.primary).toBe("#1190D9"); expect(brand(await reader.read(page("#58cc02"))).colors.primary).toBe("#58CC02");
   });
   it("an empty page is measured, not a crash", async () => { const b = brand(await reader.read("")); expect([b.colors.surface, b.type.heading.family]).toEqual(["#FFFFFF", "unknown"]); });
 });

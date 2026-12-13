@@ -20,7 +20,7 @@ export interface PageReading {
     semanticEvidence?: Record<string, { decision?: string; rule?: string; reason?: string }>;
     palette?: { color?: string; normalized?: string; count?: number; confidence?: string; role?: string; tokens?: string[]; /** Our reader: not on the first screen and rare below it, so never elected as the brand colour. */ elsewhere?: boolean }[];
   };
-  typography?: { styles?: { context?: string; count?: number; /** Our reader: the characters set in this style. */ chars?: number; family?: string; fallbacks?: string; weight?: number | string; size?: string; lineHeight?: string | null; spacing?: string | null; transform?: string | null }[] };
+  typography?: { styles?: { context?: string; count?: number; /** Our reader: the characters set in this style. */ chars?: number; /** Our reader: the headline of the first screen is set in it. */ headline?: boolean; family?: string; fallbacks?: string; weight?: number | string; size?: string; lineHeight?: string | null; spacing?: string | null; transform?: string | null }[] };
   spacing?: { scaleType?: string; commonValues?: { numericValue?: number; count?: number }[] };
   borders?: { combinations?: { width?: string; style?: string; color?: string; count?: number; confidence?: string }[] };
   motion?: ReadingMotion;
@@ -212,6 +212,8 @@ export function normaliseReading(raw: PageReading, hints: NormaliseHints = {}): 
   // Our reader sees every button as drawn, so a chromatic main button settles the brand colour before counting does.
   else if (ownReader && ctaChromatic && chroma(ctaChromatic) >= WEAK_MIN_CHROMA) { primary = ctaChromatic; confidence = "cta"; definition = "chromatic main button"; }
   else if (ownReader && logoColour && chroma(logoColour) >= WEAK_MIN_CHROMA) { primary = logoColour; confidence = "share"; definition = "the one colour of the logo"; }
+  // A page filled edge to edge with one strong colour is painted in the brand's.
+  else if (ownReader && chroma(surface) >= WEAK_MIN_CHROMA) { primary = surface; confidence = "share"; definition = "the colour the whole page is filled with"; }
   else if (wellUsed.length) { primary = [...wellUsed].sort((a, b) => chroma(b.hex) - chroma(a.hex))[0].hex; confidence = "share"; definition = "most saturated colour with ≥3% usage; cta kept separately"; }
   else if (ctaChromatic) { primary = ctaChromatic; confidence = "cta"; definition = "chromatic CTA colour (no colour above 3% usage)"; }
   else if (themePick) { primary = themePick.hex; confidence = "weak"; definition = `declared theme-color ${theme} in use at ${((themePick.share ?? 0) * 100).toFixed(1)}%`; }
@@ -228,7 +230,7 @@ export function normaliseReading(raw: PageReading, hints: NormaliseHints = {}): 
   // Heading = the largest display/heading style (count favours repeated small labels); body = the most
   // used body style that is not a code font, since code samples are not the brand's body face.
   const headings = styles.filter((s) => HEADING_CONTEXTS.has(s.context ?? ""));
-  const h = [...headings].sort((a, c) => px(c) - px(a) || (c.count ?? 0) - (a.count ?? 0))[0] ?? styles[0];
+  const h = styles.find((s) => s.headline) ?? [...headings].sort((a, c) => px(c) - px(a) || (c.count ?? 0) - (a.count ?? 0))[0] ?? styles[0];
   const bodies = styles.filter((s) => BODY_CONTEXTS.has(s.context ?? ""));
   const b = mostRead(bodies.filter((s) => !isMono(s))) ?? bodies[0] ?? h;
   const font = (s?: { family?: string; fallbacks?: string; weight?: number | string }) => ({
@@ -370,6 +372,9 @@ export const NOWHERE = "http://brandlore.invalid/";
 /** Image formats a logo fetched from the archive may come back as, by content type. */
 const LOGO_TYPES: Record<string, string> = { "image/svg+xml": "svg", "image/png": "png", "image/jpeg": "jpeg", "image/webp": "webp", "image/gif": "gif", "image/avif": "avif" };
 
+/** A pause the archive asked for that did not help: the next logos of the run go without one, so a throttled archive costs a run seconds, not minutes. */
+let pausedInVain = false;
+
 /**
  * logoBytes, and when the page reading found the logo's URL but could not read its bytes (the archive served it too slowly:
  * 2026-07, an <img> of an SVG), the logo fetched from the archive itself: paced, 60 s, one retry. Only an archive
@@ -384,7 +389,11 @@ export async function logoBytesOrFetch(raw: PageReading, html = "", fetchImpl: (
     try {
       const res = await fetchImpl(url);
       // the archive asks for a pause: take it, as long as it says up to a minute, and ask once more
-      if ((res.status === 429 || res.status === 503) && attempt === 0) { await rest(Math.min(60, Number(res.headers.get("retry-after")) || 20) * 1000); continue; }
+      if (res.status === 429 || res.status === 503) {
+        if (attempt || pausedInVain) { pausedInVain = true; return undefined; }
+        await rest(Math.min(60, Number(res.headers.get("retry-after")) || 20) * 1000); continue;
+      }
+      pausedInVain = false;
       const format = LOGO_TYPES[(res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase()];
       if (!res.ok || !format) continue;
       const bytes = Buffer.from(await res.arrayBuffer());

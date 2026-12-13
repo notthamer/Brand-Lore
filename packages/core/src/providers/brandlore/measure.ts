@@ -11,9 +11,10 @@ import { contrastRatio, deltaE, isNeutral, normaliseHex } from "../../extract/sc
 import { paletteAreas } from "../../extract/hero.js";
 import { NOWHERE, type PageReading } from "./reading.js";
 
-export const MEASURE_VERSION = 1;
+export const MEASURE_VERSION = 2;
 /** The width the sizes are read at: a desktop screen. */
-export const MEASURE_VIEWPORT = { width: 1920, height: 1080 };
+/** The screenshots' own size, so a size that follows the window is the one the picture shows. */
+export const MEASURE_VIEWPORT = { width: 1440, height: 900 };
 const MEASURE_TIMEOUT_MS = 60_000;
 /** Two colours this close are one colour on the page. */
 export const SAME_COLOUR_DELTA = 0.02;
@@ -35,7 +36,7 @@ export interface PageFacts {
   /** The stops of a button's gradient: a gradient button has no plain fill to count. */
   marks: Counted;
   tokens: Record<string, string>;
-  styles: { context: string; family: string; fallbacks: string; size: number; weight: number; lineHeight: string | null; spacing: string | null; transform: string | null; count: number; chars: number }[];
+  styles: { context: string; family: string; fallbacks: string; size: number; weight: number; lineHeight: string | null; spacing: string | null; transform: string | null; count: number; chars: number; /** The style the main headline of the first screen is set in. */ headline?: true }[];
   radii: { value: string; px: number; count: number; elements: string[] }[];
   borders: { width: string; style: string; color: string; count: number }[];
   shadows: Counted; gradients: Counted; gaps: Counted;
@@ -129,6 +130,7 @@ function readPage(own: string): PageFacts {
   const CODE = 'pre, code, kbd, samp, [class*="syntax" i], [class*="codeblock" i], [class*="code-block" i], [class*="highlight" i] span, [class*="prism" i], [class*="hljs" i], [class*="editor" i], [class*="terminal" i]';
   const behindPicture = (it: Item, text: string) => !text && it.r.width >= 2 * cell && Boolean(it.el.querySelector("img, video, picture, canvas")); // the colour shown while a picture loads
   const hidden = (i: number, it: Item) => it.r.width >= 2 * cell && it.r.height >= 2 * cell && !shown.has(i); // a fill wholly covered by what sits on it
+  const styleOf = new Map<Element, string>();
   for (const [i, it] of items.entries()) {
     const { el, tag, cs, r } = it;
     const inCode = Boolean(el.closest(CODE));
@@ -152,6 +154,7 @@ function readPage(own: string): PageFacts {
       const s = { context, family: fams[0] ?? "", fallbacks: fams.slice(1).join(", "), size, weight: parseInt(cs.fontWeight, 10) || 400, lineHeight: Number.isFinite(lh) && size ? (lh / size).toFixed(2) : null, spacing: cs.letterSpacing === "normal" || parseFloat(cs.letterSpacing) === 0 ? null : cs.letterSpacing, transform: cs.textTransform === "none" ? null : cs.textTransform };
       const k = JSON.stringify(s), have = styles.get(k);
       if (have) { have.count++; have.chars += text; } else styles.set(k, { ...s, count: 1, chars: text });
+      if (!styleOf.has(el)) styleOf.set(el, k);
     }
 
     const widths = [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth], kinds = [cs.borderTopStyle, cs.borderRightStyle, cs.borderBottomStyle, cs.borderLeftStyle], lines = [cs.borderTopColor, cs.borderRightColor, cs.borderBottomColor, cs.borderLeftColor];
@@ -185,8 +188,11 @@ function readPage(own: string): PageFacts {
       n.forEach((name, i) => { if (name === "none") return; const have = anims.get(name); if (have) have.count++; else anims.set(name, { name, duration: d[i % d.length]!, easing: f[i % f.length]!, count: 1 }); });
     }
 
-    // Buttons: something to press, with a fill of its own and the proportions of a button.
-    if ((filled || stops.length) && el.matches(BUTTONISH) && r.width >= 40 && r.width <= 520 && r.height >= 20 && r.height <= 100) {
+    // Buttons: something to press, with a fill and the proportions of a button. The fill may sit on a layer inside the
+    // link, when that layer holds all of its words.
+    const press = el.matches(BUTTONISH) ? el : filled ? el.closest(BUTTONISH) : null, words = (e: Element) => (e.textContent ?? "").replace(/\s+/g, " ").trim();
+    const layer = press && press !== el && words(el) === words(press) && !(byEl.get(press) && solid(byEl.get(press)!.cs.backgroundColor));
+    if ((filled || stops.length) && (press === el || layer) && r.width >= 40 && r.width <= 520 && r.height >= 20 && r.height <= 100) {
       const label = (tag === "input" ? (el as HTMLInputElement).value : (el as HTMLElement).innerText ?? "").replace(/\s+/g, " ").trim();
       if (label && label.length <= 40) {
         const b = { text: label, backgroundColor: filled ? bg : stops[0]!, color: cs.color, borderRadius: cs.borderTopLeftRadius, boxShadow: cs.boxShadow };
@@ -195,6 +201,18 @@ function readPage(own: string): PageFacts {
       }
     }
   }
+  // The headline: the largest words of the first screen that are not navigation, a control or code; a main heading
+  // counts for half as much again, so a product picture's own titles do not beat it.
+  let lead: { el: Element; size: number } | undefined;
+  for (const { el, r } of items) {
+    const heading = /^H[1-3]$/.test(el.tagName); if (!heading && (!ownText(el) || el.closest("h1, h2, h3"))) continue;
+    if (r.top >= innerHeight * 0.95 || r.bottom <= 0 || el.closest(`nav, footer, ${CODE}, button, [role="button"], select, textarea, dialog, [role="dialog"]`)) continue;
+    const said = (el.textContent ?? "").replace(/\s+/g, " ").trim(); if (said.replace(/[^\p{L}\p{N}]/gu, "").length < 6) continue;
+    const leaf = [el, ...el.querySelectorAll("*")].filter((e) => styleOf.has(e)).sort((a, b) => ownText(b) - ownText(a))[0]; if (!leaf) continue;
+    const size = parseFloat(getComputedStyle(leaf).fontSize) * (el.tagName === "H1" ? 1.5 : 1);
+    if (size >= 16 && (!lead || size > lead.size + 0.5)) lead = { el: leaf, size };
+  }
+  if (lead) styles.get(styleOf.get(lead.el)!)!.headline = true;
   facts.styles = [...styles.values()].sort((a, b) => b.size - a.size || b.count - a.count);
   facts.radii = [...radii].map(([value, v]) => ({ value, px: v.px, count: v.count, elements: [...v.elements] })).sort((a, b) => b.count - a.count);
   facts.borders = [...borders.values()].sort((a, b) => b.count - a.count);
