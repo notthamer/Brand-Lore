@@ -42,11 +42,15 @@ try {
     const peek = await p.evaluate(() => document.getElementById("lv-peek").classList.contains("on"));
     await p.waitForFunction(() => !document.getElementById("lv-end").hidden, null, { timeout: 60000 });
     const end = await p.evaluate(() => ({ th: document.querySelectorAll("#lv-strip .lv-th").length, looks: document.querySelectorAll("#lv-strip .lk").length, eras: document.getElementById("d-eras").textContent, split: document.querySelectorAll("#lv-strip .lv-th.era").length,
-      spent: document.getElementById("d-spent").textContent, msg: document.getElementById("lv-msg").textContent, life: document.querySelectorAll("#d-code .st").length, found: document.querySelectorAll("#d-found li").length, wide: document.documentElement.scrollWidth }));
+      spent: document.getElementById("d-spent").textContent, msg: document.getElementById("lv-msg").textContent, life: document.querySelectorAll("#d-code .st").length, found: document.querySelectorAll("#d-found li").length, wide: document.documentElement.scrollWidth,
+      open: !document.getElementById("lv-open").hidden, share: !document.getElementById("lv-share").hidden, fits: document.documentElement.scrollHeight <= innerHeight + 1 }));
     console.log(tag, "live", JSON.stringify(mid), "peek", peek, "| end", JSON.stringify(end));
     if (!mid.year || mid.rail !== 7 || !mid.now) bad(`${tag} the live screen does not show the year and the stages`); if (tag === "d" && !peek) bad(`${tag} scrubbing the strip does not show the homepage`);
     if (end.th < 8 || end.looks < 8 || +end.eras < 2 || end.split < 1 || end.life !== +end.eras || end.found !== +end.eras) bad(`${tag} the run did not fill the strip, the looks and the eras`);
     if (!/\$0\.[1-9]/.test(end.spent) || !/Bound in/.test(end.msg)) bad(`${tag} the bound run does not say what it spent`); if (end.wide > w + 1) bad(`${tag} the live screen overflows`);
+    if (end.share !== end.open) bad(`${tag} a bound book is not offered for sharing next to "Open your book"`);
+    if (tag === "d" && end.share) { await p.click("#lv-share"); const up = await p.waitForFunction(() => { const d = document.getElementById("share"); return d && (d.open || (!d.hidden && d.getClientRects().length)); }, null, { timeout: 20000 }).then(() => true, () => false);
+      if (!up) bad(`${tag} "Share this book" on the finished run does not open the share sheet`); await p.keyboard.press("Escape"); await p.waitForTimeout(300); }
     // stop, and carry on (the next stand-in run is slower, so the stop lands mid-read)
     if (tag === "d") {
       await p.goto(`${U}#find/stop.example`); await p.waitForFunction(() => !document.getElementById("f-quote").hidden, null, { timeout: 20000 }); await p.locator("#q-go").click();

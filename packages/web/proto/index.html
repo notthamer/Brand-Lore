@@ -203,6 +203,8 @@ body.shared .mb-nav, body.shared .v-top, body.shared .v-titles, body.shared .v-n
 .v-pills { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 .v-pill { display: inline-flex; align-items: center; height: 38px; padding: 0 18px; border-radius: 19px; border: 1px solid var(--v-fg); background: none; color: var(--v-fg); font: 15px "Geist", var(--sans); text-decoration: none; cursor: pointer; transition: background-color .2s, color .2s; }
 .v-pill:hover, .v-pill.on { background: var(--v-fg); color: var(--v-bg); } .v-pill.on:hover { opacity: .88; }
+/* the two things most people do with a book lead its actions as pills, sharing filled; the rarer ones stay a quiet list under them (owner, 2026-12-14) */
+.v-pills.lead { margin: 10px 0 12px; } .v-pills.lead .v-pill { height: 44px; padding: 0 24px; border-radius: 22px; }
 .v-more { margin-top: 64px; }
 .v-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 28px; border-top: 1px solid color-mix(in oklch, var(--v-fg) 40%, transparent); padding: 14px 0 44px; }
 .v-chs { list-style: none; margin: 0; padding: 0; } .v-chs li { border-bottom: 1px solid color-mix(in oklch, var(--v-fg) 22%, transparent); }
@@ -1128,7 +1130,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 999; pointer-even
       <div class="v-side">
         <section class="v-sec"><span class="v-k" id="v-no"></span><h1 class="v-title" id="v-title"></h1><p class="v-by" id="v-by"></p></section>
         <section class="v-sec"><span class="v-k">The lore</span><div class="v-prose" id="v-lore"></div></section>
-        <section class="v-sec"><ul class="v-acts" id="v-acts"></ul><div class="v-pills"><a class="v-pill" id="v-visit" target="_blank" rel="noopener">Visit the site ↗</a></div></section>
+        <section class="v-sec"><div class="v-pills lead"><button class="v-pill on" id="v-share" type="button">Share this book</button><a class="v-pill" id="v-visit" target="_blank" rel="noopener">Visit the site ↗</a></div><ul class="v-acts" id="v-acts"></ul></section>
       </div>
     </div>
     <div class="v-more">
@@ -1173,7 +1175,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 999; pointer-even
       <ol class="run-found" id="d-found"></ol>
       <dl class="plq-dl lv-only"><div><dt>Spent</dt><dd id="d-spent">$0.000</dd></div><div><dt>Time</dt><dd id="d-clock">starting</dd></div></dl>
       <div class="run-rail" id="d-rail"></div><p class="plq-time replay-only"><span id="d-time"></span> · replay <span class="run-speed"><button type="button" data-speed="30">30×</button><button type="button" data-speed="90" aria-pressed="true">90×</button><button type="button" data-speed="300">300×</button></span></p>
-      <p class="q-warn warn" id="lv-notice" hidden></p><div class="lv-end" id="lv-end" hidden><div class="q-warns" id="lv-warns"></div><p class="q-note" id="lv-msg"></p><button class="run-go" id="lv-open" type="button">Open your book</button><button class="run-ghost" id="lv-again" type="button">Carry on</button><button class="run-ghost" id="lv-other" type="button" hidden>Try another brand</button><button class="run-ghost" id="lv-del" type="button" hidden>Delete what was read</button></div>
+      <p class="q-warn warn" id="lv-notice" hidden></p><div class="lv-end" id="lv-end" hidden><div class="q-warns" id="lv-warns"></div><p class="q-note" id="lv-msg"></p><button class="run-go" id="lv-open" type="button">Open your book</button><button class="run-ghost" id="lv-share" type="button" hidden>Share this book</button><button class="run-ghost" id="lv-again" type="button">Carry on</button><button class="run-ghost" id="lv-other" type="button" hidden>Try another brand</button><button class="run-ghost" id="lv-del" type="button" hidden>Delete what was read</button></div>
       <button class="run-go" id="d-bg" type="button">Keep reading in the background</button><button class="run-ghost" id="d-stop" type="button">Stop</button>
       <details class="run-work"><summary>Show the work</summary><pre id="d-log"></pre></details></div>
   </div><div class="lv-strip" id="lv-strip" aria-label="Homepages read so far"></div></section>
@@ -1968,8 +1970,6 @@ function renderVol(host) {
       : false ? [h("p", { class: "m" }, `Before the brand, another owner held the domain until ${fm(rdg.previousOwner.until)} (Claude's reading, ${rdg.confidence || "unrated"} confidence).`)] : []));
   const cmd = `npx brandlore plan https://${host}`;
   $("v-acts").replaceChildren(
-    h("li", {}, h("button", { type: "button", id: "v-share" }, "Share this book"), h("span", { text: "its own link, card and time-lapse" })),
-    h("li", {}, h("a", { href: `https://${host}`, target: "_blank", rel: "noopener" }, `Visit ${host}`), h("span", { text: "↗" })),
     h("li", {}, h("button", { type: "button", id: "v-copy" }, "Run it again yourself"), h("span", { text: "copy the command, for your copy of the repo" })));
   $("v-share").onclick = () => openShare(host);
   runnerUp().then((ok) => { if (ok && $("s-vol").classList.contains("on") && location.hash.startsWith(`#vol/${host}`) && !$("v-del")) { $("v-acts").append(h("li", {}, h("button", { type: "button", id: "v-del" }, "Delete this book"), h("span", { text: "from this computer, to the Trash" }))); $("v-del").onclick = () => askDelete(host, b.name); } });
@@ -2372,12 +2372,14 @@ function liveEras(L, er) {
   L.flipT = setTimeout(next, 600); }
 async function liveEnd(L, st) {
   if (L.done) return; L.done = true; $("d-bg").hidden = true; $("d-stop").hidden = true; $("lv-end").hidden = false; $("lv-notice").hidden = true; const host = L.host;
-  $("lv-warns").replaceChildren(...(st.trouble ? [warnEl(st.trouble)] : [])); $("lv-other").hidden = $("lv-del").hidden = st.state === "done"; $("lv-del").onclick = () => askDelete(host, host, KNOWN.has(host));
+  $("lv-warns").replaceChildren(...(st.trouble ? [warnEl(st.trouble)] : [])); $("lv-share").hidden = true; $("lv-other").hidden = $("lv-del").hidden = st.state === "done"; $("lv-del").onclick = () => askDelete(host, host, KNOWN.has(host));
   if (st.trouble) { $("d-latest").textContent = st.trouble.title; if (innerWidth <= 900) requestAnimationFrame(() => $("lv-end").scrollIntoView({ block: "end", behavior: reduce ? "auto" : "smooth" })); }
   if (st.state === "done") {
     $("lv-msg").textContent = `Bound in ${dur((st.endedAt - st.startedAt) / 1000)} for $${spentOf(st).toFixed(2)}. It is on the shelf.`;
     await shelfRefresh(host); const r = recOf(host); if (r && !r.binding) { L.bk.colour(r); await L.bk.finish(r); L.bk.turn("8deg"); $("d-title").textContent = r.brand; }
-    $("lv-open").hidden = !r || !!r.binding; $("lv-open").onclick = () => { location.hash = `#vol/${host}`; }; $("lv-again").textContent = "Back to the shelf"; $("lv-again").onclick = () => { location.hash = "#home"; };
+    $("lv-open").hidden = !r || !!r.binding; $("lv-open").onclick = () => { location.hash = `#vol/${host}`; };
+    $("lv-share").hidden = $("lv-open").hidden; $("lv-share").onclick = () => openShare(host); // the book's own share sheet (link, card, time-lapse), one press from the finished run
+    $("lv-again").textContent = "Back to the shelf"; $("lv-again").onclick = () => { location.hash = "#home"; };
   } else {
     $("lv-msg").textContent = st.trouble ? "What was read is kept; carrying on starts where it stopped." : st.reason || (st.state === "failed" ? "The run failed." : "Stopped."); $("lv-open").hidden = true; $("lv-again").textContent = "Carry on";
     $("lv-again").onclick = async () => { const bt = $("lv-again"); if (bt.disabled) return; bt.disabled = true; // one press, one run: a double press started two
