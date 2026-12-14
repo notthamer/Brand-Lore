@@ -357,16 +357,6 @@
     await new Promise((res) => { const tick = () => { const t = performance.now() - t0; if (signal && signal.aborted) return res(); fn(ctx, P, Math.min(t, P.plan.total)); if (t >= P.plan.total) return res(); requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
   }
 
-  // the site's own card, for every page that is not a book: the logo, large, on one era of one book's wall (when: that era's month)
-  async function main(book, when, cv) {
-    const P = await prepare(book, FULL), L = FULL, c = cv || frame(L); c.width = L.W; c.height = L.H; const x = c.getContext("2d"), i = book.eras.findIndex((e) => e.when === when), T = P.tiles[i < 0 ? book.eras.length - 1 : i];
-    x.fillStyle = "#000"; x.fillRect(0, 0, L.W, L.H); tilesBy(x, L, (cx, cy) => T[cy * L.wall.cols + cx]);
-    const g = x.createRadialGradient(L.W / 2, 0, 40, L.W / 2, 0, 620); g.addColorStop(0, "rgba(0,0,0,.84)"); g.addColorStop(0.55, "rgba(0,0,0,.7)"); g.addColorStop(1, "rgba(0,0,0,.05)");
-    x.save(); x.translate(0, L.H / 2); x.scale(1, 0.62); x.fillStyle = g; x.fillRect(0, -L.H, L.W, 2 * L.H); x.restore();
-    x.textAlign = "left"; x.textBaseline = "alphabetic"; sign(x, P, L.W / 2, 330, 160); x.font = "900 44px Doto"; x.textAlign = "center"; x.fillText("Every brand has lore. Read it.", L.W / 2, 430);
-    return cv ? c : new Promise((res) => c.toBlob(res, "image/png"));
-  }
-
   // the share card as a PNG blob (or onto a given canvas); style: "split" (the first card), "wall", "eras" or "label"
   async function card(book, cv, style = "wall") {
     const L = style === "split" ? CARD : FULL, P = await prepare(book, L), c = cv || frame(L); c.width = L.W; c.height = L.H; const x = c.getContext("2d");
@@ -376,6 +366,6 @@
 
   // one still of a reel direction at time t, for previews
   async function still(book, cv, style, t) { const [L, fn] = REELS[style] || REELS.split, P = await prepare(book, L); cv.width = L.W; cv.height = L.H; fn(cv.getContext("2d"), P, t == null ? P.plan.outro - 1 : t); return cv; }
-  const api = { still, REELS: Object.keys(REELS), plan, pickType, canRecord, prepare, draw, drawStage, record, play, card, main, REEL, CARD, STAGE };
+  const api = { still, REELS: Object.keys(REELS), plan, pickType, canRecord, prepare, draw, drawStage, record, play, card, REEL, CARD, STAGE };
   root.BLReel = api; if (typeof module !== "undefined") module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

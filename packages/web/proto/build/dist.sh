@@ -27,7 +27,9 @@ done
 # the owner's order for the public shelf, and the books kept off it; a one-brand package has no shelf to order
 [ -n "${ONLY:-}" ] || node "$here/build/public-shelf.mjs" "$out" "${BL_DATA:-$here/../../../data}/public-shelf.txt"
 if [ -n "${SITE_URL:-}" ]; then
-  sed -i.bak "s#content=\"assets/og.png\"#content=\"${SITE_URL%/}/assets/og.png\"#g" "$out/index.html" && rm "$out/index.html.bak"
+  # the picture's address changes when the picture does: a chat keeps one it has seen under its old address
+  ogv=$(shasum "$out/assets/og.png" | cut -c1-8)
+  sed -i.bak "s#content=\"assets/og.png\"#content=\"${SITE_URL%/}/assets/og.png?v=$ogv\"#g" "$out/index.html" && rm "$out/index.html.bak"
 fi
 # the published page knows each book has its own share page (books/<host>/), so its share links point there
 sed -i.bak 's#<meta name="theme-color"#<meta name="bl-share" content="books"><meta name="theme-color"#' "$out/index.html" && rm "$out/index.html.bak"

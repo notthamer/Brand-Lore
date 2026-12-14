@@ -29,7 +29,8 @@ export async function studio({ kind, host, skip = [], only, W, H, api, px, recs,
 }
 
 // the logo: the mark and the name, as the site's own header sets them; cx is its middle
-let MARK = null; const logo = (x, cx, y, size) => { x.font = `900 ${Math.round(size * 0.87)}px Doto`; x.textAlign = "left"; x.textBaseline = "alphabetic"; const w = size * 1.35 + x.measureText("Brand Lore").width, l = cx - w / 2;
+let MARK = null; const mark = (x, cx, cy, size) => x.drawImage(MARK, cx - size / 2, cy - size / 2, size, size); // the symbol alone, for the films
+const logo = (x, cx, y, size) => { x.font = `900 ${Math.round(size * 0.87)}px Doto`; x.textAlign = "left"; x.textBaseline = "alphabetic"; const w = size * 1.35 + x.measureText("Brand Lore").width, l = cx - w / 2;
   x.drawImage(MARK, l, y - size * 0.82, size, size); x.fillStyle = CHALK; x.fillText("Brand Lore", l + size * 1.35, y); return w; };
 function words(x, text, font, colour, px, y, align = "center") { x.font = font; x.fillStyle = colour; x.textAlign = align; x.textBaseline = "alphabetic"; x.fillText(text, px, y); }
 function glow(x, cx, cy, r, colour, a) { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, colour); g.addColorStop(1, "rgba(0,0,0,0)"); x.globalAlpha = a; x.fillStyle = g; x.fillRect(0, 0, x.canvas.width, x.canvas.height); x.globalAlpha = 1; }
@@ -53,7 +54,7 @@ async function shelf({ W, H, x, out, tall, at, api: one, px, recs: shown, box })
     x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
     for (const b of now) glow(x, W / 2, foot - bh * 0.45, Math.max(W, H) * 0.52, b.r.ink.cloth, 0.6 * b.o);
     x.drawImage(gl.renderer.domElement, 0, 0, W, H);
-    logo(x, W / 2, tall ? foot - bh - H * 0.065 : H * 0.15, tall ? 136 : 72); // the covers say whose books they are
+    mark(x, W / 2, tall ? foot - bh - H * 0.09 : (foot - bh) / 2, tall ? 150 : 84); // the covers say whose books they are
     return out; };
   return { dur, draw, names: shown.map((r) => r.host) };
 }
@@ -117,7 +118,7 @@ async function open({ W, H, x, out, tall, at, api, px, recs, book, box }, host, 
   mount(box, { ...api, items: () => [item] }, { key: "__film", pose }); const gl = window.__film;
   gl.frame(1 / 30); await wait(3000); for (let i = 0; i < 4; i++) { gl.frame(1 / 30); await wait(250); }
   const draw = (t) => { now = t % dur; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#000"; x.fillRect(0, 0, W, H); back(now); gl.frame(1 / 30); x.drawImage(gl.renderer.domElement, 0, 0, W, H);
-    if (tall) { logo(x, W / 2, H / 2 - bh * 0.5 - H * 0.085, 136); fit(x, bk.brand, (z) => `900 ${z}px Doto`, 130, W * 0.86); words(x, bk.brand, x.font, CHALK, W / 2, H / 2 + bh * 0.5 + H * 0.13); }
+    if (tall) { mark(x, W / 2, H / 2 - bh * 0.5 - H * 0.105, 150); fit(x, bk.brand, (z) => `900 ${z}px Doto`, 130, W * 0.86); words(x, bk.brand, x.font, CHALK, W / 2, H / 2 + bh * 0.5 + H * 0.13); }
     return out; };
   // ---------- the poster (upright shapes): the logo, the book, its brand's name, its eras as tiles of their colours, and no other words ----------
   const poster = () => { now = 0; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.fillStyle = "#000"; x.fillRect(0, 0, W, H); back(0, 0.38); gl.frame(1 / 30);
