@@ -8,7 +8,7 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 out="${DIST:-$here/dist}"; export DIST="$out"
 [ -f "$here/shelf.json" ] || { echo "no shelf.json: run npm run brandlore:build first" >&2; exit 1; }
 rm -rf "$out"; mkdir -p "$out/img" "$out/b"
-cp "$here"/index.html "$here"/tone.js "$here"/mosaic.js "$here"/wall.js "$here"/spine.js "$here"/book3d.js "$here"/leaf.js "$here"/paper.js "$here"/reel.js "$here"/recap.js "$here"/shelf.json "$here"/hero.json "$out/"
+cp "$here"/index.html "$here"/tone.js "$here"/mosaic.js "$here"/wall.js "$here"/spine.js "$here"/book3d.js "$here"/film.js "$here"/leaf.js "$here"/paper.js "$here"/reel.js "$here"/recap.js "$here"/shelf.json "$here"/hero.json "$out/"
 cp -R "$here/vendor" "$here/assets" "$out/"
 rm -rf "$out/assets/owner"   # working pictures, not the site
 for f in "$here"/b/*.json; do case "$f" in *.example.json) ;; *) cp "$f" "$out/b/" ;; esac; done

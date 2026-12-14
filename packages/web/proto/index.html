@@ -1194,7 +1194,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 999; pointer-even
     <section class="sh-cmd" id="sh-cmd" aria-labelledby="sh-cmd-h" hidden><h3 id="sh-cmd-h"></h3><p id="sh-cmd-s">Run this in Terminal, then follow the page it opens. This window notices when you are in.</p>
       <button type="button" class="sh-cmd-c" id="sh-cmd-c" aria-label="Copy the command"><code id="sh-cmd-t"></code><span class="sh-clip"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path class="clip" d="M5.5 3H4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1h-1.5M6 1.8h4v2.4H6z"/><path class="tick" d="M3 8.5l3.2 3.2L13 4.8"/></svg><i id="sh-cmd-l">Copy</i></span></button>
       <div class="sh-acts"><button type="button" class="main" id="sh-cmd-k">I have signed in <i>→</i></button></div><p class="sh-cmd-e" id="sh-cmd-e" role="status"></p></section>
-    <div class="sh-acts"><button type="button" id="sh-pub" hidden><span></span><i></i></button><button type="button" class="main" id="sh-copy">Copy link <i>↗</i></button><button type="button" id="sh-reel">Save the time-lapse <i></i></button><button type="button" id="sh-card">Save the card <i>PNG</i></button><button type="button" id="sh-native" hidden>Share… <i>↗</i></button></div>
+    <div class="sh-acts"><button type="button" id="sh-pub" hidden><span></span><i></i></button><button type="button" class="main" id="sh-copy">Copy link <i>↗</i></button><button type="button" id="sh-poster">Save the poster <i>PNG</i></button><button type="button" id="sh-reel">Save the time-lapse <i></i></button><button type="button" id="sh-card">Save the link card <i>PNG</i></button><button type="button" id="sh-native" hidden>Share… <i>↗</i></button></div>
     <div class="sh-bar" id="sh-bar" hidden><i></i></div><p class="sh-note" id="sh-note" aria-live="polite"></p></div>
   <button type="button" class="sh-x" id="sh-x" aria-label="Close">✕</button></div></dialog>
 <dialog class="share" id="del" aria-labelledby="del-t"><div class="del-in"><p class="sh-k">On this computer</p><h2 id="del-t"></h2><p class="sh-note" id="del-say"></p>
@@ -3107,6 +3107,8 @@ async function shareBook(host) {
       return { shot: sp.shot, colour: sp.colour || x.colour, when: fm(x.start), months: x.lasted || 1, title: x.name || x.story,
         change: m2 ? `${up(m2[1])} → ${up(m2[2])}` : x.story && x.story !== x.name ? x.story : "" }; }) };
 }
+// film.js draws from the real 3D books: the film a published link plays (build/film.mjs) and the poster the Share window saves. Loaded only when asked for.
+const filmStudio = async (o) => (await import("./film.js")).studio({ ...o, api: { coverCanvas, coverMask, spineCanvas, backCanvas }, px: bookPx(), recs: SH.filter((r) => !r.example && !r.binding).map((s) => recOf(s.host)).map((r) => { inksOf(r); r.ink = r._ink; return r; }), book: shareBook });
 const saveBlob = (blob, name) => { const u = URL.createObjectURL(blob), a = h("a", { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
 const shNote = (t) => { $("sh-note").textContent = t; };
 // Publish: puts this one book online on the person's own Vercel account, and only when they press it. Signed out, it shows the command.
@@ -3118,7 +3120,7 @@ function pubOnline(url) { SHARE.online = true; SHARE.bk.url = url; $("sh-link").
 async function pubReady(host) {
   const s = await pubAsk(host); if (!s || !SHARE.bk || SHARE.bk.host !== host) return; $("sh-reel").classList.remove("main"); $("sh-cmd").hidden = true;
   if (s.url) { pubOnline(s.url); pubSet("Publish again", "update it"); shNote("This book is online. Publish again after a new run to update it."); }
-  else { $("sh-copy").hidden = true; $("sh-pub").classList.add("main"); pubSet("Publish a link", "on Vercel"); shNote("To send a link, put the book online with a Vercel account. The video and the card need no account."); }
+  else { $("sh-copy").hidden = true; $("sh-pub").classList.add("main"); pubSet("Publish a link", "on Vercel"); shNote("To send a link, put the book online with a Vercel account. The poster, the video and the card need no account."); }
   $("sh-pub").onclick = () => pubCheck(host); if (s.going && s.going.state === "going") pubWatch(host); }
 async function pubCheck(host, pressed) {
   const k = $("sh-cmd-k"), was = !$("sh-cmd").hidden; if (was) { k.disabled = true; k.firstChild.textContent = "Checking… "; $("sh-cmd-e").textContent = ""; } else pubSet("Checking Vercel", "", false);
@@ -3147,9 +3149,10 @@ async function openShare(host) {
   const d = $("share"), st = $("sh-stage"); if (SHARE.ac) SHARE.ac.abort();
   const [bk, R] = await Promise.all([shareBook(host), reelJS().catch(() => null)]); if (!bk || !R) { toast("Sharing could not open here"); return; }
   SHARE.bk = bk; SHARE.vid = null; SHARE.online = !onlyHere(); $("sh-pub").hidden = $("sh-cmd").hidden = true; $("sh-copy").hidden = false; $("sh-t").textContent = bk.brand; const here = onlyHere(); $("sh-link").textContent = here ? "Not online yet" : bk.url.replace(/^https?:\/\//, ""); $("sh-bar").hidden = true;
-  shNote(here ? "This book is only on this computer, so nobody else can open its link. The video and the card are files you can send now." : "The card a chat or a feed shows when you paste the link.");
+  shNote(here ? "This book is only on this computer, so nobody else can open its link. The poster, the video and the card are files you can send now." : "The card a chat or a feed shows when you paste the link.");
   $("sh-copy").classList.toggle("main", !here); $("sh-reel").classList.toggle("main", here); $("sh-copy").style.order = here ? "1" : ""; $("sh-copy").lastElementChild.textContent = here ? "this computer only" : "↗"; st.classList.remove("tall");
   const cv = h("canvas", { "aria-label": `${bk.brand}'s share card` }); st.replaceChildren(cv);
+  $("sh-poster").firstChild.textContent = "Save the poster "; $("sh-poster").disabled = false;
   const rb = $("sh-reel"), secs = Math.round(R.plan(bk.eras.length).total / 1000); rb.disabled = !R.canRecord(); rb.replaceChildren("Save the time-lapse ", h("i", { text: R.canRecord() ? `${secs} s video` : "not in this browser" }));
   if (here && await runnerUp()) await pubReady(host);
   $("sh-native").hidden = !navigator.share || !SHARE.online; $("sh-copy").firstChild.textContent = "Copy link ";
@@ -3158,6 +3161,15 @@ async function openShare(host) {
   $("sh-x").onclick = () => d.close(); d.addEventListener("click", (e) => { if (e.target === d) d.close(); }); d.addEventListener("close", () => { if (SHARE.ac) SHARE.ac.abort(); });
   $("sh-copy").onclick = async () => { const bk = SHARE.bk; if (!bk) return; try { await navigator.clipboard.writeText(bk.url); $("sh-copy").firstChild.textContent = "Copied "; shNote(!SHARE.online ? "This link opens only on this computer." : "Paste it anywhere: it opens on this book, its eras weaving first."); } catch { shNote(bk.url); } };
   $("sh-card").onclick = async () => { const bk = SHARE.bk, R = window.BLReel; if (!bk || !R) return; saveBlob(await R.card(bk), `brandlore-${bk.host}.png`); };
+  // the poster: an upright picture of this book to send as an image (film.js draws it from the real 3D book; about five seconds, in this browser)
+  $("sh-poster").onclick = async () => { const bk = SHARE.bk, btn = $("sh-poster"), st = $("sh-stage"); if (!bk || btn.disabled || SHARE.ac) return;
+    if (SHARE.poster && SHARE.poster.bk === bk) { saveBlob(SHARE.poster, SHARE.poster.name); return; }
+    btn.disabled = true; btn.firstChild.textContent = "Drawing the poster… "; let F = null;
+    try { F = await filmStudio({ kind: "book", host: bk.host, W: 1080, H: 1350 }); const cv = F.poster(), blob = await new Promise((res) => cv.toBlob(res, "image/png")); if (!blob) throw new Error("no picture");
+      const name = `brandlore-${bk.host}-poster.png`, f = new File([blob], name, { type: "image/png" }); f.bk = bk; SHARE.poster = f; saveBlob(f, name);
+      if (SHARE.bk === bk && !SHARE.ac) { cv.setAttribute("aria-label", `${bk.brand}'s poster`); st.classList.add("tall"); st.replaceChildren(cv); shNote(`Saved ${name}. Send it as a picture anywhere.`); } btn.firstChild.textContent = "Save the poster again ";
+    } catch { btn.firstChild.textContent = "Save the poster "; if (SHARE.bk === bk) shNote("This browser could not draw the poster. The card still works."); }
+    finally { if (F) F.end(); btn.disabled = false; } };
   $("sh-native").onclick = async () => { const bk = SHARE.bk; if (!bk) return; const data = { title: `${bk.brand} · Brand Lore`, text: bk.logline, url: bk.url };
     try { await navigator.share(SHARE.vid && navigator.canShare && navigator.canShare({ files: [SHARE.vid] }) ? { ...data, files: [SHARE.vid] } : data); } catch { /* closed */ } };
   $("sh-reel").onclick = async () => { const R = window.BLReel, bk = SHARE.bk, btn = $("sh-reel"), st = $("sh-stage"), bar = $("sh-bar"); if (!R || !bk || SHARE.ac) return;
@@ -3202,8 +3214,7 @@ async function arrive(host) {
 Promise.all([...["hero.json", "shelf.json"].map((f) => fetch(f).then((r) => r.json()).catch(() => ({}))), SHOW_EX ? fixtures() : null]).then(([he, sh]) => { HE = he || { gossip: [] }; SH = Array.isArray(sh) ? sh : []; KNOWN = new Set(BOOKS().map((r) => r.host)); READY = true; route(); if (ARRIVE) arrive(ARRIVE); });
 // a handle for checks/gpu-book.mjs, only when the address carries ?check
 if (/[?&](check|share-build)\b/.test(location.search)) window.__share = { ready: () => READY, book: shareBook, reel: reelJS, open: openShare,
-  // the book's film for chats (build/film.mjs): film.js is loaded only here, and it is never packed
-  film: async (o) => (await import("./film.js")).studio({ ...o, api: { coverCanvas, coverMask, spineCanvas, backCanvas }, px: bookPx(), recs: SH.filter((r) => !r.example && !r.binding).map((s) => recOf(s.host)).map((r) => { inksOf(r); r.ink = r._ink; return r; }), book: shareBook }), get recap() { return RECAP.ui; } };
+  film: (o) => filmStudio(o), get recap() { return RECAP.ui; } }; // the book's film for chats (build/film.mjs)
 if (/[?&]check\b/.test(location.search)) window.__book = { get BK() { return BK; }, turnTo, readInline, get leaf() { return LEAF.gl; } };
 })();
 </script>

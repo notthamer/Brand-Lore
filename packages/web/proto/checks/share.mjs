@@ -12,6 +12,10 @@ const open = async (published) => { const p = await b.newPage({ viewport: { widt
   return { p, side: await p.locator("#share .sh-side").innerText(), main: await p.evaluate(() => [...document.querySelectorAll("#share .sh-acts .main")].filter((x) => x.offsetParent).map((x) => x.id)) }; };
 { const { p, side, main } = await open(false);
   ok("here: no local address is shown", !/127\.0\.0\.1|localhost/.test(side), side); if (/update it/i.test(side)) console.log("note: this book is already online; its own link shows"); else { ok("here: it says how to get a link", /put the book online/.test(side), side); ok("here: Publish leads", main.join() === "sh-pub", main.join()); }
+  // the poster: an upright picture of this book, saved as a file, naming the brand and never the local address
+  { const dp = p.waitForEvent("download", { timeout: 60000 }); await p.click("#sh-poster"); const d = await dp, cv = await p.evaluate(() => { const c = document.querySelector("#sh-stage canvas"); return c ? [c.width, c.height] : []; }), words = await p.evaluate(() => [...window.__drawn]);
+    ok("here: the poster is saved as a picture of this book", d.suggestedFilename() === `brandlore-${host}-poster.png` && cv.join() === "1080,1350", `${d.suggestedFilename()} ${cv}`); ok("here: the poster says Brand Lore and no local address", words.includes("Brand Lore") && !words.some((t) => /127\.0\.0\.1|localhost/.test(t)));
+    ok("here: the drawing surface is given back", await p.evaluate(() => !window.__film)); }
   const dl = p.waitForEvent("download", { timeout: 90000 }); await p.click("#sh-reel"); await dl; const drawn = await p.evaluate(() => [...window.__drawn]);
   ok("here: the video names the brand's site", drawn.some((t) => t.includes(host))); ok("here: no frame carries the local address", !drawn.some((t) => /127\.0\.0\.1|localhost/.test(t)), drawn.filter((t) => /127\.|localhost/.test(t)).join()); await p.close(); }
 { const { side, main } = await open(true); ok("published: the link leads, with the book's own page", main.join() === "sh-copy" && side.includes(`books/${host}/`), `${main} ${side}`); }

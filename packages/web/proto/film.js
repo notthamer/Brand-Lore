@@ -3,7 +3,10 @@
 // and the archived homepages, one frame at a time, so a film never drops a frame and the same book always gives the same film.
 //   shelf   every book on the shelf goes by, each turned face-out as it passes the middle, and it comes round to where it began
 //   book    one book opens, turns through its eras (each an archived homepage across the spread, with its month) and shuts again
-// studio(o) -> { dur, draw(t) -> canvas }; t in seconds. Only build/film.mjs loads this (?share-build): no visitor does, and it is never packed.
+// studio(o) -> { dur, draw(t) -> canvas }; t in seconds. build/film.mjs draws the films with it (?share-build).
+// A book's studio also gives poster() -> canvas, the still a person saves from the Share window to send as a picture: the book
+// standing closed over its latest homepage woven, with its name, its eras as a strip of their colours and its one line; and
+// end(), which gives the drawing surface back. The Share window loads this file only when a poster is asked for.
 import * as THREE from "three";
 import { mount } from "./book3d.js";
 
@@ -95,11 +98,11 @@ async function open({ W, H, x, out, tall, at, api, px, recs, book, box }, host, 
   // ---------- the wall behind: each era's homepage woven, dimmed, changing in a sweep as its page turns ----------
   const cell = tall ? 36 : 30, cols = Math.ceil(W / cell), rows = Math.ceil(H / cell), sig = bk.signature, WL = window.BLWall, weave = pics.map((im, i) => { const s = WL.sample(im, cols, rows); return WL.weave(s.lum, s.rgb, eras[i].colour, sig); });
   const last = weave.at(-1), tile = (c, i, q) => { const cx = (i % cols) * cell, cy = ((i / cols) | 0) * cell, hh = (cell - 3) * q; x.fillStyle = c || "#0b0b0c"; x.beginPath(); x.roundRect(cx + 1.5, cy + 1.5 + (cell - 3 - hh) / 2, cell - 3, hh, Math.min(4, hh / 2)); x.fill(); };
-  const back = (t) => { x.globalAlpha = 1; for (let i = 0; i < cols * rows; i++) { const lag = ((i % cols) / cols) * 0.35 + ((i * 7919) % 97) / 97 * 0.12; let c = last[i], q = 1;
+  const back = (t, dim = 0.6) => { x.globalAlpha = 1; for (let i = 0; i < cols * rows; i++) { const lag = ((i % cols) / cols) * 0.35 + ((i * 7919) % 97) / 97 * 0.12; let c = last[i], q = 1;
       const steps = weave.map((w, j) => [first + j * GAP + 0.1, w]).concat([[shut + 0.15, last]]);
       let from = last; for (const [s, w] of steps) { const p = (t - s - lag) / 0.42; if (p <= 0) break; if (p >= 1) { from = w; c = w[i]; q = 1; } else { c = p < 0.5 ? from[i] : w[i]; q = Math.abs(Math.cos(p * Math.PI)); } }
       tile(c, i, q); }
-    x.fillStyle = "rgba(0,0,0,.6)"; x.fillRect(0, 0, W, H); const g = x.createRadialGradient(W / 2, H / 2, H * 0.1, W / 2, H / 2, Math.max(W, H) * 0.62); g.addColorStop(0, "rgba(0,0,0,.5)"); g.addColorStop(1, "rgba(0,0,0,.12)"); x.fillStyle = g; x.fillRect(0, 0, W, H); };
+    x.fillStyle = `rgba(0,0,0,${dim})`; x.fillRect(0, 0, W, H); const g = x.createRadialGradient(W / 2, H / 2, H * 0.1, W / 2, H / 2, Math.max(W, H) * 0.62); g.addColorStop(0, "rgba(0,0,0,.5)"); g.addColorStop(1, "rgba(0,0,0,.12)"); x.fillStyle = g; x.fillRect(0, 0, W, H); };
 
   // ---------- the pose: closed, it stands turned and rolled as on its own page; open, it lies toward the reader with its spine in the middle ----------
   let now = 0; const closed = { s: !tall ? 0.84 : H / W > 1.6 ? 1.04 : 0.9, x: -0.05, y: 0.5, z: 0.2 }, opened = { s: 1, x: -0.16, y: 0, z: 0 };
@@ -118,5 +121,24 @@ async function open({ W, H, x, out, tall, at, api, px, recs, book, box }, host, 
     if (tall) { const y = H / 2 - bh * 0.5 - H * 0.085, low = H / 2 + bh * 0.5 + H * 0.1; fit(x, bk.brand, (z) => `900 ${z}px Doto`, 130, W * 0.86); words(x, bk.brand, x.font, CHALK, W / 2, y);
       words(x, `${all.length} ${all.length === 1 ? "ERA" : "ERAS"} · ${all[0].when.slice(-4)} TO NOW`, "400 30px 'Geist Mono'", DIM, W / 2, low); words(x, "Brand Lore", "900 46px Doto", CHALK, W / 2, low + 62); }
     return out; };
-  return { dur, draw, eras: eras.map((e) => e.when) };
+  // ---------- the poster (upright shapes) ----------
+  const wrap = (text, font, max, most) => { x.font = font; const ls = []; let l = ""; for (const w of String(text || "").trim().split(/\s+/).filter(Boolean)) { const t = l ? `${l} ${w}` : w; if (!l || x.measureText(t).width <= max) l = t; else { ls.push(l); l = w; } } if (l) ls.push(l);
+    if (ls.length > most) { ls.length = most; let e = ls[most - 1]; while (e.includes(" ") && x.measureText(`${e}…`).width > max) e = e.slice(0, e.lastIndexOf(" ")); ls[most - 1] = `${e.replace(/[.,;:]$/, "")}…`; } return ls; };
+  const poster = () => { now = 0; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.fillStyle = "#000"; x.fillRect(0, 0, W, H); back(0, 0.38); gl.frame(1 / 30);
+    // the wall stays bright at the sides; behind the words above and below it fades toward black, and the book stands a little high to leave them room
+    const up = H * 0.022, shade = (y0, y1) => { const g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, "rgba(0,0,0,.78)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)); };
+    shade(0, H * 0.3); shade(H, H * 0.66); x.drawImage(gl.renderer.domElement, 0, -up, W, H); x.shadowColor = "rgba(0,0,0,.9)"; x.shadowBlur = 16;
+    const u = W / 1080, mono = (z) => `400 ${Math.round(z * u)}px 'Geist Mono'`, top = H / 2 - bh * 0.5 - H * 0.085, n = all.length, from = all[0].when.slice(-4);
+    fit(x, bk.brand, (z) => `900 ${z}px Doto`, Math.round(130 * u), W * 0.86); words(x, bk.brand, x.font, CHALK, W / 2, top);
+    words(x, [bk.brand.toLowerCase().includes(host) ? "" : host.toUpperCase(), `${n} ${n === 1 ? "ERA" : "ERAS"}`, `${from} TO NOW`].filter(Boolean).join(" · "), mono(26), DIM, W / 2, top + 54 * u);
+    // its eras, oldest first, each a tile of the colour its homepage wore, between the year it began and now
+    const y = H / 2 + bh * 0.5 + H * 0.048 - up * 2.2, gap = 7 * u, sz = Math.min(34 * u, (W * 0.56 - (n - 1) * gap) / n), run = n * sz + (n - 1) * gap, x0 = W / 2 - run / 2;
+    all.forEach((e, i) => { x.fillStyle = e.colour || "#333"; x.beginPath(); x.roundRect(x0 + i * (sz + gap), y, sz, sz, Math.min(6 * u, sz / 4)); x.fill(); x.strokeStyle = "rgba(255,255,255,.16)"; x.lineWidth = 1; x.stroke(); });
+    words(x, from, mono(24), DIM, x0 - 18 * u, y + sz / 2 + 8 * u, "right"); words(x, "NOW", mono(24), DIM, x0 + run + 18 * u, y + sz / 2 + 8 * u, "left");
+    // its one line: two lines of it, or three a little smaller when it runs long
+    const big = `500 ${Math.round(31 * u)}px Geist`, small = `500 ${Math.round(27 * u)}px Geist`, long = wrap(bk.logline, big, W * 0.8, 9).length > 2, ls = wrap(bk.logline, long ? small : big, W * 0.82, long ? 3 : 2), ly = y + sz + (long ? 58 : 66) * u;
+    ls.forEach((l, i) => words(x, l, x.font, CHALK, W / 2, ly + i * (long ? 37 : 42) * u));
+    words(x, "Brand Lore", `900 ${Math.round(40 * u)}px Doto`, CHALK, W / 2, H - 46 * u); x.shadowBlur = 0; x.shadowColor = "transparent"; return out; };
+  const end = () => { try { gl.renderer.dispose(); gl.renderer.forceContextLoss(); } catch { /* already gone */ } box.remove(); if (window.__film === gl) delete window.__film; };
+  return { dur, draw, poster, end, eras: eras.map((e) => e.when) };
 }
