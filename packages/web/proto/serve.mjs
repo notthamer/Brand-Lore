@@ -382,7 +382,7 @@ async function api(req, res, url) {
     const post = req.method === "POST"; if (post && (!sameOrigin(req) || !/^application\/json/.test(req.headers["content-type"] || ""))) return send(res, 403, { error: "forbidden" });
     const b = post ? await body(req) : null, host = normHost(post ? b && b.host : url.searchParams.get("host")); if (!isHost(host)) return send(res, 400, { error: "That does not look like a website." });
     const rec = await published(DATA, host), going = PUB && PUB.host === host ? { state: PUB.state, step: PUB.step, error: PUB.error } : null;
-    if (!post) return send(res, 200, { host, url: (rec && rec.url) || null, film: !!(rec && rec.film), going, ...(url.searchParams.get("check") ? { vercel: await vercelState() } : {}) });
+    if (!post) return send(res, 200, { host, url: (rec && rec.url) || null, film: (rec && rec.film) || false, going, ...(url.searchParams.get("check") ? { vercel: await vercelState() } : {}) });
     if (PUB && PUB.state === "going") return send(res, 409, { error: `${PUB.host} is being published. One at a time.` });
     if (JOB || STARTING) return send(res, 409, { error: "A run is going. Publish when it has finished." }); // its build writes the files a publish packs
     if (!fs.existsSync(join(HERE, "b", `${host}.json`))) return send(res, 404, { error: `There is no book for ${host} here.` }); // a preset book has no data folder and publishes all the same

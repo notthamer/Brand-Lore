@@ -56,7 +56,15 @@ async function openTo(urls, host, want, tries) {
   return null;
 }
 
-/** Publish one book. onStep hears film, pack, send, address, card, check. Resolves to the record kept in data/<host>/publish.json. */
+/** Does this address hand the film over in pieces? iMessage's player asks for bytes 0-1 first and gives up on a host that answers with
+ *  the whole file (seen on another host by the website's session, 2026-12-14): the chat then shows the still card. */
+async function inPieces(url) {
+  const r = await fetch(url, { headers: { range: "bytes=0-1" }, signal: AbortSignal.timeout(20_000) }).catch(() => null);
+  return !!r && r.status === 206 && /^bytes 0-1\//.test((r.headers && r.headers.get("content-range")) || "");
+}
+
+/** Publish one book. onStep hears film, pack, send, address, card, check. The record's film is true (the link plays it), "sent" (it is
+ *  online but the host does not serve it in pieces, so chats show the card) or false (none was made). Resolves to the record kept in data/<host>/publish.json. */
 export async function publishBook({ host, web, data, user, onStep = () => {} }) {
   const file = join(data, host, "publish.json"), T = await fsp.mkdtemp(join(tmpdir(), "brandlore-publish-"));
   await fsp.mkdir(join(data, host), { recursive: true }); // a preset book has no folder of its own until it is published
@@ -77,6 +85,7 @@ export async function publishBook({ host, web, data, user, onStep = () => {} }) 
     let site = await openTo(all, host, () => "Brand Lore", 5); if (!site) throw say("Vercel has the book, but asks visitors to sign in before they can see it. In the project's settings on vercel.com, turn off Deployment Protection, then publish again.");
     if (site !== was.site) { onStep("card"); was.site = site; await pack(site); await send(); }
     onStep("check"); if (!(await openTo([site], host, (u) => `${u}/books/${host}/card.png`, 10))) throw say("The book was sent, but its link does not show it yet. Wait a minute and publish again.");
-    const rec = { ...was, url: `${site}/books/${host}/`, user, film: !!film, at: new Date().toISOString() }; await fsp.writeFile(file, JSON.stringify(rec)); return rec;
+    const plays = !!film && (await inPieces(`${site}/books/${host}/film.mp4`));
+    const rec = { ...was, url: `${site}/books/${host}/`, user, film: plays ? true : film ? "sent" : false, at: new Date().toISOString() }; await fsp.writeFile(file, JSON.stringify(rec)); return rec;
   } finally { await fsp.rm(T, { recursive: true, force: true }); }
 }
