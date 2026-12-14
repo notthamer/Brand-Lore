@@ -3,6 +3,7 @@
 // The book is packed alone (build/dist.sh with ONLY=<host>) and sent with Vercel's own command. Vercel chooses the address, so a first
 // publish goes twice: once to learn the address, once with the address written into the share card, which chats need in full.
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { promises as fsp } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -35,6 +36,19 @@ const say = (text) => Object.assign(new Error(text), { plain: true });
 const readJson = async (f) => { try { return JSON.parse(await fsp.readFile(f, "utf8")); } catch { return null; } };
 export const published = (data, host) => readJson(join(data, host, "publish.json"));
 
+/** The book's film, the short loop a chat plays when its link is sent (iMessage plays a page's og:video): build/film.mjs draws it once
+ *  and it is kept in data/<host>/film.mp4 with a mark of what it was drawn from, so publishing again is quick when nothing changed.
+ *  Null when it cannot be made here (no ffmpeg, or the drawing failed): the book is then published with its still card, never refused. */
+export async function filmOf({ host, web, data, onStep = () => {} }) {
+  const out = join(data, host, "film.mp4"), mark = join(data, host, "film.json"), part = join(data, host, "film.part.mp4"), h = createHash("sha256");
+  for (const f of [`b/${host}.json`, "film.js", "book3d.js", "index.html", "build/film.mjs"]) h.update(await fsp.readFile(join(web, f)).catch(() => ""));
+  const hash = h.digest("hex").slice(0, 20), was = await readJson(mark), size = async (f) => (await fsp.stat(f).catch(() => null))?.size || 0;
+  if (was && was.hash === hash && (await size(out)) > 2000) return out;
+  onStep("film"); const r = await run(process.execPath, [join(web, "build/film.mjs"), web, host, part], { ms: 900_000 }); // about a minute and a half on a fast Mac
+  if (r.code !== 0 || (await size(part)) <= 2000) { await fsp.rm(part, { force: true }); console.error(`film ${host}: ${r.code === 3 ? "no ffmpeg here, published with the still card" : (r.err || r.out).trim().split("\n").pop()}`); return null; }
+  await fsp.rename(part, out); await fsp.writeFile(mark, JSON.stringify({ hash, at: new Date().toISOString() })); return out;
+}
+
 /** The first of these addresses that a stranger can open and that shows this book; Vercel also makes addresses only its owner can open. */
 async function openTo(urls, host, want, tries) {
   for (let i = 0; i < tries; i++) { if (i) await new Promise((r) => setTimeout(r, 2000));
@@ -42,7 +56,7 @@ async function openTo(urls, host, want, tries) {
   return null;
 }
 
-/** Publish one book. onStep hears pack, send, address, card, check. Resolves to the record kept in data/<host>/publish.json. */
+/** Publish one book. onStep hears film, pack, send, address, card, check. Resolves to the record kept in data/<host>/publish.json. */
 export async function publishBook({ host, web, data, user, onStep = () => {} }) {
   const file = join(data, host, "publish.json"), T = await fsp.mkdtemp(join(tmpdir(), "brandlore-publish-"));
   await fsp.mkdir(join(data, host), { recursive: true }); // a preset book has no folder of its own until it is published
@@ -50,8 +64,8 @@ export async function publishBook({ host, web, data, user, onStep = () => {} }) 
   try {
     // a project of that name that this book did not make is someone's own: never published over
     if (!name) for (let n = 1; !name; n++) { if (n > 9) throw say("Your Vercel account already has nine projects with this book's name."); const r = await vercel(["project", "inspect", projectName(host, n)], { ms: 60_000 }); if (r.code !== 0) name = projectName(host, n); }
-    const dir = join(T, name);
-    const pack = async (site) => { const r = await run("sh", [join(web, "build/dist.sh")], { env: { ONLY: host, DIST: dir, SITE_URL: site || "" } }); if (r.code !== 0) throw say(`The book could not be packed: ${(r.err || r.out).trim().split("\n").pop().slice(0, 200)}`);
+    const dir = join(T, name), film = await filmOf({ host, web, data, onStep });
+    const pack = async (site) => { const r = await run("sh", [join(web, "build/dist.sh")], { env: { ONLY: host, DIST: dir, SITE_URL: site || "", FILM: film || "" } }); if (r.code !== 0) throw say(`The book could not be packed: ${(r.err || r.out).trim().split("\n").pop().slice(0, 200)}`);
       if (was && was.projectId) { await fsp.mkdir(join(dir, ".vercel"), { recursive: true }); await fsp.writeFile(join(dir, ".vercel/project.json"), JSON.stringify({ projectId: was.projectId, orgId: was.orgId })); } };
     const send = async () => { const r = await vercel(["deploy", "--prod", "--yes", "--cwd", dir]); const u = (/https:\/\/[a-z0-9.-]+/i.exec(r.out) || [])[0];
       if (r.code !== 0 || !u) throw Object.assign(say(`Vercel did not take it: ${last(r).slice(0, 200)}`), { gone: /deleted|transferred|not found/i.test(r.err + r.out) });
@@ -63,6 +77,6 @@ export async function publishBook({ host, web, data, user, onStep = () => {} }) 
     let site = await openTo(all, host, () => "Brand Lore", 5); if (!site) throw say("Vercel has the book, but asks visitors to sign in before they can see it. In the project's settings on vercel.com, turn off Deployment Protection, then publish again.");
     if (site !== was.site) { onStep("card"); was.site = site; await pack(site); await send(); }
     onStep("check"); if (!(await openTo([site], host, (u) => `${u}/books/${host}/card.png`, 10))) throw say("The book was sent, but its link does not show it yet. Wait a minute and publish again.");
-    const rec = { ...was, url: `${site}/books/${host}/`, user, at: new Date().toISOString() }; await fsp.writeFile(file, JSON.stringify(rec)); return rec;
+    const rec = { ...was, url: `${site}/books/${host}/`, user, film: !!film, at: new Date().toISOString() }; await fsp.writeFile(file, JSON.stringify(rec)); return rec;
   } finally { await fsp.rm(T, { recursive: true, force: true }); }
 }

@@ -4,13 +4,16 @@
 // SITE_URL makes the card and page addresses absolute, which X, LinkedIn, Slack and iMessage need.
 import { chromium } from "playwright";
 import { createServer } from "node:http";
-import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, copyFileSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const DIST = process.env.DIST || join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
 const SITE = (process.env.SITE_URL || "").replace(/\/$/, "");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
+// FILM=<an MP4> with ONLY=<host>: that one book's film (build/film.mjs) goes beside its card as film.mp4 and its page names it as
+// og:video, which iMessage downloads and plays in the chat. The address must be whole, so it is named only when SITE_URL is known.
+const FILM = process.env.ONLY && process.env.FILM && existsSync(process.env.FILM) ? process.env.FILM : "";
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 // a small static server on dist/, so the cards are drawn by exactly what deploys
@@ -33,12 +36,14 @@ for (const r of shelf) {
   const dir = join(DIST, "books", r.host); mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "card.png"), Buffer.from(out.png, "base64"));
   const page = SITE ? `${SITE}/books/${r.host}/` : "", img = SITE ? `${SITE}/books/${r.host}/card.png` : "card.png";
+  let video = ""; if (FILM && r.host === process.env.ONLY) { copyFileSync(FILM, join(dir, "film.mp4")); const v = SITE ? `${SITE}/books/${r.host}/film.mp4?v=${Math.round(statSync(FILM).mtimeMs / 1000)}` : "";
+    if (v) video = `\n<meta property="og:video" content="${esc(v)}"><meta property="og:video:secure_url" content="${esc(v)}"><meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="1200"><meta property="og:video:height" content="630">`; }
   const title = `${out.brand}: ${out.n} era${out.n === 1 ? "" : "s"} of its homepage, ${out.from} to now`, desc = out.logline || `Every homepage ${out.brand} ever had, bound into a book.`;
   writeFileSync(join(dir, "index.html"), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(out.brand)} · Brand Lore</title><meta name="description" content="${esc(desc)}"><meta name="theme-color" content="#000000">
 <meta property="og:type" content="book"><meta property="og:site_name" content="Brand Lore"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
-${page ? `<meta property="og:url" content="${esc(page)}"><link rel="canonical" href="${esc(page)}">` : ""}<meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(out.brand)}'s homepage eras woven on a wall">
+${page ? `<meta property="og:url" content="${esc(page)}"><link rel="canonical" href="${esc(page)}">` : ""}<meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(out.brand)}'s homepage eras woven on a wall">${video}
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(img)}">
 <link rel="icon" href="../../assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
 <style>html,body{margin:0;height:100%;background:#000;color:#EFEDE8;font:15px system-ui,sans-serif}a{color:inherit}main{display:grid;place-items:center;height:100%}</style>

@@ -3110,7 +3110,7 @@ async function shareBook(host) {
 const saveBlob = (blob, name) => { const u = URL.createObjectURL(blob), a = h("a", { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
 const shNote = (t) => { $("sh-note").textContent = t; };
 // Publish: puts this one book online on the person's own Vercel account, and only when they press it. Signed out, it shows the command.
-const PUB_STEP = { pack: "Packing the book…", send: "Sending it to Vercel…", address: "Finding its address…", card: "Adding its share card…", check: "Opening the link as a stranger would…" };
+const PUB_STEP = { film: "Drawing its film, the short loop a chat plays…", pack: "Packing the book…", send: "Sending it to Vercel…", address: "Finding its address…", card: "Adding its share card…", check: "Opening the link as a stranger would…" };
 const pubSet = (t, sub, on = true) => { const p = $("sh-pub"); p.hidden = false; p.firstElementChild.textContent = t; p.lastElementChild.textContent = sub; p.disabled = !on; };
 const pubAsk = (host, check) => fetch(`/api/publish?host=${encodeURIComponent(host)}${check ? "&check=1" : ""}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const pubHere = (host) => SHARE.bk && SHARE.bk.host === host && $("share").open;
@@ -3132,8 +3132,8 @@ async function pubCheck(host, pressed) {
     if (!pubHere(host)) return; if (r && r.ok) return pubWatch(host); $("sh-pub").onclick = () => pubCheck(host); pubSet("Try again", "on Vercel"); shNote(j.error || "Brand Lore did not answer. Is npm run brandlore still on?"); }; }
 async function pubWatch(host) {
   for (;;) { const s = await pubAsk(host); if (!pubHere(host)) return; const g = s && s.going;
-    if (g && g.state === "going") { pubSet("Publishing", "about a minute", false); shNote(`${PUB_STEP[g.step] || "Publishing…"} You can close this window; it carries on.`); await new Promise((r) => setTimeout(r, 900)); continue; }
-    await pubReady(host); if (g && g.state === "done") shNote("It is online. Paste the link anywhere: it opens on this book."); else if (g) { pubSet("Try again", "on Vercel"); shNote(g.error || "The book could not be published."); } else if (!s) shNote("Brand Lore did not answer. Is npm run brandlore still on?"); return; } }
+    if (g && g.state === "going") { pubSet("Publishing", "a few minutes", false); shNote(`${PUB_STEP[g.step] || "Publishing…"} You can close this window; it carries on.`); await new Promise((r) => setTimeout(r, 900)); continue; }
+    await pubReady(host); if (g && g.state === "done") shNote(s.film ? "It is online. Paste the link anywhere: it opens on this book, and iMessage plays the book opening." : "It is online. Paste the link anywhere: it opens on this book. Chats show its still card; with ffmpeg on this computer, the link plays a short film."); else if (g) { pubSet("Try again", "on Vercel"); shNote(g.error || "The book could not be published."); } else if (!s) shNote("Brand Lore did not answer. Is npm run brandlore still on?"); return; } }
 $("sh-cmd-c").onclick = async () => { const c = $("sh-cmd-c"), l = $("sh-cmd-l"); try { await navigator.clipboard.writeText($("sh-cmd-t").textContent); c.classList.add("done"); l.textContent = "Copied"; } catch { getSelection().selectAllChildren($("sh-cmd-t")); l.textContent = "Press ⌘C"; }
   clearTimeout(c._t); c._t = setTimeout(() => { c.classList.remove("done"); l.textContent = "Copy"; }, 2000); };
 $("sh-cmd-k").onclick = () => SHARE.bk && pubCheck(SHARE.bk.host, true);
@@ -3201,7 +3201,9 @@ async function arrive(host) {
   el.hidden = true; }
 Promise.all([...["hero.json", "shelf.json"].map((f) => fetch(f).then((r) => r.json()).catch(() => ({}))), SHOW_EX ? fixtures() : null]).then(([he, sh]) => { HE = he || { gossip: [] }; SH = Array.isArray(sh) ? sh : []; KNOWN = new Set(BOOKS().map((r) => r.host)); READY = true; route(); if (ARRIVE) arrive(ARRIVE); });
 // a handle for checks/gpu-book.mjs, only when the address carries ?check
-if (/[?&](check|share-build)\b/.test(location.search)) window.__share = { ready: () => READY, book: shareBook, reel: reelJS, open: openShare, get recap() { return RECAP.ui; } };
+if (/[?&](check|share-build)\b/.test(location.search)) window.__share = { ready: () => READY, book: shareBook, reel: reelJS, open: openShare,
+  // the book's film for chats (build/film.mjs): film.js is loaded only here, and it is never packed
+  film: async (o) => (await import("./film.js")).studio({ ...o, api: { coverCanvas, coverMask, spineCanvas, backCanvas }, px: bookPx(), recs: SH.filter((r) => !r.example && !r.binding).map((s) => recOf(s.host)).map((r) => { inksOf(r); r.ink = r._ink; return r; }), book: shareBook }), get recap() { return RECAP.ui; } };
 if (/[?&]check\b/.test(location.search)) window.__book = { get BK() { return BK; }, turnTo, readInline, get leaf() { return LEAF.gl; } };
 })();
 </script>

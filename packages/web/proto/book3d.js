@@ -196,7 +196,7 @@ export function mount(host, api, opts = {}) {
       b.turn.rotation.set(tl.x - lean.y * LEAN.pitch * D - oe * 0.16, b.rot + b.yaw + lean.x * LEAN.yaw * D * f + oe * 0.12, tl.z - lean.x * LEAN.roll * D * f);
       minY = Math.min(minY, p0.y); maxY = Math.max(maxY, p1.y); minX = Math.min(minX, p0.x); maxX = Math.max(maxX, p0.x); hMax = Math.max(hMax, size.h);
     }
-    for (const [hst, b] of books) if (!seen.has(hst)) { b.turn.visible = false; dress(b, false); }
+    for (const [hst, b] of books) if (!seen.has(hst)) { b.turn.visible = false; if (!opts.keep) dress(b, false); }
     if (books.size > 60) [...books.keys()].filter((hst) => !seen.has(hst)).slice(0, books.size - 60).forEach(drop);
     if (minY < Infinity) {
       const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, span = Math.max(900, maxX - minX + 1200), back = hMax * 1.05;
@@ -210,6 +210,7 @@ export function mount(host, api, opts = {}) {
         spot.target.position.copy(spotAt); spot.position.set(spotAt.x * 0.5 + cx * 0.5, spotAt.y + hMax * 0.5, hMax * 2.4);
         const sc2 = spot.shadow.camera; sc2.near = hMax * 0.5; sc2.far = hMax * 6; sc2.updateProjectionMatrix(); if (spotAt.distanceTo(tx) > 0.5) moving = true; }
     }
+    if (opts.pose) opts.pose(books); // the films set each book by hand, frame by frame (film.js)
     renderer.render(scene, camera); return moving; }
   const RM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   // adaptive resolution: when frames run slow while books move (a weak or software GPU), draw at a lower pixel ratio until the motion
@@ -226,7 +227,7 @@ export function mount(host, api, opts = {}) {
     else { loop.on = false; if (ratio < DPR) { setRatio(DPR); frame(0); } ema = 0.016; } }
   loop.on = false; resize();
   window[opts.key || "__shelf3d"] = { ratio: () => ratio, books: () => [...books.values()].filter((b) => b.turn.visible).length, kept: () => books.size, dressed: () => [...books.values()].filter((b) => b.full).length,
-    rot: (hst) => books.get(hst)?.rot, flap: (hst) => books.get(hst)?.fl, z: (hst) => books.get(hst)?.turn.position.z, kick, renderer };
+    rot: (hst) => books.get(hst)?.rot, flap: (hst) => books.get(hst)?.fl, z: (hst) => books.get(hst)?.turn.position.z, kick, renderer, frame };
   // open(host): the book opens where it stands and the promise settles when the board is open; close(host): the board springs shut
   function open(hst, dur = 1050) { return new Promise((res) => { const b = books.get(hst); if (!b || !b.turn.visible || RM()) return res(); b.opening = { t0: performance.now(), dur, res, done: false }; kick(); }); }
   // a board closed while its view is hidden (the reader covers it) settles shut at once: no one can see the swing, and a hidden renderer

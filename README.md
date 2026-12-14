@@ -62,6 +62,10 @@ To send a book to someone, open it and press **Share**. The video and the card a
 puts that one book online and gives you a link. It uses your own [Vercel](https://vercel.com) account, and shows you the command
 to sign in if you need it. Nothing else in Brand Lore needs Vercel.
 
+A published link carries a short silent film of the book opening and turning through its eras. iMessage plays it in the chat;
+other apps show the still card. The film needs [ffmpeg](https://ffmpeg.org) on your computer (`brew install ffmpeg` on a Mac) and
+adds about a minute and a half to the first publish. Without ffmpeg the book is published the same, with the still card.
+
 To remove a book, press **Delete** beside it under Runs, or on the book's own page. What was read goes to the Trash. To get
 it back, put its folder back in `data/` and run `npm run brandlore:build`. A deleted preset book
 stays off your shelf; delete `data/.presets-off.json` and start Brand Lore again to bring them all back.
