@@ -58,8 +58,8 @@ anything. They are ordinary books: open them, share them, or delete the ones you
 Paste a website into the page. Brand Lore checks what the archive holds, shows the time and the cost, and waits for you to
 say go. The book lands on your shelf when it is bound.
 
-To send a book to someone, open it and press **Share**. The poster (an upright picture of the book with its name, its eras and
-its one line), the video and the card are files you can send straight away. **Publish**
+To send a book to someone, open it and press **Share**. The poster (an upright picture of the book under the Brand Lore logo,
+with its name and its eras as color tiles), the video and the card are files you can send straight away. **Publish**
 puts that one book online and gives you a link. It uses your own [Vercel](https://vercel.com) account, and shows you the command
 to sign in if you need it. Nothing else in Brand Lore needs Vercel.
 

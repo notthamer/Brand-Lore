@@ -100,6 +100,8 @@
     if (t.length <= 44) { ctx.font = `400 ${mono}px 'Geist Mono'`; ctx.fillStyle = DIM; ctx.fillText(t.toUpperCase(), x, y); return; }
     ctx.font = `400 ${sans}px Geist`; ctx.fillStyle = DIM; wrap(ctx, t, w, 2).forEach((l, j) => ctx.fillText(l, x, y + j * sans * 1.32)); }
   const head = (ctx, P, x, y, size) => { if (P.sigil) ctx.drawImage(P.sigil, x, y - size * 0.82, size, size); ctx.fillStyle = CHALK; ctx.font = `900 ${Math.round(size * 0.87)}px Doto`; ctx.fillText("Brand Lore", x + size * 1.35, y); };
+  // the mark and the name, in the middle of a frame: the last thing a video says
+  const sign = (ctx, P, cx, y, size) => { ctx.font = `900 ${Math.round(size * 0.87)}px Doto`; head(ctx, P, cx - (size * 1.35 + ctx.measureText("Brand Lore").width) / 2, y, size); };
   const years = (b) => { const a = String(b.eras[0].when || "").slice(-4), z = String(b.eras[b.eras.length - 1].when || "").slice(-4); return a && z && a !== z ? `${a}–${z}` : a; };
   const bare = (u) => String(u || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
 
@@ -158,27 +160,20 @@
   }
   const versions = (b) => `${b.eras.length} VERSION${b.eras.length === 1 ? "" : "S"} · ${years(b)} · FROM THE INTERNET ARCHIVE`;
   const eraLine = (e, k, n) => `${String(e.when || "").toUpperCase().slice(0, 3)} · VERSION ${k + 1} OF ${n}`;
-  const fitTail = (ctx, text, max) => (ctx.measureText(text).width <= max ? text : "");
 
-  // "pages", portrait: says what this is in one line, shows each era's real homepage in a window, and counts the years under it
+  // "pages", portrait: the logo, the brand, each era's real homepage in a window, and its year. It ends on the logo and the book's address
   function drawPages(ctx, P, t) {
     const { book, plan: pl, L } = P, n = book.eras.length, M = 64, k = eraAt(pl, n, t), outro = t >= pl.outro ? clamp((t - pl.outro) / 600) : 0;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, L.W, L.H);
     wall(ctx, P, t, k); ctx.fillStyle = "rgba(0,0,0,.76)"; ctx.fillRect(0, 0, L.W, L.H);
-    head(ctx, P, M, 92, 36);
-    fitFont(ctx, `How ${book.brand}’s homepage changed`, L.W - 2 * M, 52, 34, "500 {}px Geist"); ctx.fillStyle = CHALK; ctx.fillText(`How ${book.brand}’s homepage changed`, M, 204);
-    ctx.font = "400 21px 'Geist Mono'"; ctx.fillStyle = "#B9B6AF"; ctx.fillText(versions(book), M, 246);
-    const fw = 952, fh = 595, fy = 282; pageFrame(ctx, P, t, outro ? n - 1 : k, M, fy, fw, fh);
-    const by = fy + 46 + fh; // the window's foot
-    if (!outro && k >= 0) { const e = book.eras[k], yr = String(e.when || "").slice(-4), a = clamp((t - pl.starts[k] - 100) / 300);
-      ctx.font = "900 132px Doto"; ctx.fillStyle = CHALK; ctx.fillText(yr, M - 4, by + 158);
-      ctx.font = "400 22px 'Geist Mono'"; ctx.fillStyle = "#B9B6AF"; ctx.textAlign = "right"; ctx.fillText(eraLine(e, k, n), L.W - M, by + 158); ctx.textAlign = "left";
-      ctx.globalAlpha = a; ctx.font = "500 46px Geist"; ctx.fillStyle = CHALK; wrap(ctx, e.title, L.W - 2 * M, 2).forEach((l, j) => ctx.fillText(l, M, by + 226 + j * 56)); ctx.globalAlpha = 1; }
-    else if (outro) { ctx.globalAlpha = outro; ctx.font = "500 50px Geist"; ctx.fillStyle = CHALK; wrap(ctx, `Brand Lore bound all ${n} into a book.`, L.W - 2 * M, 2).forEach((l, j) => ctx.fillText(l, M, by + 120 + j * 60));
-      ctx.font = "400 22px 'Geist Mono'"; ctx.fillStyle = "#B9B6AF"; ctx.fillText("OPEN IT TO READ WHY EACH ONE CHANGED", M, by + 232); ctx.globalAlpha = 1; }
-    strip(ctx, book.eras, M, L.H - 100, L.W - 2 * M, 12, outro ? -1 : k, !!outro);
-    ctx.font = "400 20px 'Geist Mono'"; ctx.fillStyle = DIM; ctx.fillText(String(book.eras[0].when || "").slice(-4), M, L.H - 50);
-    ctx.textAlign = "right"; ctx.fillStyle = outro ? CHALK : DIM; ctx.fillText(fitTail(ctx, bare(book.shown || book.url), 560) || String(book.eras[n - 1].when || "").slice(-4), L.W - M, L.H - 50); ctx.textAlign = "left";
+    head(ctx, P, M, 138, 84);
+    const fw = 952, fh = 595, fy = 218; pageFrame(ctx, P, t, outro ? n - 1 : k, M, fy, fw, fh);
+    const by = fy + 46 + fh, yr = String(book.eras[Math.max(0, Math.min(k, n - 1))].when || "").slice(-4); // by: the window's foot
+    fitFont(ctx, book.brand, L.W - 2 * M, 132, 64); ctx.fillStyle = CHALK; ctx.fillText(book.brand, M - 6, by + 150);
+    ctx.font = "900 132px Doto"; ctx.fillStyle = "#B9B6AF"; ctx.fillText(yr, M - 6, by + 296);
+    strip(ctx, book.eras, M, L.H - 92, L.W - 2 * M, 16, outro ? -1 : k, !!outro);
+    if (outro) { ctx.globalAlpha = outro; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, L.W, L.H); sign(ctx, P, L.W / 2, L.H / 2 + 20, 150);
+      const u = bare(book.shown || book.url); ctx.textAlign = "center"; fitFont(ctx, u, L.W - 2 * M, 30, 18, "400 {}px 'Geist Mono'"); ctx.fillStyle = "#B9B6AF"; ctx.fillText(u, L.W / 2, L.H / 2 + 110); ctx.textAlign = "left"; ctx.globalAlpha = 1; }
   }
 
   // the wide arrival: the same telling on a laptop, the words on the left and the real homepage in its window on the right
@@ -224,14 +219,12 @@
   }
   const fitFont = (ctx, text, max, size, min, face = "900 {}px Doto") => { let z = size; ctx.font = face.replace("{}", z); while (ctx.measureText(text).width > max && z > min) { z -= 4; ctx.font = face.replace("{}", z); } return z; };
   const eraBand = (cx, cols, n) => Math.min(n - 1, Math.floor((cx * n) / cols));
-  // the foot every full-bleed card shares: the name large, its address, eras and years beside the era strip
+  // the foot every full-bleed card shares: the name, large, and the eras as a strip of colour. No other words: a chat shows a card small,
+  // with the link's own title under it (Apple asks for pictures without text, TN3156)
   function foot(ctx, P, M) {
-    const { book, L } = P, n = book.eras.length; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-    // the address line sits a clear gap under the name's lowest letter (g, p, y hang below the line in Doto)
-    const metaY = L.H - 40, z = fitFont(ctx, book.brand, L.W - 2 * M, 140, 72), m = ctx.measureText(book.brand), drop = Math.max(m.actualBoundingBoxDescent || 0, z * 0.05);
-    ctx.fillStyle = CHALK; ctx.fillText(book.brand, M - 6, metaY - 19 - 22 - drop);
-    ctx.font = "400 19px 'Geist Mono'"; ctx.fillStyle = "#CFCDC7"; ctx.fillText(`${book.host.toUpperCase()} · ${n} ERA${n === 1 ? "" : "S"} · ${years(book)}`, M, metaY);
-    strip(ctx, book.eras, L.W - M - 360, metaY - 12, 360, 10, -1, true);
+    const { book, L } = P; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; const y = L.H - 46;
+    fitFont(ctx, book.brand, L.W - 2 * M, 150, 72); const drop = ctx.measureText(book.brand).actualBoundingBoxDescent || 0;
+    ctx.fillStyle = CHALK; ctx.fillText(book.brand, M - 6, y - 34 - Math.max(drop, 8)); strip(ctx, book.eras, M, y - 12, L.W - 2 * M, 12, -1, true);
   }
   // A, "wall": the book's last era woven edge to edge, the name set low on a shade
   function cardWall(ctx, P) {
@@ -239,8 +232,8 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#000"; ctx.fillRect(0, 0, L.W, L.H);
     tilesBy(ctx, L, (cx, cy) => tiles[n - 1][cy * L.wall.cols + cx]);
     let g = ctx.createLinearGradient(0, L.H * 0.35, 0, L.H); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(0.6, "rgba(0,0,0,.78)"); g.addColorStop(1, "rgba(0,0,0,.95)"); ctx.fillStyle = g; ctx.fillRect(0, 0, L.W, L.H);
-    g = ctx.createLinearGradient(0, 0, 0, 110); g.addColorStop(0, "rgba(0,0,0,.65)"); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, L.W, 110);
-    head(ctx, P, M, 66, 30); foot(ctx, P, M);
+    g = ctx.createLinearGradient(0, 0, 0, 230); g.addColorStop(0, "rgba(0,0,0,.88)"); g.addColorStop(0.55, "rgba(0,0,0,.62)"); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, L.W, 230);
+    head(ctx, P, M, 112, 72); foot(ctx, P, M);
   }
   // B, "eras": every era side by side, each band woven from its own homepage, so the whole history reads left to right
   function cardEras(ctx, P, label) {
@@ -364,6 +357,16 @@
     await new Promise((res) => { const tick = () => { const t = performance.now() - t0; if (signal && signal.aborted) return res(); fn(ctx, P, Math.min(t, P.plan.total)); if (t >= P.plan.total) return res(); requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
   }
 
+  // the site's own card, for every page that is not a book: the logo, large, on one era of one book's wall (when: that era's month)
+  async function main(book, when, cv) {
+    const P = await prepare(book, FULL), L = FULL, c = cv || frame(L); c.width = L.W; c.height = L.H; const x = c.getContext("2d"), i = book.eras.findIndex((e) => e.when === when), T = P.tiles[i < 0 ? book.eras.length - 1 : i];
+    x.fillStyle = "#000"; x.fillRect(0, 0, L.W, L.H); tilesBy(x, L, (cx, cy) => T[cy * L.wall.cols + cx]);
+    const g = x.createRadialGradient(L.W / 2, 0, 40, L.W / 2, 0, 620); g.addColorStop(0, "rgba(0,0,0,.84)"); g.addColorStop(0.55, "rgba(0,0,0,.7)"); g.addColorStop(1, "rgba(0,0,0,.05)");
+    x.save(); x.translate(0, L.H / 2); x.scale(1, 0.62); x.fillStyle = g; x.fillRect(0, -L.H, L.W, 2 * L.H); x.restore();
+    x.textAlign = "left"; x.textBaseline = "alphabetic"; sign(x, P, L.W / 2, 330, 160); x.font = "900 44px Doto"; x.textAlign = "center"; x.fillText("Every brand has lore. Read it.", L.W / 2, 430);
+    return cv ? c : new Promise((res) => c.toBlob(res, "image/png"));
+  }
+
   // the share card as a PNG blob (or onto a given canvas); style: "split" (the first card), "wall", "eras" or "label"
   async function card(book, cv, style = "wall") {
     const L = style === "split" ? CARD : FULL, P = await prepare(book, L), c = cv || frame(L); c.width = L.W; c.height = L.H; const x = c.getContext("2d");
@@ -373,6 +376,6 @@
 
   // one still of a reel direction at time t, for previews
   async function still(book, cv, style, t) { const [L, fn] = REELS[style] || REELS.split, P = await prepare(book, L); cv.width = L.W; cv.height = L.H; fn(cv.getContext("2d"), P, t == null ? P.plan.outro - 1 : t); return cv; }
-  const api = { still, REELS: Object.keys(REELS), plan, pickType, canRecord, prepare, draw, drawStage, record, play, card, REEL, CARD, STAGE };
+  const api = { still, REELS: Object.keys(REELS), plan, pickType, canRecord, prepare, draw, drawStage, record, play, card, main, REEL, CARD, STAGE };
   root.BLReel = api; if (typeof module !== "undefined") module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

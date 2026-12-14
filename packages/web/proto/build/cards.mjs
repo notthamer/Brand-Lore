@@ -4,6 +4,7 @@
 // SITE_URL makes the card and page addresses absolute, which X, LinkedIn, Slack and iMessage need.
 import { chromium } from "playwright";
 import { createServer } from "node:http";
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, copyFileSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,8 +35,9 @@ for (const r of shelf) {
     return { png: btoa(bin), brand: bk.brand, logline: bk.logline, n: bk.eras.length, from: bk.eras[0].when.slice(-4) }; }, r.host);
   if (!out) { console.log("skip", r.host); continue; }
   const dir = join(DIST, "books", r.host); mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, "card.png"), Buffer.from(out.png, "base64"));
-  const page = SITE ? `${SITE}/books/${r.host}/` : "", img = SITE ? `${SITE}/books/${r.host}/card.png` : "card.png";
+  const png = Buffer.from(out.png, "base64"); writeFileSync(join(dir, "card.png"), png);
+  // the card's address changes when its drawing does: a chat keeps a card it has seen under its old address
+  const page = SITE ? `${SITE}/books/${r.host}/` : "", img = `${SITE ? `${SITE}/books/${r.host}/` : ""}card.png?v=${createHash("sha1").update(png).digest("hex").slice(0, 8)}`;
   let video = ""; if (FILM && r.host === process.env.ONLY) { copyFileSync(FILM, join(dir, "film.mp4")); const v = SITE ? `${SITE}/books/${r.host}/film.mp4?v=${Math.round(statSync(FILM).mtimeMs / 1000)}` : "";
     if (v) video = `\n<meta property="og:video" content="${esc(v)}"><meta property="og:video:secure_url" content="${esc(v)}"><meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="1200"><meta property="og:video:height" content="630">`; }
   const title = `${out.brand}: ${out.n} era${out.n === 1 ? "" : "s"} of its homepage, ${out.from} to now`, desc = out.logline || `Every homepage ${out.brand} ever had, bound into a book.`;
