@@ -15,8 +15,8 @@
 .rc-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,.7) 32%, #000 62%); }
 .rc-top { position: absolute; z-index: 6; left: 0; right: 0; top: 0; padding: max(10px, env(safe-area-inset-top, 0px)) 12px 0; }
 .rc-bars { display: flex; gap: 4px; } .rc-bars span { flex: 1; height: 3px; border-radius: 2px; background: rgba(239,237,232,.28); overflow: hidden; } .rc-bars i { display: block; height: 100%; width: 0; background: #EFEDE8; } .rc-bars span.done i { width: 100%; }
-.rc-head { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 0 4px; } .rc-head img { width: 22px; height: 22px; } .rc-head b { flex: 1; font: 900 19px/1 "Doto", monospace; }
-.rc-head button { all: unset; cursor: pointer; padding: 0 12px; border-radius: 15px; border: 1px solid rgba(239,237,232,.3); background: rgba(0,0,0,.4); font: 400 11px/28px "Geist Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: #CFCDC7; }
+.rc-head { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 4px; padding: 0 4px; } .rc-head img { width: 22px; height: 22px; } .rc-head b { flex: 1; font: 900 19px/1 "Doto", monospace; }
+.rc-head button { all: unset; cursor: pointer; padding: 0 4px; font: 400 11px/44px "Geist Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #B9B6AF; } .rc-head button:hover { color: #EFEDE8; }
 .rc-head button[hidden] { display: none; } /* all: unset above would otherwise show it */
 .rc-head button:focus-visible, .rc-btn:focus-visible { outline: 2px solid #EFEDE8; outline-offset: 2px; }
 .rc-card { position: absolute; inset: 0; z-index: 2; box-sizing: border-box; display: none; flex-direction: column; justify-content: center; gap: 14px; padding: 92px 24px max(76px, calc(env(safe-area-inset-bottom, 0px) + 60px)); }
@@ -56,7 +56,7 @@
 @media (min-width: 900px) and (min-aspect-ratio: 11/10) {
   .rc-stage { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; }
   .rc-shade { background: linear-gradient(90deg, rgba(0,0,0,.9) 0%, rgba(0,0,0,.72) 45%, rgba(0,0,0,.5) 100%), linear-gradient(180deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 78%, rgba(0,0,0,.7) 100%); }
-  .rc-top { padding: 18px 30px 0; } .rc-head { margin-top: 16px; } .rc-head img { width: 26px; height: 26px; } .rc-head b { font-size: 23px; } .rc-head button { font-size: 12px; line-height: 34px; padding: 0 16px; border-radius: 17px; }
+  .rc-top { padding: 18px 30px 0; } .rc-head { margin-top: 16px; } .rc-head img { width: 26px; height: 26px; } .rc-head b { font-size: 23px; } .rc-head button { font-size: 12px; }
   .rc-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 0 clamp(40px, 6vw, 110px); padding: 110px clamp(56px, 8vw, 150px) 84px; } .rc-card.on { display: grid; }
   .rc-card:has(.rc-vis:empty) { grid-template-columns: minmax(0, 860px); justify-content: center; } .rc-vis:empty { display: none; }
   .rc-txt { display: flex; flex-direction: column; gap: 18px; min-width: 0; max-width: 620px; } .rc-vis { display: flex; align-items: center; justify-content: center; min-width: 0; } .rc-vis > * { width: 100%; }
@@ -93,7 +93,7 @@
     const all = data.months || E.reduce((a, e) => a + Math.max(1, e.lasted), 0);
     const pics = E.map(() => null), shots = E.map(() => null); E.forEach((e, i) => { load(e.pic).then((im) => { pics[i] = im; }); load(e.shot).then((im) => { shots[i] = im; if (i === bgAt) paintBg(i, true); }); });
     const wide = matchMedia("(min-width: 900px) and (min-aspect-ratio: 11/10)").matches;
-    const bg = h("canvas", { class: "rc-bg", "aria-hidden": "true" }), bars = h("div", { class: "rc-bars" }), skip = h("button", { type: "button", text: "Skip to the book" });
+    const bg = h("canvas", { class: "rc-bg", "aria-hidden": "true" }), bars = h("div", { class: "rc-bars" }), skip = h("button", { type: "button", text: "Skip", "aria-label": "Skip to the book" });
     const stage = h("div", { class: "rc-stage" }, bg, h("div", { class: "rc-shade" }), h("div", { class: "rc-top" }, bars, h("div", { class: "rc-head" }, h("img", { src: "assets/favicon.svg", alt: "" }), h("b", { text: "Brand Lore" }), skip)));
     const hint = h("div", { class: "rc-hint", text: wide ? "Click, or press → to continue" : "Tap to continue" }), prevB = h("button", { type: "button", class: "rc-nav p", "aria-label": "Back", text: "‹" }), nextB = h("button", { type: "button", class: "rc-nav n", "aria-label": "Next", text: "›" }), box = h("div", { class: "rc", role: "dialog", "aria-label": `${data.brand}'s homepage through the years, a story in ${n > 1 ? "seven" : "five"} cards` }, stage);
     stage.append(hint, prevB, nextB);
