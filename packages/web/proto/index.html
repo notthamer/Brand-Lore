@@ -3114,6 +3114,13 @@ async function shareBook(host) {
 }
 // film.js draws from the real 3D books: the film a published link plays (build/film.mjs) and the poster the Share window saves. Loaded only when asked for.
 const filmStudio = async (o) => (await import("./film.js")).studio({ ...o, api: { coverCanvas, coverMask, spineCanvas, backCanvas }, px: bookPx(), recs: SH.filter((r) => !r.example && !r.binding).map((s) => recOf(s.host)).map((r) => { inksOf(r); r.ink = r._ink; return r; }), book: shareBook });
+// one film at a time: they share one 3D stage
+let FILM_TURN = Promise.resolve(); const filmTurn = (fn) => { const r = FILM_TURN.then(fn, fn); FILM_TURN = r.catch(() => {}); return r; };
+// the link card, 1200 by 630: the book standing closed over its woven wall. It is the first frame of the film a chat plays after it, so the
+// still and the film are one picture. Onto a given canvas, or as a PNG blob. Without WebGL it falls back to reel.js's flat card.
+const linkCard = (bk, cv) => filmTurn(async () => { const F = await filmStudio({ kind: "book", host: bk.host, W: 1200, H: 630 });
+  try { const c = cv || document.createElement("canvas"); c.width = 1200; c.height = 630; c.getContext("2d").drawImage(F.draw(0), 0, 0, 1200, 630); return cv ? c : await new Promise((res) => c.toBlob(res, "image/png")); } finally { F.end(); } })
+  .catch(async () => (await reelJS()).card(bk, cv));
 const saveBlob = (blob, name) => { const u = URL.createObjectURL(blob), a = h("a", { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
 const shNote = (t) => { $("sh-note").textContent = t; };
 // Publish: puts this one book online on the person's own Vercel account, and only when they press it. Signed out, it shows the command.
@@ -3161,20 +3168,20 @@ async function openShare(host) {
   const rb = $("sh-reel"), secs = Math.round(R.plan(bk.eras.length).total / 1000); rb.disabled = !R.canRecord(); rb.replaceChildren("Save the time-lapse ", h("i", { text: R.canRecord() ? `${secs} s video` : "not in this browser" }));
   if (here && await runnerUp()) await pubReady(host);
   $("sh-native").hidden = !navigator.share || !SHARE.online; $("sh-copy").firstChild.textContent = "Copy link ";
-  if (!d.open) d.showModal(); await R.card(bk, cv); }
+  if (!d.open) d.showModal(); await linkCard(bk, cv); }
 { const d = $("share");
   $("sh-x").onclick = () => d.close(); d.addEventListener("click", (e) => { if (e.target === d) d.close(); }); d.addEventListener("close", () => { if (SHARE.ac) SHARE.ac.abort(); });
   $("sh-copy").onclick = async () => { const bk = SHARE.bk; if (!bk) return; try { await navigator.clipboard.writeText(bk.url); $("sh-copy").firstChild.textContent = "Copied "; shNote(!SHARE.online ? "This link opens only on this computer." : "Paste it anywhere: it opens on this book, its eras weaving first."); } catch { shNote(bk.url); } };
-  $("sh-card").onclick = async () => { const bk = SHARE.bk, R = window.BLReel; if (!bk || !R) return; saveBlob(await R.card(bk), `brandlore-${bk.host}.png`); };
+  $("sh-card").onclick = async () => { const bk = SHARE.bk; if (!bk) return; saveBlob(await linkCard(bk), `brandlore-${bk.host}.png`); };
   // the poster: an upright picture of this book to send as an image (film.js draws it from the real 3D book; about five seconds, in this browser)
   $("sh-poster").onclick = async () => { const bk = SHARE.bk, btn = $("sh-poster"), st = $("sh-stage"); if (!bk || btn.disabled || SHARE.ac) return;
     if (SHARE.poster && SHARE.poster.bk === bk) { saveBlob(SHARE.poster, SHARE.poster.name); return; }
-    btn.disabled = true; btn.firstChild.textContent = "Drawing the poster… "; let F = null;
-    try { F = await filmStudio({ kind: "book", host: bk.host, W: 1080, H: 1350 }); const cv = F.poster(), blob = await new Promise((res) => cv.toBlob(res, "image/png")); if (!blob) throw new Error("no picture");
+    btn.disabled = true; btn.firstChild.textContent = "Drawing the poster… ";
+    try { const [cv, blob] = await filmTurn(async () => { const F = await filmStudio({ kind: "book", host: bk.host, W: 1080, H: 1350 }); try { const c = F.poster(); return [c, await new Promise((res) => c.toBlob(res, "image/png"))]; } finally { F.end(); } }); if (!blob) throw new Error("no picture");
       const name = `brandlore-${bk.host}-poster.png`, f = new File([blob], name, { type: "image/png" }); f.bk = bk; SHARE.poster = f; saveBlob(f, name);
       if (SHARE.bk === bk && !SHARE.ac) { cv.setAttribute("aria-label", `${bk.brand}'s poster`); st.classList.add("tall"); st.replaceChildren(cv); shNote(`Saved ${name}. Send it as a picture anywhere.`); } btn.firstChild.textContent = "Save the poster again ";
     } catch { btn.firstChild.textContent = "Save the poster "; if (SHARE.bk === bk) shNote("This browser could not draw the poster. The card still works."); }
-    finally { if (F) F.end(); btn.disabled = false; } };
+    finally { btn.disabled = false; } };
   $("sh-native").onclick = async () => { const bk = SHARE.bk; if (!bk) return; const data = { title: `${bk.brand} · Brand Lore`, text: bk.logline, url: bk.url };
     try { await navigator.share(SHARE.vid && navigator.canShare && navigator.canShare({ files: [SHARE.vid] }) ? { ...data, files: [SHARE.vid] } : data); } catch { /* closed */ } };
   $("sh-reel").onclick = async () => { const R = window.BLReel, bk = SHARE.bk, btn = $("sh-reel"), st = $("sh-stage"), bar = $("sh-bar"); if (!R || !bk || SHARE.ac) return;
@@ -3219,7 +3226,7 @@ async function arrive(host) {
 Promise.all([...["hero.json", "shelf.json"].map((f) => fetch(f).then((r) => r.json()).catch(() => ({}))), SHOW_EX ? fixtures() : null]).then(([he, sh]) => { HE = he || { gossip: [] }; SH = Array.isArray(sh) ? sh : []; KNOWN = new Set(BOOKS().map((r) => r.host)); READY = true; route(); if (ARRIVE) arrive(ARRIVE); });
 // a handle for checks/gpu-book.mjs, only when the address carries ?check
 if (/[?&](check|share-build)\b/.test(location.search)) window.__share = { ready: () => READY, book: shareBook, reel: reelJS, open: openShare,
-  film: (o) => filmStudio(o), get recap() { return RECAP.ui; } }; // the book's film for chats (build/film.mjs)
+  film: (o) => filmStudio(o), card: (bk) => linkCard(bk), get recap() { return RECAP.ui; } }; // the book's film for chats (build/film.mjs)
 if (/[?&]check\b/.test(location.search)) window.__book = { get BK() { return BK; }, turnTo, readInline, get leaf() { return LEAF.gl; } };
 })();
 </script>

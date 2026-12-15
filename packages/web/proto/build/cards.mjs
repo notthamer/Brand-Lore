@@ -1,5 +1,5 @@
-// Each book's own share page in dist/: books/<host>/index.html carries that book's title, logline and card (card.png, drawn by
-// reel.js from the book's last era, the same drawing as its time-lapse), then sends a person on to the book with its arrival.
+// Each book's own share page in dist/: books/<host>/index.html carries that book's title, logline and card (card.png: the book
+// standing over its woven wall, the first frame of its film, drawn by film.js), then sends a person on to the book with its arrival.
 // Chats and feeds read the tags; people never see this page. Run by build/dist.sh after the copy, on dist/ served locally.
 // SITE_URL makes the card and page addresses absolute, which X, LinkedIn, Slack and iMessage need.
 import { chromium } from "playwright";
@@ -31,7 +31,7 @@ await p.goto(base + "?share-build#home"); await p.waitForFunction(() => window._
 let made = 0;
 for (const r of shelf) {
   const out = await p.evaluate(async (h) => { const s = window.__share, bk = await s.book(h); if (!bk) return null; const R = await s.reel();
-    const blob = await R.card(bk), buf = new Uint8Array(await blob.arrayBuffer()); let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    const blob = await (s.card ? s.card(bk) : R.card(bk)), buf = new Uint8Array(await blob.arrayBuffer()); let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
     return { png: btoa(bin), brand: bk.brand, logline: bk.logline, n: bk.eras.length, from: bk.eras[0].when.slice(-4) }; }, r.host);
   if (!out) { console.log("skip", r.host); continue; }
   const dir = join(DIST, "books", r.host); mkdirSync(dir, { recursive: true });
@@ -41,6 +41,15 @@ for (const r of shelf) {
   let video = ""; if (FILM && r.host === process.env.ONLY) { copyFileSync(FILM, join(dir, "film.mp4")); const v = SITE ? `${SITE}/books/${r.host}/film.mp4?v=${Math.round(statSync(FILM).mtimeMs / 1000)}` : "";
     if (v) video = `\n<meta property="og:video" content="${esc(v)}"><meta property="og:video:secure_url" content="${esc(v)}"><meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="1200"><meta property="og:video:height" content="630">`; }
   const title = `${out.brand}: ${out.n} era${out.n === 1 ? "" : "s"} of its homepage, ${out.from} to now`, desc = out.logline || `Every homepage ${out.brand} ever had, bound into a book.`;
+  // a one-book site: its bare address is the book's link too (it is what the address bar shows once the book is open), so its first
+  // page carries the book's own title, card and film, not Brand Lore's general ones
+  if (process.env.ONLY === r.host) { const f = join(DIST, "index.html"); let h = readFileSync(f, "utf8"); const rootImg = SITE ? img : `books/${r.host}/${img}`;
+    const set = (re, to) => { if (!re.test(h)) throw new Error(`cards: the first page has no ${re}`); h = h.replace(re, () => to); };
+    set(/<title>[^<]*<\/title>/, `<title>${esc(out.brand)} · Brand Lore</title>`); set(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">`);
+    set(/<meta property="og:type" content="[^"]*">/, `<meta property="og:type" content="book">`); set(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(title)}">`);
+    set(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(desc)}">`); set(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${esc(rootImg)}">`);
+    set(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${esc(rootImg)}"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}">${video}`);
+    writeFileSync(f, h); }
   writeFileSync(join(dir, "index.html"), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(out.brand)} · Brand Lore</title><meta name="description" content="${esc(desc)}"><meta name="theme-color" content="#000000">
