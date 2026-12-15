@@ -4,7 +4,7 @@
 // It stands alone over the page: a phone visitor never meets the tool's own screens. Tap right to go on, left to go back, hold to pause.
 // BLRecap.open(data, hooks) -> { back(), close() }
 //   data   { host, brand, eras: [{ year, when, title, pic, shot, colour, lasted }], read, rebrands, redesigns, thumbs: [src] }
-//   hooks  { book(glHost, bookEl, pose) -> Promise<{ open, close, kick }>, read() -> Promise, share(), shelf?(), closed() }
+//   hooks  { book(glHost, bookEl, pose) -> Promise<{ open, close, kick }>, read() -> Promise, see?(), share(), shelf?(), closed() }
 (function (root) {
   const CSS = `
 .rc { position: fixed; inset: 0; z-index: 992; display: grid; place-items: center; background: #000; color: #EFEDE8; font: 16px/1.4 "Geist", system-ui, sans-serif; transition: opacity .4s ease; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -132,10 +132,12 @@
       card("", 4800, [h("p", { class: "rc-k", text: "Its longest-lasting look" }), h("p", { class: "rc-mid", text: span(L.lasted) }), w.el, h("p", { class: "rc-say", text: L.title }), h("p", { class: "rc-sub", text: `From ${L.when}${li < n - 1 ? ` to ${E[li + 1].when}` : " to today"}.` })], () => { paintBg(li); w.show(li); }); }
     // 7, the book itself: turn it, open it
     const pose = { rot: 0.5, x: -0.05, z: 0.1 }, glHost = h("div", { class: "rc-gl", "aria-hidden": "true" }), bookEl = h("div", { class: "rc-book", role: "button", tabindex: "0", "aria-label": `Open ${data.brand}'s book` });
-    const openBtn = h("button", { type: "button", class: "rc-btn", text: "Open the book" }), shareBtn = h("button", { type: "button", class: "rc-btn q", text: "Share" }), again = h("button", { type: "button", class: "rc-btn q", text: "Replay" });
+    const openBtn = h("button", { type: "button", class: "rc-btn", text: "See the book" }), shareBtn = h("button", { type: "button", class: "rc-btn q", text: "Share" }), again = h("button", { type: "button", class: "rc-btn q", text: "Replay" });
     let gl = null, glAsked = false, drag = null, base = 0.5, raf = 0, opening = false;
     const sway = () => { raf = 0; if (!box.isConnected || box.classList.contains("away") || cur !== cards.length - 1) return; if (!drag && !RM()) pose.rot = base + Math.sin(performance.now() / 1500) * 0.1; if (gl) gl.kick(); raf = requestAnimationFrame(sway); };
     // the story steps aside and the book opens on its own page beneath, in its card
+    // the button: the story steps aside onto the book's own page, where the book stands closed to be turned and looked at; a tap there opens it
+    const seeNow = () => { if (opening) return; opening = true; box.classList.add("away"); setTimeout(() => { opening = false; api.close(); if (hooks.see) hooks.see(); }, RM() ? 0 : 420); };
     const readNow = async () => { if (opening) return; opening = true; box.classList.add("away"); try { if (hooks.read) await hooks.read(); } finally { opening = false; api.close(); } };
     card("rc-fin", 0, [h("p", { class: "rc-k", text: `${data.host} · ${years}` }), h("p", { class: "rc-say", text: n > 1 ? `All ${n}, bound into one book.` : "Bound into a book." }), h("div", { class: "rc-bookwrap" }, bookEl, glHost),
       h("p", { class: "rc-sub", text: wide ? "Drag it to turn it around. Click it to open and read why each change happened." : "Turn it with your finger. Tap it to open it and read why each change happened." }), h("div", { class: "rc-btns" }, openBtn, shareBtn, again),
@@ -146,7 +148,7 @@
     const drop = (e) => { if (!drag) return; const tap = drag.moved < 7; base = Math.max(-0.4, Math.min(1.2, pose.rot)); drag = null; if (tap && e.type === "pointerup") readNow(); };
     bookEl.addEventListener("pointerup", drop); bookEl.addEventListener("pointercancel", drop);
     bookEl.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); readNow(); } });
-    openBtn.onclick = readNow; shareBtn.onclick = () => hooks.share && hooks.share(); again.onclick = () => go(0);
+    openBtn.onclick = hooks.see ? seeNow : readNow; shareBtn.onclick = () => hooks.share && hooks.share(); again.onclick = () => go(0);
 
     // ---------- moving through the story ----------
     for (let i = 0; i < cards.length; i++) bars.append(h("span", {}, h("i")));

@@ -180,7 +180,7 @@ body:has(#s-vol.on) { background: var(--v-bg, #0e0e10); }
 .v-wall { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .v-book { position: absolute; left: 50%; top: 52%; height: 70%; aspect-ratio: .68; transform: translate(-50%, -50%); pointer-events: none; }
 .v-gl { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.v-card { cursor: pointer; } .v-card.reading { cursor: auto; }
+.v-card { cursor: pointer; touch-action: pan-y; } .v-card.reading { cursor: auto; touch-action: auto; }
 /* one brand on its own (a shared link, or a deployment built for a single brand): no menu, no shelf, no other brands */
 body.shared .mb-nav, body.shared .v-top, body.shared .v-titles, body.shared .v-next, body.shared .run-pill, body.shared #v-no { display: none !important; } body.shared #mb-home { pointer-events: none; }
 @media (max-width: 759px) { body.shared .v-card.reading { height: min(82dvh, 640px); } } /* a phone from a shared link: room for a page nearly as wide as the card */
@@ -225,7 +225,7 @@ body.shared .mb-nav, body.shared .v-top, body.shared .v-titles, body.shared .v-n
 .v-next b { font: 900 clamp(38px, 5.2vw, 72px)/1 "Doto", var(--mono); letter-spacing: -.01em; } .v-next .v-k { color: var(--n-fg, #EFEDE8) !important; }
 @media (max-width: 900px) { .v-main, .v-row { grid-template-columns: minmax(0, 1fr); } .v-card { height: 62vh; min-height: 420px; } .v-top { padding-left: 64px; } .v-title, .v-by, .v-prose { margin-left: 0; } }
 /* a narrow card: the book rolls about its foot, which carries it a quarter of its width to the left, so its place moves right by as much and it stands a little smaller, clear of the card's edge and of the line under it */
-@media (max-width: 900px) { .v-book { top: 49%; height: 62%; transform: translate(-25%, -50%); } }
+@media (max-width: 900px) { .v-book { top: 49%; height: 62%; transform: translate(-25%, -50%); } .v-cap { bottom: 32px; } .v-hint { left: 14px; right: auto; } } /* a narrow card: the date above the hint, not beside it */
 /* ---------- the run screens (handoff 4.3 to 4.5): a book on the left, a plaque on the right, one chalk action ---------- */
 .run { position: relative; min-height: 100vh; background: #000; color: #EFEDE8; font-family: "Geist", var(--sans); padding: 92px var(--pad) 72px; box-sizing: border-box; }
 /* the menu bar (owner's pick of five, 2026-12-11: "2", serif and sans): the name in the serif on the left, the sections of home in plain
@@ -1240,7 +1240,12 @@ const face = (t) => { let x = String(t || "").split(" (")[0].replace(/^_+/, "").
   if (x && x === x.toLowerCase()) x = x.replace(/\b\w/g, (c) => c.toUpperCase()); return x.charAt(0).toUpperCase() + x.slice(1); };
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-if (matchMedia("(hover: none)").matches) $("v-hint").textContent = "Tap the book to open it"; // a phone has no click
+$("v-hint").textContent = matchMedia("(hover: none)").matches ? "Drag to turn it, tap to open" : "Drag to turn it, click to open"; // a phone has no click
+{ const card = $("v-card"), free = () => !INLINE && !card.classList.contains("opening");
+  card.addEventListener("pointerdown", (e) => { if (!free() || e.button > 0) return; VOLTURN.drag = { x: e.clientX, rot: VOLTURN.rot }; VOLTURN.moved = 0; });
+  card.addEventListener("pointermove", (e) => { const d = VOLTURN.drag; if (!d || !free()) return; const dx = e.clientX - d.x; VOLTURN.moved = Math.max(VOLTURN.moved, Math.abs(dx));
+    if (VOLTURN.moved > 7) { VOLTURN.rot = Math.max(-0.7, Math.min(Math.PI / 2 + 0.25, d.rot + dx * 0.012)); if (VOLGL.gl) VOLGL.gl.kick(); } });
+  const up = () => { VOLTURN.drag = null; }; card.addEventListener("pointerup", up); card.addEventListener("pointercancel", up); }
 // film grain: a 200 px tile of our own noise (grey about 141, spread about 45), laid over the page at 5%
 try { const c = document.createElement("canvas"); c.width = c.height = 200; const x = c.getContext("2d"), d = x.createImageData(200, 200); let sd = 7; const rn = () => (sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 4294967296;
   for (let i = 0; i < d.data.length; i += 4) { const g = Math.max(0, Math.min(255, 141 + (rn() + rn() + rn() - 1.5) * 90)); d.data[i] = d.data[i + 1] = d.data[i + 2] = g; d.data[i + 3] = 255; }
@@ -1957,6 +1962,8 @@ const span = (s) => `${dur(s * 0.8)}–${dur(s * 1.3)}`;
 let freq = "quarterly", stepChosen = false, run = null, speed = 90; // stepChosen: the person picked a step themselves, so no default overrides it
 // ---------- the volume page: the book over its woven wall, the lore beside it, the book's own colours over the whole page ----------
 let VOL_R = null; const VOLGL = {};
+// the book on its own page can be turned by dragging it, to look at its spine and its back; a tap, not a drag, opens it
+const VOLTURN = { rot: 0.62, drag: null, moved: 0 };
 function renderVol(host) {
   const b = brandOf(host), r = recOf(host); if (!b || !r) { location.replace(host && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(host) ? `#find/${host}` : "#home"); return; } VOL_R = r; LAST_BOOK = host; inksOf(r); r.ink = r._ink;
   const t = bookTone(r), bs = document.body.style, el = $("s-vol"); el.style.setProperty("--v-bg", t.hex.page); el.style.setProperty("--v-fg", t.hex.pageInk); bs.setProperty("--v-bg", t.hex.page);
@@ -1979,7 +1986,8 @@ function renderVol(host) {
   $("v-share").onclick = () => openShare(host);
   runnerUp().then((ok) => { if (ok && $("s-vol").classList.contains("on") && location.hash.startsWith(`#vol/${host}`) && !$("v-del")) { $("v-acts").append(h("li", {}, h("button", { type: "button", id: "v-del" }, "Delete this book"), h("span", { text: "from this computer, to the Trash" }))); $("v-del").onclick = () => askDelete(host, b.name); } });
   $("v-copy").onclick = async () => { try { await navigator.clipboard.writeText(cmd); toast("Copied: " + cmd); } catch { toast(cmd); } };
-  $("v-card").onclick = (e) => { if (!INLINE && !e.target.closest(".reader")) readInline(host); }; $("v-visit").href = `https://${host}`; $("v-visit").textContent = `Visit ${host} ↗`;
+  VOLTURN.rot = 0.62; VOLTURN.moved = 0;
+  $("v-card").onclick = (e) => { if (VOLTURN.moved > 7) { VOLTURN.moved = 0; return; } if (!INLINE && !e.target.closest(".reader")) readInline(host); }; $("v-visit").href = `https://${host}`; $("v-visit").textContent = `Visit ${host} ↗`;
   // chapters, each opening the book at its era
   $("v-chs").onclick = (e) => { const a = e.target.closest("a[data-n]"); if (!a) return; e.preventDefault(); scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); readInline(host, `v${a.dataset.n}`); };
   $("v-chs").replaceChildren(...chs.map((x) => h("li", {}, h("a", { href: `#vol/${host}`, "data-n": String(x.n) }, h("span", { text: VOL(x.n) }), h("i", { style: `--s:${x.colour}` }), h("div", {}, h("b", { text: x.name }), x.story ? h("small", { text: x.story }) : null), h("span", { text: `${x.start.slice(0, 4)}–${x.isNow ? "now" : x.end.slice(0, 4)}` })))));
@@ -2025,7 +2033,7 @@ function mountVolGL() {
   if (VOLGL.gl || VOLGL.loading || new URLSearchParams(location.search).get("gl") === "0") return; try { if (!document.createElement("canvas").getContext("webgl2")) return; } catch { return; }
   VOLGL.loading = true; const api = { coverCanvas, coverMask, spineCanvas, backCanvas, items: () => { const r = VOL_R, el = $("v-book"); if (!r || !$("s-vol").classList.contains("on")) return []; const { pw, ph } = bookPx();
     // the press's pose for a book on its own page: turned to show its spine, tipped back and rolled, leaning with the pointer
-    return [{ el, r, i: 0, cw: pw, ch: ph, depth: r.t, pressed: true, enter: true, hover: false, near: true, faceRot: 0.62, tilt: { x: -0.06, z: 0.36 } }]; } };
+    return [{ el, r, i: 0, cw: pw, ch: ph, depth: r.t, pressed: true, enter: true, hover: false, near: true, faceRot: VOLTURN.rot, tilt: { x: -0.06, z: 0.36 } }]; } };
   import("./book3d.js").then((m) => { VOLGL.gl = m.mount($("v-gl"), api, { key: "__vol3d" }); VOLGL.gl.kick(); }).catch(() => {}); }
 addEventListener("keydown", (e) => { if (e.key === "Escape" && $("s-vol").classList.contains("on") && !INLINE && !e.defaultPrevented && !RECAP.shared) { e.preventDefault(); BACK_TO_SHELF = true; location.hash = "#home"; } });
 $("v-esc").onclick = (e) => { e.preventDefault(); BACK_TO_SHELF = true; location.hash = "#home"; };
@@ -3221,7 +3229,7 @@ async function arrive(host) {
   const [R] = await Promise.all([recapJS().catch(() => null), volUp()]), data = R ? await recapData(host).catch(() => null) : null;
   if (!data || !R) { el.hidden = true; return; }
   RECAP.on = true; RECAP.shared = true; RECAP.host = host; document.body.classList.add("shared"); RECAP.r = recOf(host);
-  RECAP.ui = R.open(data, { book: recapGL, share: () => openShare(host), read: async () => { scrollTo(0, 0); await readInline(host); }, closed: () => { RECAP.on = false; RECAP.ui = null; } });
+  RECAP.ui = R.open(data, { book: recapGL, share: () => openShare(host), read: async () => { scrollTo(0, 0); await readInline(host); }, see: () => scrollTo(0, 0), closed: () => { RECAP.on = false; RECAP.ui = null; } });
   el.hidden = true; }
 Promise.all([...["hero.json", "shelf.json"].map((f) => fetch(f).then((r) => r.json()).catch(() => ({}))), SHOW_EX ? fixtures() : null]).then(([he, sh]) => { HE = he || { gossip: [] }; SH = Array.isArray(sh) ? sh : []; KNOWN = new Set(BOOKS().map((r) => r.host)); READY = true; route(); if (ARRIVE) arrive(ARRIVE); });
 // a handle for checks/gpu-book.mjs, only when the address carries ?check
