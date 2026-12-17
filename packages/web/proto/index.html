@@ -183,7 +183,10 @@ body:has(#s-vol.on) { background: var(--v-bg, #0e0e10); }
 .v-card { cursor: pointer; touch-action: pan-y; } .v-card.reading { cursor: auto; touch-action: auto; }
 /* one brand on its own (a shared link, or a deployment built for a single brand): no menu, no shelf, no other brands */
 body.shared .mb-nav, body.shared .v-top, body.shared .v-titles, body.shared .v-next, body.shared .run-pill, body.shared #v-no { display: none !important; } body.shared #mb-home { pointer-events: none; }
-@media (max-width: 759px) { body.shared .v-card.reading { height: min(82dvh, 640px); } } /* a phone from a shared link: room for a page nearly as wide as the card */
+@media (max-width: 759px) { body.shared .v-card.reading { height: min(86dvh, 680px); } } /* a phone from a shared link: room for a page nearly as wide as the card */
+/* a phone from a shared link (after stripe.press): the open book is not held in the card; it runs out past the card to the screen's edges,
+   the facing page showing beside the one being read, and only the screen cuts it off */
+@media (max-width: 759px) { body.shared #s-vol:has(.reader.inline.pan) { overflow-x: clip; } body.shared .v-card.reading:has(.reader.inline.pan), body.shared .reader.inline.pan:not(.full):not(:fullscreen) { overflow: visible; } }
 .v-hint { position: absolute; right: 14px; bottom: 10px; z-index: 3; margin: 0; font: 12px "Geist Mono", var(--mono); color: #EFEDE8; opacity: .8; text-shadow: 0 1px 8px rgba(0,0,0,.8); transition: opacity .3s; }
 .v-card.opening .v-hint, .v-card.reading .v-hint, .v-card.reading .v-cap { opacity: 0; }
 .v-card .v-wall, .v-card .v-gl { transition: opacity .5s; } .v-card.reading .v-wall, .v-card.reading .v-gl { display: none; } /* under an open book the wall and the 3D book stop entirely */
@@ -717,7 +720,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 999; pointer-even
 .pose { position: relative; width: calc(var(--pw) * 2); height: var(--ph); transition: transform .9s cubic-bezier(.22, .8, .25, 1), rotate .6s cubic-bezier(.22, 1, .36, 1); rotate: var(--tilt, 0 1 0 0deg); }
 /* the open book leans a few degrees toward the pointer, as the press's does (it leans up to 15°; a reading page holds still enough to read at 5) */
 .reader:not(.single) .rstage { perspective: 2600px; perspective-origin: 50% 40%; }
-.reader.pan .rstage { transition: transform .6s cubic-bezier(.45,.05,.25,1); touch-action: none; } .reader.pan .rstage.held { transition: none; } @media (prefers-reduced-motion: reduce) { .reader.pan .rstage { transition: none; } }
+.reader.pan .rstage { transition: transform .6s cubic-bezier(.45,.05,.25,1); touch-action: pan-y; } .reader.pan .rstage.held { transition: none; } @media (prefers-reduced-motion: reduce) { .reader.pan .rstage { transition: none; } }
 .reader:not(.single) .pose { transform-style: preserve-3d; }
 .reader:not(.single) .block.closed, .reader:not(.single) .block.ended { transform: none; }
 .reader:not(.single) .pose:has(> .block.closed) { transform: translateX(calc(var(--pw) * -.42)) rotateY(26deg) rotateX(13deg) rotateZ(-1.5deg); }
@@ -1743,7 +1746,7 @@ function layoutBook() { const st = $("rstage"); if (!st.clientHeight) return;
   // from a shared link a phone reads the open book itself: the stage is made wide enough for the whole spread at a page a screen wide,
   // and slides so the page being read fills the screen with its facing page peeking at the edge (panStage); pages still curl as they turn
   BK.pan = innerWidth < 760 && !!RECAP.shared; BK.single = innerWidth < 760 && !BK.pan; $("reader").classList.toggle("single", BK.single); $("reader").classList.toggle("pan", BK.pan);
-  if (BK.pan) { BK.phT = Math.min((st.clientHeight - 28) / 1.044, ($("reader").clientWidth - 44) / 0.72); st.style.right = "auto"; st.style.width = `${Math.ceil(2 * BK.phT)}px`; } else { st.style.right = ""; st.style.width = ""; st.style.transform = ""; }
+  if (BK.pan) { BK.phT = Math.min((st.clientHeight - 28) / 1.044, ($("reader").clientWidth - 40) / 0.72); st.style.right = "auto"; st.style.width = `${Math.ceil(2 * BK.phT)}px`; } else { st.style.right = ""; st.style.width = ""; st.style.transform = ""; }
   const w = st.clientWidth, hh = st.clientHeight; if (!w || !hh) return;
   // the boards stand out from the pages by the square on every outer edge, so the page is sized for the board to fit
   const r = BK.single ? 0.012 : 0.022, g = 1 + 2 * r, ph = BK.single ? Math.min(hh - 24, (w - 24) / 0.72) / g : BK.pan ? BK.phT : Math.min((hh - 72) / g, (w * 0.72) / 2 / 0.72), pw = ph * 0.72, sq = ph * r; BK.pw = pw; BK.ph = ph; BK.fe = pw * (g - 1); const bk = Math.max(14, Math.min(46, (Math.max(3, ph * 0.016) * 2 + BK.pages.length * 0.42) * (ph / 700)));
@@ -1751,7 +1754,7 @@ function layoutBook() { const st = $("rstage"); if (!st.clientHeight) return;
   // a new size places the stage at once: without this the book slid in from the side as it opened
   if (BK.pan) { BK.panAt = null; st.classList.add("held"); panStage(); requestAnimationFrame(() => requestAnimationFrame(() => { if (!BK.drag) st.classList.remove("held"); })); } }
 // where the stage rests for a half: the page being read a finger's width from the screen's edge, the facing page peeking; a closed book sits in the middle
-const panX = (half) => { const st = $("rstage"), vw = $("reader").clientWidth, Ws = st.clientWidth, pw = BK.pw, bl = $("block"); return bl.classList.contains("closed") || bl.classList.contains("ended") ? (vw - Ws) / 2 : half === "R" ? vw - 10 - (Ws / 2 + pw) : 10 - (Ws / 2 - pw); };
+const panX = (half) => { const st = $("rstage"), vw = $("reader").clientWidth, Ws = st.clientWidth, pw = BK.pw, bl = $("block"); return bl.classList.contains("closed") || bl.classList.contains("ended") ? (vw - Ws) / 2 : half === "R" ? vw - 8 - (Ws / 2 + pw) : 8 - (Ws / 2 - pw); };
 // BK.panAt: where a finger left the spread; it stays there (no snap) until a page is turned or stepped
 function panStage() { if (!BK.pan || (BK.drag && BK.drag.mode === "pan")) return; const lo = panX("R"), hi = panX("L");
   $("rstage").style.transform = `translateX(${(BK.panAt != null && lo < hi ? Math.max(lo, Math.min(hi, BK.panAt)) : panX(BK.half)).toFixed(1)}px)`; }
@@ -1940,7 +1943,7 @@ document.addEventListener("keydown", (ev) => { if (!C || !($("s-brand").classLis
     const t = BK.turn; if (!t.drag) return; const f = Math.max(0, Math.min(1, d.dir > 0 ? (d.sx + BK.pw - ev.clientX) / (2 * BK.pw) : (ev.clientX - (d.sx - BK.pw)) / (2 * BK.pw)));
     if (t.phys) { t.target = (d.dir > 0 ? f : 1 - f) * Math.PI; t.grab = Math.max(0, Math.min(1, (ev.clientY - d.top) / d.h)); return; } t.angle = d.dir > 0 ? -180 * f : -180 + 180 * f; setAngle(BK.sheets[t.sheet], t.angle); apply(); });
   const up = (ev) => { const d = BK.drag; if (!d) return; if (BK.pan && d.id != null && ev.pointerId != null && ev.pointerId !== d.id) return; BK.drag = null; const t = BK.turn;
-    if (BK.pan) { panUp(ev, d); return; }
+    if (BK.pan) { if (ev.type !== "pointerup" && d.moved < 6) return; panUp(ev, d); return; } // the page taking a finger to scroll is no tap
     if (BK.single) { if (BK.turn) return; if (d.moved >= 40) (ev.clientX < d.x0 ? nextPage : prevPage)(); else if (d.moved < 6) (d.dir > 0 ? nextPage : prevPage)(); return; }
     if (!t || !t.drag) { if (d.moved < 6 && !BK.turn) (d.dir > 0 ? nextPage : prevPage)(); return; }
     if (t.phys) { t.drag = false; t.w = Math.max(-14, Math.min(14, t.ew * 0.9)); t.bw = 0; t.last = performance.now(); cancelAnimationFrame(BK.raf); BK.raf = requestAnimationFrame(physTick); return; }
